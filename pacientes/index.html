@@ -170,10 +170,12 @@ var WHATS_SECRETARIA = '5562993905078';
 var PROGS = {
   mensal:     {nome:'Programa Mensal',     intervalo:30, precos:{recorrente:350, pacote6:1890, pacote12:3780}},
   trimestral: {nome:'Programa Trimestral', intervalo:90, precos:{recorrente:150, pacote12:1710}},
-  completo:   {nome:'Programa Completo',   intervalo:30, precos:{recorrente:890, pacote6:4540, pacote12:9080}, vagas:10}
+  completo:   {nome:'Programa Completo',   intervalo:30, precos:{recorrente:890, pacote6:4540, pacote12:9080}, vagas:10},
+  avulso:     {nome:'Avulso',              intervalo:0,  precos:{avulso:0}}
 };
-var MODS = {recorrente:'Cartão recorrente', pacote6:'Pacote 6 meses (Pix)', pacote12:'Pacote 12 meses (Pix)'};
-var MESES_MOD = {recorrente:0, pacote6:6, pacote12:12};
+var MODS = {recorrente:'Cartão recorrente', pacote6:'Pacote 6 meses (Pix)', pacote12:'Pacote 12 meses (Pix)', avulso:'Sem mensalidade'};
+var RECOR = {recorrente:'Mensal (cartão recorrente)', pacote6:'Mensal · pacote de 6 meses pago no Pix', pacote12:'Mensal · pacote de 12 meses pago no Pix', avulso:'Sem recorrência (avulso)'};
+var MESES_MOD = {recorrente:0, pacote6:6, pacote12:12, avulso:0};
 var TIPOS = {primeira:{nome:'Primeira consulta',c:'c-blu'}, retorno:{nome:'Retorno',c:'c-amb'}, acompanhamento:{nome:'Sessão de acompanhamento',c:'c-grn'}};
 function tipoC(t){return t==='programa'?'acompanhamento':(t==='extra'?'retorno':(TIPOS[t]?t:'acompanhamento'))}
 function chipTipo(t){var k=tipoC(t);return '<span class="chip '+TIPOS[k].c+'">'+TIPOS[k].nome+'</span>'}
@@ -255,22 +257,37 @@ function demoStore(){
 }
 
 // ================= CÁLCULOS =================
+function ciclo(p,cons){
+  var t=hoje();if(!p.inicio||p.programa==='avulso'||!PROGS[p.programa])return null;
+  var tri=p.programa==='trimestral',n=0;while(n<600&&addMeses(p.inicio,n+1)<=t)n++;
+  var k=tri?Math.floor(n/3)*3:n,passo=tri?3:1;
+  function disp(ini){return tri&&p.modalidade==='recorrente'?addMeses(ini,2):ini}
+  var ini=addMeses(p.inicio,k),fim=addMeses(p.inicio,k+passo),dsp=disp(ini);
+  var feita=cons.filter(function(c){return tipoC(c.tipo)==='acompanhamento'&&c.data>=ini&&c.data<fim}).pop();
+  var proxIni=fim,proxDisp=disp(proxIni);
+  var o={ini:ini,fim:fim,disp:dsp,feita:feita?feita.data:'',liberada:t>=dsp,proxDisp:proxDisp,tri:tri};
+  var cycles=0;for(var i=0;i<600;i+=passo){var ci=addMeses(p.inicio,i);if(disp(ci)>t)break;cycles++}o.previstas=cycles;
+  return o}
+function statusCiclo(p,c){var k=c.ciclo;if(!k)return '';
+  if(k.feita)return 'Realizada em '+fd(k.feita)+'. Próxima disponível a partir de '+fd(k.proxDisp)+'.';
+  if(!k.liberada)return 'Disponível a partir de '+fd(k.disp)+(k.tri&&p.modalidade==='recorrente'?', após o pagamento da 3ª mensalidade.':'.');
+  if(p.pagamento==='atrasado')return 'Aguardando o pagamento da mensalidade para agendar.';
+  if(c.proxFutura)return 'Agendada para '+fdt(p.proximaConsulta)+'.';
+  return 'Disponível para agendar.'}
 function calc(p){
   var pr=PROGS[p.programa]||PROGS.mensal,t=hoje();
   var cons=(p.consultas||[]).slice().sort(function(a,b){return a.data<b.data?-1:1});
   var progC=cons.filter(function(c){return tipoC(c.tipo)==='acompanhamento'});
   var ultima=cons.length?cons[cons.length-1].data:'';
-  var base=ultima||p.inicio;
-  var semConsulta=base?dias(t,base):0;
-  var proxFutura=p.proximaConsulta&&p.proximaConsulta.slice(0,10)>=t;
-  var ativo=p.status==='ativo';
-  var fim=p.termino&&p.termino<t?p.termino:t;
-  var previstas=p.inicio?Math.max(1,Math.floor(dias(fim,p.inicio)/pr.intervalo)+1):0;
-  var termEm=p.termino?dias(p.termino,t):null;
-  return {pr:pr,cons:cons,realizadas:progC.length,extras:cons.length-progC.length,previstas:previstas,ultima:ultima,semConsulta:semConsulta,proxFutura:proxFutura,
-    proxEm:proxFutura?dias(p.proximaConsulta,t):null,
-    termEm:termEm,terminando:ativo&&termEm!==null&&termEm>=0&&termEm<=30,vencido:ativo&&termEm!==null&&termEm<0,
-    pendente:ativo&&!proxFutura&&semConsulta>=pr.intervalo-5,atrasado:ativo&&p.pagamento==='atrasado'};
+  var proxFutura=!!(p.proximaConsulta&&p.proximaConsulta.slice(0,10)>=t);
+  var noProg=p.status==='ativo'&&p.programa!=='avulso';
+  var pacote=p.modalidade==='pacote6'||p.modalidade==='pacote12';
+  var termEm=pacote&&p.termino?dias(p.termino,t):null;
+  var k=ciclo(p,cons);
+  return {pr:pr,cons:cons,realizadas:progC.length,extras:cons.length-progC.length,previstas:k?k.previstas:0,ultima:ultima,semConsulta:(ultima||p.inicio)?dias(t,ultima||p.inicio):0,proxFutura:proxFutura,
+    proxEm:proxFutura?dias(p.proximaConsulta,t):null,ciclo:k,pacote:pacote,
+    termEm:termEm,terminando:noProg&&termEm!==null&&termEm>=0&&termEm<=30,vencido:noProg&&termEm!==null&&termEm<0,
+    pendente:noProg&&!!k&&!k.feita&&k.liberada&&!proxFutura&&p.pagamento!=='atrasado',atrasado:noProg&&p.pagamento==='atrasado'};
 }
 function proxCobranca(p){if(p.modalidade!=='recorrente'||!p.inicio)return'';var t=hoje(),d=p.inicio,i=0;while(d<=t&&i<600){i++;d=addMeses(p.inicio,i)}return d}
 
@@ -313,7 +330,7 @@ function render(){if(!USER||!USER.admin)return;var m=$('main');
   else if(VIEW==='novo'){if(!$('n-nome')){m.innerHTML=vNovo();fimPrev('n')}}
   else if(VIEW==='ficha')vFicha();
 }
-function chipProg(p){var c={mensal:'c-grn',trimestral:'c-blu',completo:'c-dk'}[p.programa]||'c-gry';return '<span class="chip '+c+'">'+esc(PROGS[p.programa]?PROGS[p.programa].nome.replace('Programa ',''):p.programa)+'</span>'}
+function chipProg(p){var c={mensal:'c-grn',trimestral:'c-blu',completo:'c-dk',avulso:'c-gry'}[p.programa]||'c-gry';return '<span class="chip '+c+'">'+esc(PROGS[p.programa]?PROGS[p.programa].nome.replace('Programa ',''):p.programa)+'</span>'}
 function ativos(){return PACS.filter(function(p){return p.status==='ativo'})}
 
 // ================= PAINEL =================
@@ -321,22 +338,22 @@ function linha(p,det,btns){return '<div class="row"><div class="who"><b onclick=
 function bw(id,tipo,txt){return '<button class="btn sm wa" onclick="enviar(\''+esc(id)+'\',\''+tipo+'\')">'+txt+'</button>'}
 function bloco(tit,itens,vazio){return '<div class="card"><div class="sec-t"><h2>'+tit+'</h2><span class="chip c-gry">'+itens.length+'</span></div>'+(itens.length?itens.join(''):'<div class="empty">'+vazio+'</div>')+'</div>'}
 function vPainel(){
-  var A=ativos(),C={};A.forEach(function(p){C[p.programa]=(C[p.programa]||0)+1});
+  var A=ativos().filter(function(p){return p.programa!=='avulso'}),C={};A.forEach(function(p){C[p.programa]=(C[p.programa]||0)+1});
   var X=A.map(function(p){return{p:p,c:calc(p)}});
   var term=X.filter(function(x){return x.c.terminando||x.c.vencido}).sort(function(a,b){return a.c.termEm-b.c.termEm});
   var pend=X.filter(function(x){return x.c.pendente}).sort(function(a,b){return b.c.semConsulta-a.c.semConsulta});
   var atr=X.filter(function(x){return x.c.atrasado});
-  var mes=hoje().slice(0,7),termMes=X.filter(function(x){return x.p.termino&&x.p.termino.slice(0,7)===mes}).length;
+  var mes=hoje().slice(0,7),termMes=X.filter(function(x){return x.c.pacote&&x.p.termino&&x.p.termino.slice(0,7)===mes}).length+PACS.filter(function(p){return p.encerradoEm&&p.encerradoEm.slice(0,7)===mes}).length;
   var vg=PROGS.completo.vagas;
   var h='<div class="kpis">'+
     '<div class="card kpi"><div class="l">Ativos no Programa Mensal</div><div class="n">'+(C.mensal||0)+'</div></div>'+
     '<div class="card kpi"><div class="l">Ativos no Programa Trimestral</div><div class="n">'+(C.trimestral||0)+'</div></div>'+
     '<div class="card kpi"><div class="l">Ativos no Programa Completo</div><div class="n">'+(C.completo||0)+'<span style="font-size:18px;color:var(--mut)">/'+vg+'</span></div><div class="mut" style="font-size:13px">'+Math.max(0,vg-(C.completo||0))+' vaga(s) livre(s)</div></div>'+
-    '<div class="card kpi"><div class="l">Terminam este mês</div><div class="n">'+termMes+'</div><div class="mut" style="font-size:13px">pacotes com término em '+fd(hoje()).slice(3)+'</div></div>'+
+    '<div class="card kpi"><div class="l">Terminam este mês</div><div class="n">'+termMes+'</div><div class="mut" style="font-size:13px">pacotes que vencem e cancelamentos em '+fd(hoje()).slice(3)+'</div></div>'+
     '<div class="card kpi"><div class="l">Alertas</div><div class="n" style="color:'+((pend.length+atr.length+term.length)?'var(--red)':'var(--grn)')+'">'+(pend.length+atr.length+term.length)+'</div><div class="mut" style="font-size:13px">precisam de ação</div></div></div>';
   h+='<div class="cols">';
-  h+=bloco('Terminando em até 30 dias',term.map(function(x){return linha(x.p,x.c.vencido?'<span class="chip c-red">venceu em '+fd(x.p.termino)+'</span>':'<span class="chip c-amb">termina '+fd(x.p.termino)+' · '+x.c.termEm+' dia(s)</span>',bw(x.p.id,'renovar','Mensagem de renovação')+'<button class="btn sm" onclick="modalRenovar(\''+esc(x.p.id)+'\')">Renovar</button>')}),'Nenhum programa terminando nos próximos 30 dias.');
-  h+=bloco('Consulta do período sem agendamento',pend.map(function(x){return linha(x.p,'<span class="chip c-amb">'+x.c.semConsulta+' dias sem consulta</span>',bw(x.p.id,'agendar','Pedir agendamento')+'<button class="btn sm" onclick="ir(\'ficha\',\''+esc(x.p.id)+'\')">Agendar</button>')}),'Todos os pacientes estão com a consulta em dia ou agendada.');
+  h+=bloco('Pacotes vencendo em até 30 dias',term.map(function(x){return linha(x.p,x.c.vencido?'<span class="chip c-red">venceu em '+fd(x.p.termino)+'</span>':'<span class="chip c-amb">termina '+fd(x.p.termino)+' · '+x.c.termEm+' dia(s)</span>',bw(x.p.id,'renovar','Mensagem de renovação')+'<button class="btn sm" onclick="modalRenovar(\''+esc(x.p.id)+'\')">Renovar</button>')}),'Nenhum pacote vencendo nos próximos 30 dias.');
+  h+=bloco('Consulta disponível e não agendada',pend.map(function(x){return linha(x.p,'<span class="chip c-amb">liberada desde '+fd(x.c.ciclo.disp)+'</span>',bw(x.p.id,'agendar','Pedir agendamento')+'<button class="btn sm" onclick="ir(\'ficha\',\''+esc(x.p.id)+'\')">Agendar</button>')}),'Nenhuma consulta liberada esperando agendamento.');
   h+=bloco('Pagamento em atraso',atr.map(function(x){return linha(x.p,'<span class="chip c-red">mensalidade em aberto</span>',bw(x.p.id,'pagamento','Cobrar')+'<button class="btn sm" onclick="setPag(\''+esc(x.p.id)+'\',\'em_dia\')">Marcar em dia</button>')}),'Nenhum pagamento em atraso.');
   return h+'</div>';
 }
@@ -353,13 +370,13 @@ function tabelaHtml(){
   var q=slug(FIL.q),qd=soDig(FIL.q);
   var L=PACS.filter(function(p){return(!FIL.prog||p.programa===FIL.prog)&&(!FIL.st||p.status===FIL.st)&&(!FIL.q||slug(p.nome).indexOf(q)>=0&&q||qd&&(soDig(p.cpf).indexOf(qd)>=0||soDig(p.telefone).indexOf(qd)>=0))}).sort(function(a,b){return a.nome.localeCompare(b.nome)});
   if(!L.length)return '<div class="empty" style="padding:20px">Nenhum paciente encontrado.</div>';
-  return '<table class="tbl"><thead><tr><th>Paciente</th><th>Programa</th><th>Modalidade</th><th>Início</th><th>Término</th><th>Consultas</th><th>Próxima consulta</th><th>Situação</th></tr></thead><tbody>'+L.map(function(p){var c=calc(p);var s=[];
-    if(p.status!=='ativo')s.push('<span class="chip c-gry">encerrado</span>');
+  return '<table class="tbl"><thead><tr><th>Paciente</th><th>Programa</th><th>Modalidade</th><th>Início do programa</th><th>Consulta do período</th><th>Sessões</th><th>Próxima consulta</th><th>Situação</th></tr></thead><tbody>'+L.map(function(p){var c=calc(p);var s=[];
+    if(p.status!=='ativo')s.push('<span class="chip c-gry">encerrado</span>');if(p.programa==='avulso')s.push('<span class="chip c-gry">avulso</span>');
     if(c.atrasado)s.push('<span class="chip c-red">pagamento</span>');
-    if(c.vencido)s.push('<span class="chip c-red">vencido</span>');else if(c.terminando)s.push('<span class="chip c-amb">termina em '+c.termEm+'d</span>');
+    if(c.vencido)s.push('<span class="chip c-red">pacote vencido</span>');else if(c.terminando)s.push('<span class="chip c-amb">pacote vence em '+c.termEm+'d</span>');
     if(c.pendente)s.push('<span class="chip c-amb">agendar</span>');
     if(!s.length)s.push('<span class="chip c-grn">em dia</span>');
-    return '<tr class="click" onclick="ir(\'ficha\',\''+esc(p.id)+'\')"><td><b>'+esc(p.nome)+'</b><div class="mut" style="font-size:12px">'+esc(p.telefone||'')+'</div></td><td>'+chipProg(p)+'</td><td>'+esc(MODS[p.modalidade]||'')+'</td><td>'+fd(p.inicio)+'</td><td>'+(p.termino?fd(p.termino):'<span class="mut">recorrente</span>')+'</td><td>'+c.realizadas+' de '+c.previstas+' sessões'+(c.extras?' <span class="mut">+'+c.extras+' outras</span>':'')+'</td><td>'+(c.proxFutura?fdt(p.proximaConsulta):'<span class="mut">—</span>')+'</td><td>'+s.join(' ')+'</td></tr>'}).join('')+'</tbody></table>';
+    return '<tr class="click" onclick="ir(\'ficha\',\''+esc(p.id)+'\')"><td><b>'+esc(p.nome)+'</b><div class="mut" style="font-size:12px">'+esc(p.telefone||'')+'</div></td><td>'+chipProg(p)+'</td><td>'+esc(MODS[p.modalidade]||'')+'</td><td>'+fd(p.inicio)+'</td><td style="font-size:13px;max-width:240px">'+(c.ciclo?esc(statusCiclo(p,c)):'<span class="mut">—</span>')+'</td><td>'+c.realizadas+' de '+c.previstas+' sessões'+(c.extras?' <span class="mut">+'+c.extras+' outras</span>':'')+'</td><td>'+(c.proxFutura?fdt(p.proximaConsulta):'<span class="mut">—</span>')+'</td><td>'+s.join(' ')+'</td></tr>'}).join('')+'</tbody></table>';
 }
 async function exportar(){try{var b=new Blob([JSON.stringify({exportadoEm:new Date().toISOString(),pacientes:PACS},null,2)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='backup-programas-'+hoje()+'.json';a.click();toast('Backup baixado.')}catch(e){toast(erroFb(e))}}
 
@@ -369,16 +386,20 @@ function vFicha(){
   var c=calc(p),id=esc(p.id);
   var h='<div style="margin-bottom:12px"><button class="btn sm" onclick="ir(\'pacientes\')">← Pacientes</button></div>';
   h+='<div class="dh"><div><h1>'+esc(p.nome)+'</h1><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">'+chipProg(p)+'<span class="chip c-gry">'+esc(MODS[p.modalidade]||'')+'</span>'+(p.status==='ativo'?'<span class="chip c-grn">ativo</span>':'<span class="chip c-gry">encerrado</span>')+(c.atrasado?'<span class="chip c-red">pagamento em atraso</span>':'')+'</div></div>'+
-  '<div class="act" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="modalRenovar(\''+id+'\')">Renovar ou mudar programa</button>'+(p.status==='ativo'?'<button class="btn" onclick="setStatus(\''+id+'\',\'encerrado\')">Encerrar</button>':'<button class="btn" onclick="setStatus(\''+id+'\',\'ativo\')">Reativar</button>')+'<button class="btn" onclick="modalEditar(\''+id+'\')">Editar dados</button></div></div>';
+  '<div class="act" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="modalRenovar(\''+id+'\')">Renovar ou mudar programa</button>'+(p.programa!=='avulso'?'<button class="btn" onclick="paraAvulso(\''+id+'\')">Encerrar e passar para avulso</button>':'')+'<button class="btn" onclick="modalEditar(\''+id+'\')">Editar dados</button></div></div>';
   h+='<div class="cols">';
   // Programa
   h+='<div class="card"><div class="sec-t"><h2>Programa</h2></div><div class="kv">'+
-   '<div><span>Programa</span><b>'+esc(c.pr.nome)+'</b></div><div><span>Valor</span><b>'+R(p.valor)+(p.modalidade==='recorrente'?'/mês':'')+'</b></div>'+
-   '<div><span>Início</span><b>'+fd(p.inicio)+'</b></div><div><span>Término</span><b>'+(p.termino?fd(p.termino)+(c.termEm!==null&&c.termEm>=0?' <span class="mut">('+c.termEm+' dias)</span>':''):'Recorrente')+'</b></div>'+
+   '<div><span>Programa</span><b>'+esc(c.pr.nome)+'</b></div><div><span>Valor</span><b>'+(p.programa==='avulso'?'Sem custo':R(p.valor)+(p.modalidade==='recorrente'?'/mês':''))+'</b></div>'+
+   '<div><span>Início do programa</span><b>'+fd(p.inicio)+'</b></div><div><span>Recorrência</span><b>'+esc(RECOR[p.modalidade]||'')+'</b></div>'+
+   (c.pacote&&p.termino?'<div><span>Pacote pago até</span><b>'+fd(p.termino)+'</b></div>':'')+
+   (p.encerradoEm?'<div><span>Término do programa</span><b>'+fd(p.encerradoEm)+'</b></div>':'')+
    (p.modalidade==='recorrente'?'<div><span>Próxima cobrança</span><b>'+fd(proxCobranca(p))+'</b></div>':'')+
-   '<div><span>Sessões de acompanhamento</span><b>'+c.realizadas+' de '+c.previstas+' previstas</b></div><div><span>Primeira consulta e retornos</span><b>'+c.extras+'</b></div>'+
-   '<div><span>Última consulta</span><b>'+fd(c.ultima)+'</b></div><div><span>Pagamento</span><b>'+(p.pagamento==='atrasado'?'<span style="color:var(--red)">Em atraso</span>':'Em dia')+'</b></div>'+
-   '<div><span>CPF</span><b>'+esc(fcpf(p.cpf))+'</b></div><div><span>Telefone</span><b>'+esc(p.telefone||'—')+'</b></div></div>'+
+   '<div><span>Próxima consulta</span><b>'+(c.proxFutura?fdt(p.proximaConsulta):'A agendar')+'</b></div>'+
+   (c.ciclo?'<div style="grid-column:1/-1"><span>Consulta do período</span><b>'+esc(statusCiclo(p,c))+'</b></div>':'')+
+   '<div><span>Sessões de acompanhamento</span><b>'+c.realizadas+(c.ciclo?' de '+c.previstas+' liberadas':'')+'</b></div><div><span>Primeira consulta e retornos</span><b>'+c.extras+'</b></div>'+
+   '<div><span>Pagamento</span><b>'+(p.pagamento==='atrasado'?'<span style="color:var(--red)">Em atraso</span>':'Em dia')+'</b></div>'+
+   '<div><span>CPF</span><b>'+esc(fcpf(p.cpf))+'</b></div><div><span>WhatsApp</span><b>'+esc(p.telefone||'—')+'</b></div></div>'+
    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">'+(p.pagamento==='atrasado'?'<button class="btn sm" onclick="setPag(\''+id+'\',\'em_dia\')">Marcar pagamento em dia</button>':'<button class="btn sm" onclick="setPag(\''+id+'\',\'atrasado\')">Marcar pagamento em atraso</button>')+'</div></div>';
   // Consultas
   h+='<div class="card"><div class="sec-t"><h2>Consultas</h2></div>'+
@@ -386,6 +407,9 @@ function vFicha(){
    (c.proxFutura?'<div style="margin-bottom:14px"><span class="chip c-blu">Agendada: '+fdt(p.proximaConsulta)+'</span></div>':(c.pendente?'<div style="margin-bottom:14px"><span class="chip c-amb">'+c.semConsulta+' dias sem consulta · agendar</span></div>':''))+
    '<div class="inline" style="margin-bottom:10px;border-top:1px solid var(--line);padding-top:14px"><div class="field"><label for="rc-d">Registrar consulta realizada</label><input id="rc-d" type="date" value="'+(c.proxFutura&&p.proximaConsulta.slice(0,10)<=hoje()?p.proximaConsulta.slice(0,10):hoje())+'"></div><div class="field" style="flex:1 1 200px"><label for="rc-t">Qual consulta</label><select id="rc-t">'+optsTipo('acompanhamento')+'</select></div><button class="btn pri" onclick="regConsulta(\''+id+'\')">Registrar</button></div>'+
    '<div class="list">'+(c.cons.length?c.cons.slice().reverse().map(function(x,i){return '<div class="li"><span>'+fd(x.data)+' · '+chipTipo(x.tipo)+'</span><button class="btn sm dan" onclick="remConsulta(\''+id+'\',\''+esc(x.data)+'\',\''+esc(x.tipo)+'\')" aria-label="Remover consulta de '+fd(x.data)+'">Remover</button></div>'}).join(''):'<div class="empty">Nenhuma consulta registrada.</div>')+'</div></div>';
+  // Programas e adesões
+  var AD=adesoesDe(p);
+  h+='<div class="card"><div class="sec-t"><h2>Inícios de programa</h2><span class="chip c-gry">editável</span></div><div class="list">'+AD.slice().reverse().map(function(a){var i=AD.indexOf(a);return '<div class="li"><span><b>'+fd(a.data)+'</b> · '+esc(a.tipo)+' · '+esc(PROGS[a.programa]?PROGS[a.programa].nome:a.programa)+'<br><span class="mut" style="font-size:13px">'+esc(MODS[a.modalidade]||'')+(a.modalidade==='avulso'?'':' · '+R(a.valor))+'</span></span><button class="btn sm" onclick="modalAdesao(\''+id+'\','+i+')">Editar</button></div>'}).join('')+'</div></div>';
   // Mensagens + histórico
   h+='<div class="card"><div class="sec-t"><h2>Mensagens no WhatsApp</h2></div><div style="display:flex;flex-direction:column;gap:8px">'+
    bw(p.id,'acesso','Enviar acesso à Área do Paciente')+bw(p.id,'lembrete','Lembrete da próxima consulta')+bw(p.id,'agendar','Pedir agendamento da consulta')+(p.termino?bw(p.id,'renovar','Convite para renovação'):'')+bw(p.id,'pagamento','Cobrança de mensalidade')+'</div>'+
@@ -400,6 +424,8 @@ function limparProx(id){salvar(id,{proximaConsulta:''},'Agendamento removido.')}
 function regConsulta(id){var p=byId(id),d=$('rc-d').value,t=$('rc-t').value;if(!d){toast('Informe a data.');return}var l=(p.consultas||[]).concat([{data:d,tipo:t}]);var up={consultas:l};if(p.proximaConsulta&&p.proximaConsulta.slice(0,10)===d)up.proximaConsulta='';salvar(id,up,'Consulta registrada.')}
 function remConsulta(id,d,t){var p=byId(id),l=(p.consultas||[]).slice(),i=l.findIndex(function(x){return x.data===d&&x.tipo===t});if(i<0)return;if(!confirm('Remover a consulta de '+fd(d)+'?'))return;l.splice(i,1);salvar(id,{consultas:l},'Consulta removida.')}
 function setPag(id,v){var p=byId(id);salvar(id,{pagamento:v,historico:hist(p,v==='atrasado'?'Pagamento marcado em atraso':'Pagamento regularizado')},v==='atrasado'?'Marcado em atraso.':'Pagamento em dia.')}
+function paraAvulso(id){var p=byId(id);if(!confirm('Encerrar o '+PROGS[p.programa].nome+' de '+p.nome+' e passar para o atendimento avulso?'))return;var t=hoje();
+  salvar(id,{programaAnterior:p.programa,programa:'avulso',modalidade:'avulso',valor:0,inicio:t,termino:'',encerradoEm:t,proximaConsulta:p.proximaConsulta||'',status:'ativo',pagamento:'em_dia',adesoes:adesoesDe(p).concat([{data:t,registro:t,programa:'avulso',modalidade:'avulso',valor:0,tipo:'Passou para avulso'}]),historico:hist(p,'Programa encerrado: '+PROGS[p.programa].nome+' → Avulso')},'Paciente passou para o avulso.')}
 function setStatus(id,s){var p=byId(id);if(s==='encerrado'&&!confirm('Encerrar o programa de '+p.nome+'? O paciente passa para o atendimento avulso.'))return;var up={status:s,historico:hist(p,s==='encerrado'?'Programa encerrado (passa para avulso)':'Programa reativado')};if(s==='encerrado')up.encerradoEm=hoje();else{up.encerradoEm='';up.adesoes=adesoesDe(p).concat([{data:hoje(),registro:hoje(),programa:p.programa,modalidade:p.modalidade,valor:Number(p.valor)||0,tipo:'Reativação'}])}salvar(id,up,s==='encerrado'?'Programa encerrado.':'Programa reativado.')}
 function excluirPac(id){var p=byId(id);if(!confirm('Excluir '+p.nome+' e todo o histórico? Isso não pode ser desfeito.'))return;Store.excluir(id).then(function(){toast('Paciente excluído.');ir('pacientes')}).catch(function(e){toast(erroFb(e))})}
 
@@ -418,10 +444,13 @@ function modalRenovar(id){var p=byId(id);var ini=p.termino&&p.termino>=hoje()?p.
 function avisoVagas(){if(this.value==='completo'&&ativos().filter(function(x){return x.programa==='completo'}).length>=PROGS.completo.vagas)toast('Atenção: as '+PROGS.completo.vagas+' vagas do Completo estão ocupadas.')}
 function confRenovar(id){var p=byId(id),pr=$('r-prog').value,mod=$('r-mod').value,ini=$('r-ini').value,val=Number($('r-val').value);if(!ini){toast('Informe o início.');return}
   var mm=MESES_MOD[mod],txt=(pr===p.programa&&mod===p.modalidade?'Renovação: ':'Mudança: '+PROGS[p.programa].nome+' → ')+PROGS[pr].nome+' · '+MODS[mod]+' a partir de '+fd(ini);
-  var ad=adesoesDe(p).concat([{data:ini,registro:hoje(),programa:pr,modalidade:mod,valor:val,tipo:(pr===p.programa&&mod===p.modalidade?'Renovação':'Mudança de programa')}]);
-  salvar(id,{programa:pr,modalidade:mod,valor:val,inicio:ini,termino:mm?addMeses(ini,mm):'',status:'ativo',encerradoEm:'',adesoes:ad,historico:hist(p,txt)},'Programa atualizado.').then(fecharModal)}
-function modalEditar(id){var p=byId(id);abrirModal('<h2>Editar dados</h2><div class="mut" style="font-size:13px">O login do paciente continua sendo o primeiro nome e os 6 dígitos do CPF usados no cadastro.</div><div class="grid2"><div class="field"><label for="e-nome">Nome completo</label><input id="e-nome" value="'+esc(p.nome)+'"></div><div class="field"><label for="e-tel">WhatsApp</label><input id="e-tel" value="'+esc(p.telefone)+'"></div><div class="field"><label for="e-email">E-mail</label><input id="e-email" value="'+esc(p.email)+'"></div><div class="field"><label for="e-term">Término (ajuste manual)</label><input id="e-term" type="date" value="'+esc(p.termino)+'"></div></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" onclick="fecharModal()">Cancelar</button><button class="btn pri" onclick="confEditar(\''+esc(id)+'\')">Salvar</button></div>')}
-function confEditar(id){salvar(id,{nome:$('e-nome').value.trim(),telefone:$('e-tel').value.trim(),email:$('e-email').value.trim(),termino:$('e-term').value},'Dados salvos.').then(fecharModal)}
+  var ad=adesoesDe(p).concat([{data:ini,registro:hoje(),programa:pr,modalidade:mod,valor:val,tipo:(pr==='avulso'?'Passou para avulso':(p.programa==='avulso'?'Adesão':(pr===p.programa&&mod===p.modalidade?'Renovação':'Mudança de programa')))}]);
+  salvar(id,{programa:pr,modalidade:mod,valor:val,inicio:ini,termino:mm?addMeses(ini,mm):'',status:'ativo',encerradoEm:pr==='avulso'?ini:'',adesoes:ad,historico:hist(p,txt)},'Programa atualizado.').then(fecharModal)}
+function modalEditar(id){var p=byId(id);abrirModal('<h2>Editar dados</h2><div class="mut" style="font-size:13px">O login do paciente continua sendo o primeiro nome e os 6 dígitos do CPF usados no cadastro.</div><div class="grid2"><div class="field"><label for="e-nome">Nome completo</label><input id="e-nome" value="'+esc(p.nome)+'"></div><div class="field"><label for="e-tel">WhatsApp</label><input id="e-tel" value="'+esc(p.telefone)+'"></div><div class="field"><label for="e-ini">Início do programa</label><input id="e-ini" type="date" value="'+esc(p.inicio)+'"></div><div class="field"><label for="e-enc">Término do programa (cancelamento)</label><input id="e-enc" type="date" value="'+esc(p.encerradoEm||'')+'"></div>'+(p.modalidade==='pacote6'||p.modalidade==='pacote12'?'<div class="field"><label for="e-term">Pacote pago até</label><input id="e-term" type="date" value="'+esc(p.termino)+'"></div>':'')+'</div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" onclick="fecharModal()">Cancelar</button><button class="btn pri" onclick="confEditar(\''+esc(id)+'\')">Salvar</button></div>')}
+function modalAdesao(id,i){var p=byId(id),a=adesoesDe(p)[i];abrirModal('<h2>Editar início de programa</h2><div class="mut">'+esc(p.nome)+' · '+esc(PROGS[a.programa]?PROGS[a.programa].nome:a.programa)+'</div><div class="grid2"><div class="field"><label for="ad-d">Data de início</label><input id="ad-d" type="date" value="'+esc(a.data)+'"></div><div class="field"><label for="ad-v">Valor (R$)</label><input id="ad-v" type="number" step="0.01" value="'+esc(a.valor)+'"></div><div class="field"><label for="ad-t">Tipo</label><select id="ad-t">'+['Adesão','Renovação','Mudança de programa','Reativação','Passou para avulso'].map(function(x){return '<option'+(x===a.tipo?' selected':'')+'>'+x+'</option>'}).join('')+'</select></div></div><div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap"><button class="btn dan" onclick="excluirAdesao(\''+esc(id)+'\','+i+')">Excluir</button><div style="display:flex;gap:8px"><button class="btn" onclick="fecharModal()">Cancelar</button><button class="btn pri" onclick="confAdesao(\''+esc(id)+'\','+i+')">Salvar</button></div></div>')}
+function confAdesao(id,i){var p=byId(id),A=adesoesDe(p),d=$('ad-d').value;if(!d){toast('Informe a data.');return}A[i]=Object.assign({},A[i],{data:d,valor:Number($('ad-v').value)||0,tipo:$('ad-t').value});var up={adesoes:A};if(i===A.length-1)up.inicio=d;salvar(id,up,'Início atualizado.').then(fecharModal)}
+function excluirAdesao(id,i){var p=byId(id),A=adesoesDe(p);if(A.length<2){toast('O paciente precisa ter ao menos um início de programa.');return}if(!confirm('Excluir este início de programa? Ele sai também do financeiro.'))return;A.splice(i,1);salvar(id,{adesoes:A},'Excluído.').then(fecharModal)}
+function confEditar(id){var p=byId(id),ini=$('e-ini').value,up={nome:$('e-nome').value.trim(),telefone:$('e-tel').value.trim(),inicio:ini,encerradoEm:$('e-enc').value};if($('e-term'))up.termino=$('e-term').value;var A=adesoesDe(p);if(ini&&A.length&&A[A.length-1].data!==ini){A[A.length-1]=Object.assign({},A[A.length-1],{data:ini});up.adesoes=A}salvar(id,up,'Dados salvos.').then(fecharModal)}
 
 // ================= NOVO PACIENTE =================
 function vNovo(){return '<div class="card" style="max-width:820px"><h2 style="font-size:24px;margin-bottom:6px">Novo paciente no programa</h2><div class="mut" style="margin-bottom:18px">O app cria o acesso do paciente: login = primeiro nome, senha = 6 primeiros dígitos do CPF.</div>'+
@@ -458,6 +487,7 @@ function lancamentos(de,ate){var L=[],t=hoje();
   PACS.forEach(function(p){var A=adesoesDe(p);
     A.forEach(function(a,i){var fim=A[i+1]?A[i+1].data:(p.status!=='ativo'&&p.encerradoEm?p.encerradoEm:'');
       var base={id:p.id,nome:p.nome,cpf:p.cpf,programa:a.programa,modalidade:a.modalidade};
+      if(a.modalidade==='avulso')return;
       if(a.modalidade==='recorrente'){for(var k=0;k<240;k++){var d=addMeses(a.data,k);if(d>t||(fim&&d>=fim))break;if(d>=de&&d<=ate)L.push(Object.assign({data:d,tipo:k===0?a.tipo:'Mensalidade',valor:Number(a.valor)||0},base))}}
       else{var d2=a.registro&&a.registro<a.data?a.registro:a.data;if(d2<=t&&d2>=de&&d2<=ate)L.push(Object.assign({data:d2,tipo:a.tipo,valor:Number(a.valor)||0},base))}
     })});
@@ -470,7 +500,7 @@ function vFin(){
    '<div class="mut" style="font-size:13px;margin:-4px 0 14px">Período: '+fd(f[0])+' a '+fd(f[1])+'. Valores previstos pelo cadastro dos programas: confira com o extrato do banco e do cartão.</div>'+
    '<div class="kpis"><div class="card kpi"><div class="l">Total no período</div><div class="n">'+R(tot)+'</div><div class="mut" style="font-size:13px">'+L.length+' lançamento(s)</div></div>'+
    '<div class="card kpi"><div class="l">Adesões, renovações e mudanças</div><div class="n">'+ades+'</div></div>'+
-   Object.keys(PROGS).map(function(k){return '<div class="card kpi"><div class="l">'+PROGS[k].nome+'</div><div class="n" style="font-size:24px">'+R(porP[k]||0)+'</div></div>'}).join('')+
+   Object.keys(PROGS).filter(function(k){return k!=='avulso'}).map(function(k){return '<div class="card kpi"><div class="l">'+PROGS[k].nome+'</div><div class="n" style="font-size:24px">'+R(porP[k]||0)+'</div></div>'}).join('')+
    '<div class="card kpi"><div class="l">Por forma de pagamento</div><div style="font-size:15px;margin-top:6px"><b>Pix (pacotes):</b> '+R(porM.pix)+'<br><b>Cartão recorrente:</b> '+R(porM.cartao)+'</div></div></div>';
   h+='<div class="card scroll" style="padding:0">'+(L.length?'<table class="tbl"><thead><tr><th>Data</th><th>Paciente</th><th>CPF</th><th>Programa</th><th>Forma</th><th>Lançamento</th><th style="text-align:right">Valor</th></tr></thead><tbody>'+L.map(function(l){return '<tr class="click" onclick="ir(\'ficha\',\''+esc(l.id)+'\')"><td>'+fd(l.data)+'</td><td><b>'+esc(l.nome)+'</b></td><td>'+esc(fcpf(l.cpf))+'</td><td>'+esc(PROGS[l.programa]?PROGS[l.programa].nome:l.programa)+'</td><td>'+esc(MODS[l.modalidade]||'')+'</td><td>'+esc(l.tipo)+'</td><td style="text-align:right;white-space:nowrap">'+R(l.valor)+'</td></tr>'}).join('')+'</tbody></table>':'<div class="empty" style="padding:20px">Nenhum lançamento neste período.</div>')+'</div>';
   return h}
@@ -486,12 +516,13 @@ function vCal(){
   var ev={};function put(d,o){(ev[d]=ev[d]||[]).push(o)}
   PACS.forEach(function(p){var nm=esc(primeiro(p.nome)+' '+(p.nome.split(/\s+/).slice(-1)[0]||''));
     adesoesDe(p).forEach(function(a){put(a.data,{c:'c-grn',t:(a.tipo==='Adesão'?'Início':a.tipo)+' · '+nm,id:p.id})});
-    if(p.termino&&p.status==='ativo')put(p.termino,{c:'c-amb',t:'Término · '+nm,id:p.id});});
+    if(p.encerradoEm)put(p.encerradoEm,{c:'c-red',t:'Término · '+nm,id:p.id});
+    if(p.termino&&(p.modalidade==='pacote6'||p.modalidade==='pacote12')&&p.status==='ativo')put(p.termino,{c:'c-amb',t:'Fim do pacote · '+nm,id:p.id});});
   var nomes=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
   var h='<div class="card"><div class="calh"><button class="btn sm" onclick="mesCal(-1)" aria-label="Mês anterior">←</button><h2>'+nomes[mo].charAt(0).toUpperCase()+nomes[mo].slice(1)+' de '+y+'</h2><button class="btn sm" onclick="mesCal(1)" aria-label="Próximo mês">→</button></div><div class="cal">'+['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map(function(w){return '<div class="wd">'+w+'</div>'}).join('');
   for(var i=0;i<42;i++){var d=new Date(start);d.setDate(start.getDate()+i);var s=iso(d);
     h+='<div class="d'+(d.getMonth()!==mo?' out':'')+(s===hoje()?' today':'')+'"><span class="num">'+d.getDate()+'</span>'+(ev[s]||[]).map(function(e){return '<div class="ev '+e.c+'" title="'+e.t+'" onclick="ir(\'ficha\',\''+esc(e.id)+'\')">'+e.t+'</div>'}).join('')+'</div>'}
-  return h+'</div><div class="legend"><span class="chip c-grn">Início, renovação ou mudança de programa</span><span class="chip c-amb">Término do programa</span></div></div>';
+  return h+'</div><div class="legend"><span class="chip c-grn">Início, renovação ou mudança de programa</span><span class="chip c-red">Término do programa (cancelamento)</span><span class="chip c-amb">Fim do pacote pago</span></div></div>';
 }
 function mesCal(n){var d=new Date(+CALM.slice(0,4),+CALM.slice(5,7)-1+n,1,12);CALM=iso(d).slice(0,7);render()}
 
@@ -501,8 +532,8 @@ function renderPac(p){
   if(!p){v.innerHTML='<div class="phead"><div class="in"><b>Instituto de Medicina Orgânica</b><button class="btn sm" onclick="sair()">Sair</button></div></div><div class="pmain"><div class="card">Não encontramos um programa ativo no seu cadastro. Fale com a secretária.<div style="margin-top:12px"><a class="btn wa" href="https://wa.me/'+WHATS_SECRETARIA+'" target="_blank" rel="noopener">Falar com a secretária</a></div></div></div>';return}
   var c=calc(p);
   v.innerHTML='<div class="phead"><div class="in"><div style="display:flex;align-items:center;gap:10px"><img src="/logo-imo.png" alt="" style="width:36px;height:36px;border-radius:50%;background:#fff;padding:2px" onerror="this.style.display=\'none\'"><div><div style="font-weight:700">Olá, '+esc(primeiro(p.nome))+'</div><div style="font-size:13px;color:#A9BBB1">Área do Paciente · IMO</div></div></div><button class="btn sm" onclick="sair()">Sair</button></div></div>'+
-  '<div class="pmain"><div class="pbig"><div style="font-size:13px;color:#9CC9AE;font-weight:600;letter-spacing:.08em;text-transform:uppercase">Seu programa atual</div><h2>'+esc(c.pr.nome)+'</h2><div style="color:#C9D6CE">'+esc(MODS[p.modalidade]||'')+(p.status!=='ativo'?' · encerrado':'')+'</div></div>'+
-  '<div class="card"><div class="kv"><div><span>Início</span><b>'+fd(p.inicio)+'</b></div><div><span>Término</span><b>'+(p.termino?fd(p.termino):'Renovação mensal')+'</b></div><div><span>Próxima consulta</span><b>'+(c.proxFutura?fdt(p.proximaConsulta):'A agendar')+'</b></div><div><span>Consultas realizadas</span><b>'+c.cons.length+'</b></div></div></div>'+
+  '<div class="pmain"><div class="pbig"><div style="font-size:13px;color:#9CC9AE;font-weight:600;letter-spacing:.08em;text-transform:uppercase">Seu programa atual</div><h2>'+esc(p.programa==='avulso'?'Atendimento avulso':c.pr.nome)+'</h2><div style="color:#C9D6CE">'+esc(p.programa==='avulso'?'Sem mensalidade':(p.modalidade==='recorrente'?'Mensalidade no cartão':MODS[p.modalidade]||''))+'</div></div>'+
+  '<div class="card"><div class="kv"><div><span>Início do programa</span><b>'+fd(p.inicio)+'</b></div><div><span>Recorrência</span><b>'+(p.programa==='avulso'?'Sem recorrência':'Mensal')+'</b></div><div><span>Próxima consulta</span><b>'+(c.proxFutura?fdt(p.proximaConsulta):'A agendar')+'</b></div>'+(p.encerradoEm&&p.programaAnterior?'<div><span>Término do programa anterior</span><b>'+fd(p.encerradoEm)+'</b></div>':'')+'</div>'+(c.ciclo?'<div style="margin-top:16px;padding:14px 16px;border-radius:12px;background:'+(c.ciclo.feita?'var(--grnbg)':(c.ciclo.liberada?'var(--blubg)':'var(--ambbg)'))+'"><div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)">'+(p.programa==='trimestral'?'Consulta do trimestre':'Consulta do mês')+'</div><div style="font-weight:600;margin-top:2px">'+esc(statusCiclo(p,c))+'</div></div>':'')+(p.programa==='avulso'?'<div class="mut" style="margin-top:14px">No atendimento avulso, você agenda a consulta quando precisar, pagando por consulta.</div>':'')+'</div>'+
   '<div class="card"><div class="sec-t"><h2>Consultas realizadas</h2></div><div class="list">'+(c.cons.length?c.cons.slice().reverse().map(function(x){return '<div class="li"><span>'+fd(x.data)+'</span>'+chipTipo(x.tipo)+'</div>'}).join(''):'<div class="empty">Nenhuma consulta registrada ainda.</div>')+'</div></div>'+
   '<div class="card" style="display:flex;flex-direction:column;gap:10px"><b>Quer mudar de programa ao longo do tratamento?</b><div class="mut">Veja os programas disponíveis e fale com a secretária para fazer a mudança.</div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn pri" href="'+URL_PROGRAMAS+'" target="_blank" rel="noopener">Ver programas</a><a class="btn wa" href="https://wa.me/'+WHATS_SECRETARIA+'" target="_blank" rel="noopener">Falar com a secretária</a></div></div>'+
   '<div class="mut" style="font-size:12px;text-align:center">Instituto de Medicina Orgânica · Dr. João Carlos Normanha · CRM/GO 16888</div></div>';
