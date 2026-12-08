@@ -144,6 +144,7 @@ button{cursor:pointer}
       <button data-v="painel" onclick="ir('painel')">Painel</button>
       <button data-v="pacientes" onclick="ir('pacientes')">Pacientes</button>
       <button data-v="calendario" onclick="ir('calendario')">Calendário</button>
+      <button data-v="financeiro" onclick="ir('financeiro')">Financeiro</button>
       <button data-v="novo" onclick="ir('novo')">+ Novo paciente</button>
     </nav>
     <span class="sync" id="sync">Conectando…</span>
@@ -308,6 +309,7 @@ function render(){if(!USER||!USER.admin)return;var m=$('main');
   if(VIEW==='painel')m.innerHTML=vPainel();
   else if(VIEW==='pacientes')m.innerHTML=vLista();
   else if(VIEW==='calendario')m.innerHTML=vCal();
+  else if(VIEW==='financeiro')m.innerHTML=vFin();
   else if(VIEW==='novo'){if(!$('n-nome')){m.innerHTML=vNovo();fimPrev('n')}}
   else if(VIEW==='ficha')vFicha();
 }
@@ -398,7 +400,7 @@ function limparProx(id){salvar(id,{proximaConsulta:''},'Agendamento removido.')}
 function regConsulta(id){var p=byId(id),d=$('rc-d').value,t=$('rc-t').value;if(!d){toast('Informe a data.');return}var l=(p.consultas||[]).concat([{data:d,tipo:t}]);var up={consultas:l};if(p.proximaConsulta&&p.proximaConsulta.slice(0,10)===d)up.proximaConsulta='';salvar(id,up,'Consulta registrada.')}
 function remConsulta(id,d,t){var p=byId(id),l=(p.consultas||[]).slice(),i=l.findIndex(function(x){return x.data===d&&x.tipo===t});if(i<0)return;if(!confirm('Remover a consulta de '+fd(d)+'?'))return;l.splice(i,1);salvar(id,{consultas:l},'Consulta removida.')}
 function setPag(id,v){var p=byId(id);salvar(id,{pagamento:v,historico:hist(p,v==='atrasado'?'Pagamento marcado em atraso':'Pagamento regularizado')},v==='atrasado'?'Marcado em atraso.':'Pagamento em dia.')}
-function setStatus(id,s){var p=byId(id);if(s==='encerrado'&&!confirm('Encerrar o programa de '+p.nome+'? O paciente passa para o atendimento avulso.'))return;salvar(id,{status:s,historico:hist(p,s==='encerrado'?'Programa encerrado (passa para avulso)':'Programa reativado')},s==='encerrado'?'Programa encerrado.':'Programa reativado.')}
+function setStatus(id,s){var p=byId(id);if(s==='encerrado'&&!confirm('Encerrar o programa de '+p.nome+'? O paciente passa para o atendimento avulso.'))return;var up={status:s,historico:hist(p,s==='encerrado'?'Programa encerrado (passa para avulso)':'Programa reativado')};if(s==='encerrado')up.encerradoEm=hoje();else{up.encerradoEm='';up.adesoes=adesoesDe(p).concat([{data:hoje(),registro:hoje(),programa:p.programa,modalidade:p.modalidade,valor:Number(p.valor)||0,tipo:'Reativação'}])}salvar(id,up,s==='encerrado'?'Programa encerrado.':'Programa reativado.')}
 function excluirPac(id){var p=byId(id);if(!confirm('Excluir '+p.nome+' e todo o histórico? Isso não pode ser desfeito.'))return;Store.excluir(id).then(function(){toast('Paciente excluído.');ir('pacientes')}).catch(function(e){toast(erroFb(e))})}
 
 // ================= MODAIS =================
@@ -416,7 +418,8 @@ function modalRenovar(id){var p=byId(id);var ini=p.termino&&p.termino>=hoje()?p.
 function avisoVagas(){if(this.value==='completo'&&ativos().filter(function(x){return x.programa==='completo'}).length>=PROGS.completo.vagas)toast('Atenção: as '+PROGS.completo.vagas+' vagas do Completo estão ocupadas.')}
 function confRenovar(id){var p=byId(id),pr=$('r-prog').value,mod=$('r-mod').value,ini=$('r-ini').value,val=Number($('r-val').value);if(!ini){toast('Informe o início.');return}
   var mm=MESES_MOD[mod],txt=(pr===p.programa&&mod===p.modalidade?'Renovação: ':'Mudança: '+PROGS[p.programa].nome+' → ')+PROGS[pr].nome+' · '+MODS[mod]+' a partir de '+fd(ini);
-  salvar(id,{programa:pr,modalidade:mod,valor:val,inicio:ini,termino:mm?addMeses(ini,mm):'',status:'ativo',historico:hist(p,txt)},'Programa atualizado.').then(fecharModal)}
+  var ad=adesoesDe(p).concat([{data:ini,registro:hoje(),programa:pr,modalidade:mod,valor:val,tipo:(pr===p.programa&&mod===p.modalidade?'Renovação':'Mudança de programa')}]);
+  salvar(id,{programa:pr,modalidade:mod,valor:val,inicio:ini,termino:mm?addMeses(ini,mm):'',status:'ativo',encerradoEm:'',adesoes:ad,historico:hist(p,txt)},'Programa atualizado.').then(fecharModal)}
 function modalEditar(id){var p=byId(id);abrirModal('<h2>Editar dados</h2><div class="mut" style="font-size:13px">O login do paciente continua sendo o primeiro nome e os 6 dígitos do CPF usados no cadastro.</div><div class="grid2"><div class="field"><label for="e-nome">Nome completo</label><input id="e-nome" value="'+esc(p.nome)+'"></div><div class="field"><label for="e-tel">WhatsApp</label><input id="e-tel" value="'+esc(p.telefone)+'"></div><div class="field"><label for="e-email">E-mail</label><input id="e-email" value="'+esc(p.email)+'"></div><div class="field"><label for="e-term">Término (ajuste manual)</label><input id="e-term" type="date" value="'+esc(p.termino)+'"></div></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" onclick="fecharModal()">Cancelar</button><button class="btn pri" onclick="confEditar(\''+esc(id)+'\')">Salvar</button></div>')}
 function confEditar(id){salvar(id,{nome:$('e-nome').value.trim(),telefone:$('e-tel').value.trim(),email:$('e-email').value.trim(),termino:$('e-term').value},'Dados salvos.').then(fecharModal)}
 
@@ -435,7 +438,7 @@ async function criarPac(){
   var pr=$('n-prog').value,mod=$('n-mod').value,ini=$('n-ini').value;if(!ini){e.textContent='Informe a data de início.';return}
   if(pr==='completo'&&ativos().filter(function(x){return x.programa==='completo'}).length>=PROGS.completo.vagas&&!confirm('As '+PROGS.completo.vagas+' vagas do Programa Completo estão ocupadas. Cadastrar mesmo assim?'))return;
   var mm=MESES_MOD[mod];
-  var d={nome:nome,primeiroNome:primeiro(nome),cpf:cpf,telefone:tel,email:'',programa:pr,modalidade:mod,valor:Number($('n-val').value),inicio:ini,termino:mm?addMeses(ini,mm):'',pagamento:'em_dia',status:'ativo',proximaConsulta:'',consultas:$('n-ct').value&&$('n-cd').value?[{data:$('n-cd').value,tipo:$('n-ct').value}]:[],historico:[{data:hoje(),texto:'Entrada no '+PROGS[pr].nome+' · '+MODS[mod]}]};
+  var d={nome:nome,primeiroNome:primeiro(nome),cpf:cpf,telefone:tel,email:'',programa:pr,modalidade:mod,valor:Number($('n-val').value),inicio:ini,termino:mm?addMeses(ini,mm):'',pagamento:'em_dia',status:'ativo',proximaConsulta:'',consultas:$('n-ct').value&&$('n-cd').value?[{data:$('n-cd').value,tipo:$('n-ct').value}]:[],historico:[{data:hoje(),texto:'Entrada no '+PROGS[pr].nome+' · '+MODS[mod]}],adesoes:[{data:ini,registro:hoje(),programa:pr,modalidade:mod,valor:Number($('n-val').value)||0,tipo:'Adesão'}]};
   $('n-btn').disabled=true;e.textContent='Cadastrando…';
   try{var uid=await Store.criar(d,cpf.slice(0,6));e.textContent='';
     abrirModal('<h2>Paciente cadastrado</h2><div>'+esc(nome)+' entrou no '+esc(PROGS[pr].nome)+'.</div><div class="card" style="background:#F8FAF8"><div><b>Login:</b> '+esc(primeiro(nome))+'</div><div><b>Senha:</b> 6 primeiros dígitos do CPF</div></div><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="btn wa" onclick="enviar(\''+esc(uid)+'\',\'acesso\')">Enviar acesso pelo WhatsApp</button><button class="btn pri" onclick="fecharModal();ir(\'ficha\',\''+esc(uid)+'\')">Abrir ficha</button></div>');
@@ -443,20 +446,52 @@ async function criarPac(){
   }catch(x){e.textContent=erroFb(x)}finally{var b=$('n-btn');if(b)b.disabled=false}
 }
 
+
+// ================= FINANCEIRO =================
+function adesoesDe(p){var a=(p.adesoes&&p.adesoes.length)?p.adesoes.slice():[{data:p.inicio,programa:p.programa,modalidade:p.modalidade,valor:Number(p.valor)||0,tipo:'Adesão'}];return a.filter(function(x){return x.data}).sort(function(x,y){return x.data<y.data?-1:1})}
+var FPER='mes';
+var PERIODOS={mes:'Este mês',mesant:'Mês passado',m3:'Últimos 3 meses',m6:'Últimos 6 meses',m12:'Últimos 12 meses'};
+function faixa(k){var t=hoje();if(k==='mes')return[t.slice(0,8)+'01',t];
+  if(k==='mesant'){var d=pd(t.slice(0,8)+'01');d.setDate(0);var f=iso(d);return[f.slice(0,8)+'01',f]}
+  var n={m3:3,m6:6,m12:12}[k];return[addDias(addMeses(t,-n),1),t]}
+function lancamentos(de,ate){var L=[],t=hoje();
+  PACS.forEach(function(p){var A=adesoesDe(p);
+    A.forEach(function(a,i){var fim=A[i+1]?A[i+1].data:(p.status!=='ativo'&&p.encerradoEm?p.encerradoEm:'');
+      var base={id:p.id,nome:p.nome,cpf:p.cpf,programa:a.programa,modalidade:a.modalidade};
+      if(a.modalidade==='recorrente'){for(var k=0;k<240;k++){var d=addMeses(a.data,k);if(d>t||(fim&&d>=fim))break;if(d>=de&&d<=ate)L.push(Object.assign({data:d,tipo:k===0?a.tipo:'Mensalidade',valor:Number(a.valor)||0},base))}}
+      else{var d2=a.registro&&a.registro<a.data?a.registro:a.data;if(d2<=t&&d2>=de&&d2<=ate)L.push(Object.assign({data:d2,tipo:a.tipo,valor:Number(a.valor)||0},base))}
+    })});
+  return L.sort(function(x,y){return x.data<y.data?1:-1})}
+function vFin(){
+  var f=faixa(FPER),L=lancamentos(f[0],f[1]),tot=0,porP={},porM={pix:0,cartao:0},ades=0;
+  L.forEach(function(l){tot+=l.valor;porP[l.programa]=(porP[l.programa]||0)+l.valor;if(l.modalidade==='recorrente')porM.cartao+=l.valor;else porM.pix+=l.valor;if(l.tipo!=='Mensalidade')ades++});
+  var h='<div class="sec-t"><h2 style="font-size:24px">Financeiro</h2><button class="btn sm" onclick="exportarCSV()">Exportar planilha (CSV)</button></div>'+
+   '<div class="filters">'+Object.keys(PERIODOS).map(function(k){return '<button class="btn sm'+(k===FPER?' pri':'')+'" onclick="FPER=\''+k+'\';render()">'+PERIODOS[k]+'</button>'}).join('')+'</div>'+
+   '<div class="mut" style="font-size:13px;margin:-4px 0 14px">Período: '+fd(f[0])+' a '+fd(f[1])+'. Valores previstos pelo cadastro dos programas: confira com o extrato do banco e do cartão.</div>'+
+   '<div class="kpis"><div class="card kpi"><div class="l">Total no período</div><div class="n">'+R(tot)+'</div><div class="mut" style="font-size:13px">'+L.length+' lançamento(s)</div></div>'+
+   '<div class="card kpi"><div class="l">Adesões, renovações e mudanças</div><div class="n">'+ades+'</div></div>'+
+   Object.keys(PROGS).map(function(k){return '<div class="card kpi"><div class="l">'+PROGS[k].nome+'</div><div class="n" style="font-size:24px">'+R(porP[k]||0)+'</div></div>'}).join('')+
+   '<div class="card kpi"><div class="l">Por forma de pagamento</div><div style="font-size:15px;margin-top:6px"><b>Pix (pacotes):</b> '+R(porM.pix)+'<br><b>Cartão recorrente:</b> '+R(porM.cartao)+'</div></div></div>';
+  h+='<div class="card scroll" style="padding:0">'+(L.length?'<table class="tbl"><thead><tr><th>Data</th><th>Paciente</th><th>CPF</th><th>Programa</th><th>Forma</th><th>Lançamento</th><th style="text-align:right">Valor</th></tr></thead><tbody>'+L.map(function(l){return '<tr class="click" onclick="ir(\'ficha\',\''+esc(l.id)+'\')"><td>'+fd(l.data)+'</td><td><b>'+esc(l.nome)+'</b></td><td>'+esc(fcpf(l.cpf))+'</td><td>'+esc(PROGS[l.programa]?PROGS[l.programa].nome:l.programa)+'</td><td>'+esc(MODS[l.modalidade]||'')+'</td><td>'+esc(l.tipo)+'</td><td style="text-align:right;white-space:nowrap">'+R(l.valor)+'</td></tr>'}).join('')+'</tbody></table>':'<div class="empty" style="padding:20px">Nenhum lançamento neste período.</div>')+'</div>';
+  return h}
+function exportarCSV(){var f=faixa(FPER),L=lancamentos(f[0],f[1]);
+  var q=function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'};
+  var linhas=[['Data','Paciente','CPF','Programa','Forma','Lançamento','Valor'].map(q).join(';')].concat(L.map(function(l){return [fd(l.data),l.nome,fcpf(l.cpf),PROGS[l.programa]?PROGS[l.programa].nome:l.programa,MODS[l.modalidade]||'',l.tipo,Number(l.valor).toFixed(2).replace('.',',')].map(q).join(';')}));
+  var b=new Blob(['﻿'+linhas.join('\r\n')],{type:'text/csv;charset=utf-8'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='financeiro-programas-'+f[0]+'-a-'+f[1]+'.csv';a.click();toast('Planilha baixada.')}
+
 // ================= CALENDÁRIO =================
 function vCal(){
   if(!CALM)CALM=hoje().slice(0,7);
   var y=+CALM.slice(0,4),mo=+CALM.slice(5,7)-1,first=new Date(y,mo,1,12),start=new Date(first);start.setDate(1-first.getDay());
   var ev={};function put(d,o){(ev[d]=ev[d]||[]).push(o)}
   PACS.forEach(function(p){var nm=esc(primeiro(p.nome)+' '+(p.nome.split(/\s+/).slice(-1)[0]||''));
-    if(p.proximaConsulta)put(p.proximaConsulta.slice(0,10),{c:'c-blu',t:p.proximaConsulta.slice(11,16)+' '+nm,id:p.id});
-    (p.consultas||[]).forEach(function(c){put(c.data,{c:'c-grn',t:'✓ '+nm,id:p.id})});
+    adesoesDe(p).forEach(function(a){put(a.data,{c:'c-grn',t:(a.tipo==='Adesão'?'Início':a.tipo)+' · '+nm,id:p.id})});
     if(p.termino&&p.status==='ativo')put(p.termino,{c:'c-amb',t:'Término · '+nm,id:p.id});});
   var nomes=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
-  var h='<div class="card"><div class="calh"><button class="btn sm" onclick="mesCal(-1)" aria-label="Mês anterior">←</button><h2 style="text-transform:capitalize">'+nomes[mo]+' de '+y+'</h2><button class="btn sm" onclick="mesCal(1)" aria-label="Próximo mês">→</button></div><div class="cal">'+['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map(function(w){return '<div class="wd">'+w+'</div>'}).join('');
+  var h='<div class="card"><div class="calh"><button class="btn sm" onclick="mesCal(-1)" aria-label="Mês anterior">←</button><h2>'+nomes[mo].charAt(0).toUpperCase()+nomes[mo].slice(1)+' de '+y+'</h2><button class="btn sm" onclick="mesCal(1)" aria-label="Próximo mês">→</button></div><div class="cal">'+['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map(function(w){return '<div class="wd">'+w+'</div>'}).join('');
   for(var i=0;i<42;i++){var d=new Date(start);d.setDate(start.getDate()+i);var s=iso(d);
     h+='<div class="d'+(d.getMonth()!==mo?' out':'')+(s===hoje()?' today':'')+'"><span class="num">'+d.getDate()+'</span>'+(ev[s]||[]).map(function(e){return '<div class="ev '+e.c+'" title="'+e.t+'" onclick="ir(\'ficha\',\''+esc(e.id)+'\')">'+e.t+'</div>'}).join('')+'</div>'}
-  return h+'</div><div class="legend"><span class="chip c-blu">Consulta agendada</span><span class="chip c-grn">Consulta realizada</span><span class="chip c-amb">Término do programa</span></div></div>';
+  return h+'</div><div class="legend"><span class="chip c-grn">Início, renovação ou mudança de programa</span><span class="chip c-amb">Término do programa</span></div></div>';
 }
 function mesCal(n){var d=new Date(+CALM.slice(0,4),+CALM.slice(5,7)-1+n,1,12);CALM=iso(d).slice(0,7);render()}
 
