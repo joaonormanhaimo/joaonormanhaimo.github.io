@@ -95,7 +95,7 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 nav.tabs button{flex:1;max-width:120px;background:none;border:0;color:var(--mut);font:inherit;font-size:12px;font-weight:600;padding:8px 2px 10px;min-height:58px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
 nav.tabs button[aria-current=true]{color:var(--pri)}nav.tabs svg{width:22px;height:22px}
 .seg{display:flex;background:var(--soft);border-radius:12px;padding:4px;gap:4px;margin-bottom:14px;overflow-x:auto}
-.seg button{flex:1;border:0;background:none;border-radius:9px;min-height:40px;font:inherit;font-size:14px;font-weight:600;color:var(--pri);cursor:pointer;white-space:nowrap;padding:0 12px}
+.seg button{flex:1 0 auto;border:0;background:none;border-radius:9px;min-height:40px;font:inherit;font-size:14px;font-weight:600;color:var(--pri);cursor:pointer;white-space:nowrap;padding:0 12px}
 .seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px #0002}
 .tl{list-style:none;margin:0 0 0 6px;padding:0 0 0 18px;border-left:2px solid var(--line)}.tl li{position:relative;padding:0 0 18px 12px}
 .tl li::before{content:"";position:absolute;left:-26px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--card);border:3px solid var(--pri)}
@@ -112,7 +112,10 @@ th{font-size:13px;color:var(--mut);font-weight:600}.n{text-align:right;font-vari
 .pag td{padding:9px 4px;font-size:15px}.travado{position:relative;display:block;outline:none}.travado::before{content:"";position:absolute;inset:0;z-index:3;cursor:not-allowed}
 .travado::after{content:attr(data-tip);position:absolute;left:50%;top:10px;transform:translateX(-50%);width:max-content;max-width:min(320px,90%);background:var(--ink);color:var(--bg);font-size:13px;font-weight:600;line-height:1.35;padding:8px 12px;border-radius:10px;text-align:center;z-index:4;opacity:0;pointer-events:none;transition:opacity .15s}
 .travado:hover::after,.travado:focus-visible::after,.travado.mostra::after{opacity:1}.travado fieldset{border:0;padding:0;margin:0;min-width:0;opacity:.55}.travado.mini{display:inline-block}.travado.mini::after{top:auto;bottom:calc(100% + 6px);left:auto;right:0;transform:none}
-.cidrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr) auto;gap:8px;align-items:end;padding:8px 0;border-bottom:1px solid var(--line)}.cidrow label{margin:0 0 4px;font-size:12px}.tomrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:8px;align-items:end;padding:8px 0;border-bottom:1px solid var(--line)}.tomrow label{margin:0 0 4px;font-size:12px}.tomrow input{padding:9px 8px}.pag .n{white-space:normal}.prog{border-width:2px}.prog.top{border-color:var(--pri)}.preco{font-size:30px;font-weight:800;white-space:nowrap}.preco small{font-size:15px;font-weight:600;color:var(--mut)}
+.tile b{overflow-wrap:anywhere}@media(max-width:420px){.subtit{display:none}}
+@media(max-width:600px){.alerta>.btn,.alerta>a.btn{flex:1 1 auto}.seg.wrap button{flex:1 1 auto;min-height:38px;padding:0 10px}.dlg{padding:16px}}
+.cidrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr) auto;gap:8px;align-items:end;padding:8px 0;border-bottom:1px solid var(--line)}.cidrow label{margin:0 0 4px;font-size:12px}.tomrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:8px;align-items:end;padding:8px 0;border-bottom:1px solid var(--line)}.tomrow label{margin:0 0 4px;font-size:12px}.tomrow input{padding:9px 8px}
+@media(max-width:600px){.tomrow{grid-template-columns:repeat(3,minmax(0,1fr))}.tomrow>div:first-child{grid-column:span 2}.tomrow>button{order:1;justify-self:end}.tomrow>div:not(:first-child){order:2}}.pag .n{white-space:normal}.prog{border-width:2px}.prog.top{border-color:var(--pri)}.preco{font-size:30px;font-weight:800;white-space:nowrap}.preco small{font-size:15px;font-weight:600;color:var(--mut)}
 ul.ck{list-style:none;padding:0;margin:8px 0 14px}ul.ck li{padding:4px 0 4px 26px;position:relative}
 ul.ck li::before{content:"";position:absolute;left:3px;top:10px;width:12px;height:6px;border-left:2.5px solid var(--pri);border-bottom:2.5px solid var(--pri);transform:rotate(-45deg)}
 input[type=range]{padding:0;min-height:34px;accent-color:var(--pri);border:0;background:none}
@@ -121,7 +124,7 @@ input[type=range]{padding:0;min-height:34px;accent-color:var(--pri);border:0;bac
 .sint input{width:18px;min-height:18px;margin:0;accent-color:var(--pri)}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}.tile b{display:block;font-size:30px;font-weight:800;line-height:1.1}
 .pl{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:12px 10px;border:0;border-bottom:1px solid var(--line);background:none;width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer}.pl:hover{background:var(--soft)}
-.alerta{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line);flex-wrap:wrap}.alerta:first-of-type{border-top:0}
+.alerta{display:flex;gap:8px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--line);flex-wrap:wrap}.alerta>.sp{flex:1 1 220px}.seg.wrap{flex-wrap:wrap;overflow:visible}.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}.alerta:first-of-type{border-top:0}
 .ok{width:76px;height:76px;border-radius:50%;background:var(--soft);display:grid;place-items:center;margin:20px auto}
 </style>
 <div id="app"><div class="hero"><h1 style="max-width:560px;margin:0 auto">Carregando…</h1></div></div>
@@ -785,7 +788,7 @@ function vConta(){
 
 /* ---------- Médico ---------- */
 function telaAdmin(){
-  return `<header class="hero" style="padding:calc(16px + env(safe-area-inset-top)) 16px 18px">${folhas()}<div class="row" style="max-width:1068px;margin:0 auto;position:relative">${marca()}<span style="opacity:.85">Painel do médico</span><span class="sp"></span><button class="btn sec sm" data-act="a-view" data-v="${S.admin.view === 'config' ? 'lista' : 'config'}">${S.admin.view === 'config' ? 'Pacientes' : 'Configurações'}</button><button class="btn sec sm" data-act="sair">Sair</button></div></header>
+  return `<header class="hero" style="padding:calc(16px + env(safe-area-inset-top)) 16px 18px">${folhas()}<div class="row" style="max-width:1068px;margin:0 auto;position:relative">${marca()}<span class="subtit" style="opacity:.85">Painel do médico</span><span class="sp"></span><button class="btn sec sm" data-act="a-view" data-v="${S.admin.view === 'config' ? 'lista' : 'config'}">${S.admin.view === 'config' ? 'Pacientes' : 'Configurações'}</button><button class="btn sec sm" data-act="sair">Sair</button></div></header>
     <main class="wrap wide">${S.admin.view === 'config' ? aConfig() : S.admin.sel && S.admin.pac ? aDetalhe() : aLista()}</main>`;
 }
 function diasSem(p){ return p.ultimoRegistro ? Math.floor((Date.now() - Date.parse(p.ultimoRegistro)) / 864e5) : null; }
@@ -800,7 +803,7 @@ function aLista(){
   L.filter(p => p.status !== 'ativo').forEach(p => al.push([p, '', 'Cadastrado, ainda não escolheu o programa nem assinou o termo', '']));
   const vagas = ativos.filter(p => p.programa === 'completo').length;
   return `<div class="row" style="margin:6px 0 14px"><h1 style="margin:0">Pacientes</h1><span class="sp"></span><button class="btn" data-act="novo-pac">+ Novo paciente</button></div>
-    <div class="grid2" style="margin-bottom:14px">
+    <div class="tiles" style="margin-bottom:14px">
       <div class="tile"><b>${ativos.length}</b><span class="sm mut">em tratamento</span></div>
       <div class="tile"><b>${vagas} de 10</b><span class="sm mut">vagas do Completo ocupadas</span></div>
       <div class="tile"><b>${ativos.filter(p => p.programa === 'mensal').length}</b><span class="sm mut">no Mensal</span></div>
@@ -833,7 +836,7 @@ function aDetalhe(){
     <p class="mut sm">CPF ${fmtCPF(p.cpf)}${p.telefone ? ` · ${esc(p.telefone)}` : ''}${p.nascimento ? ` · nasc. ${fmtD(p.nascimento)}` : ''}<br>${diagsDe(p).length ? `CID ${esc(textoDiags(diagsDe(p)))}` : '<button class="btn ghost sm" data-act="a-tab" data-t="diag" style="margin-top:6px">Informar CID</button>'}</p>
     <button class="btn acc" data-act="voz" style="margin:4px 0 14px">${MIC} Preencher por voz ou documento</button>
     ${acoes.length ? `<section class="card">${acoes.join('')}</section>` : ''}
-    <div class="seg" role="group">${tabs.map(([k,l]) => `<button data-act="a-tab" data-t="${k}" aria-pressed="${t === k}">${l}</button>`).join('')}</div>${corpo}`;
+    <div class="seg wrap" role="group">${tabs.map(([k,l]) => `<button data-act="a-tab" data-t="${k}" aria-pressed="${t === k}">${l}</button>`).join('')}</div>${corpo}`;
 }
 
 function aEvolucao(){
@@ -852,7 +855,7 @@ function aEvolucao(){
   const ev = (S.admin.priv || []).filter(r => r.tipo === 'evolucao').sort((a,b) => b.criadoEm.localeCompare(a.criadoEm));
   const fr = pr ? fimFrasco(pr) : null;
   if (fr) ades += `<div class="tile"><b>${fmtD(fr.data)}</b><span class="sm mut">fim estimado do frasco de ${fmtN(pr.frascoMl)} mL (${fr.dias} dias desde o início)</span></div>`;
-  return `${ades ? `<div class="grid2" style="margin-bottom:14px">${ades}</div>` : ''}
+  return `${ades ? `<div class="tiles" style="margin-bottom:14px">${ades}</div>` : ''}
     <section class="card"><div class="row"><h2 style="margin:0">Evolução clínica</h2><span class="chip">só você vê</span></div>
       <form data-form="evol" style="margin-top:10px"><label for="ev-t" style="margin-top:0">Nova anotação de evolução</label><textarea id="ev-t" name="texto" required placeholder="Digite, ou use o botão Preencher por voz ou documento"></textarea>
       <button class="btn" style="margin-top:10px">Salvar evolução</button></form>
@@ -1061,7 +1064,7 @@ function aConfig(){
       ${S.banco.produtos.length ? `<div class="scroll"><table><thead><tr><th>Produto</th><th>Concentração</th><th>Unidade</th><th class="n">Gotas/mL</th><th class="n">Frasco</th><th class="n">Usos</th><th></th></tr></thead><tbody>${S.banco.produtos.map(x => `<tr><td><b>${esc(x.produto)}</b></td><td>${esc(x.concentracao)}</td><td>${esc(x.unidade)}</td><td class="n">${esc(x.gotasPorMl || '')}</td><td class="n">${x.frascoMl ? fmtN(x.frascoMl) + ' mL' : ''}</td><td class="n">${x.usos || 0}</td><td class="n"><button class="btn ghost sm" data-act="cfg-prod" data-id="${esc(x.id)}">Editar</button> <button class="btn ghost sm" data-act="cfg-del" data-t="produtos" data-id="${esc(x.id)}">Excluir</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="mut">Nenhum produto ainda.</p>'}</section>`;
   if (t === 'mod') corpo = `<section class="card"><h2>Prescrições salvas</h2><p class="sm mut">Cada prescrição diferente que você salva fica aqui. Você pode renomear para achar mais fácil, ou excluir.</p>
       ${S.banco.modelos.length ? S.banco.modelos.map(m => `<form class="alerta" data-form="cfg-mod" data-id="${esc(m.id)}"><div class="sp"><input name="nome" value="${esc(m.nome)}" aria-label="Nome da prescrição salva"><div class="sm mut" style="margin-top:4px">${esc(m.concentracao || '')} · usada ${m.usos || 0}×${m.orientacoes ? ' · ' + esc(m.orientacoes) : ''}</div></div><button class="btn sec sm">Renomear</button><button type="button" class="btn ghost sm" data-act="cfg-del" data-t="modelos" data-id="${esc(m.id)}">Excluir</button></form>`).join('') : '<p class="mut">Nenhuma prescrição salva ainda.</p>'}</section>`;
-  return `<h1 style="margin:6px 0 14px">Configurações</h1><div class="seg" role="group">${tabs.map(([k,l]) => `<button data-act="cfg-tab" data-t="${k}" aria-pressed="${t === k}">${l}</button>`).join('')}</div>${corpo}`;
+  return `<h1 style="margin:6px 0 14px">Configurações</h1><div class="seg wrap" role="group">${tabs.map(([k,l]) => `<button data-act="cfg-tab" data-t="${k}" aria-pressed="${t === k}">${l}</button>`).join('')}</div>${corpo}`;
 }
 function prodModal(x){
   x = x || {produto:'', concentracao:'', unidade:'gotas', origem:'nacional', gotasPorMl:GOTAS_ML.nacional, mgPorMl:'', mgUnidade:'', frascoMl:''};
