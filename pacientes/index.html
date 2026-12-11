@@ -406,6 +406,32 @@ function ativos(){return PACS.filter(function(p){return p.status==='ativo'})}
 function linha(p,det,btns){return '<div class="row"><div class="who"><b onclick="ir(\'ficha\',\''+esc(p.id)+'\')">'+esc(p.nome)+'</b><span class="mut" style="font-size:13px">'+chipProg(p)+' '+det+'</span></div><div class="act">'+btns+'</div></div>'}
 function bw(id,tipo,txt){return '<button class="btn sm wa" onclick="enviar(\''+esc(id)+'\',\''+tipo+'\')">'+txt+'</button>'}
 function bloco(tit,itens,vazio){return '<div class="card"><div class="sec-t"><h2>'+tit+'</h2><span class="chip c-gry">'+itens.length+'</span></div>'+(itens.length?itens.join(''):'<div class="empty">'+vazio+'</div>')+'</div>'}
+
+// ================= GRÁFICO DE ADESÕES =================
+var GRAF={per:'mes'};
+var COR_PROG={mensal:'#067647',trimestral:'#175CD3',completo:'#B54708'};
+var MESES_C=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+function grafAdesoes(){
+  var progs=['mensal','trimestral','completo'],E=[];
+  PACS.forEach(function(p){adesoesDe(p).forEach(function(a){if(a.programa&&a.programa!=='avulso'&&COR_PROG[a.programa])E.push(a)})});
+  var per=[],t=hoje();
+  if(GRAF.per==='mes'){for(var i=11;i>=0;i--){var d=addMeses(t.slice(0,7)+'-01',-i);per.push({k:d.slice(0,7),l:MESES_C[+d.slice(5,7)-1]+(d.slice(5,7)==='01'||i===11?'/'+d.slice(2,4):'')})}}
+  else{var anos=E.map(function(a){return +a.data.slice(0,4)}),a0=anos.length?Math.min.apply(null,anos):+t.slice(0,4),a1=+t.slice(0,4);for(var y=Math.max(a0,a1-9);y<=a1;y++)per.push({k:String(y),l:String(y)})}
+  per.forEach(function(x){x.c={};progs.forEach(function(g){x.c[g]=0});x.tot=0});
+  E.forEach(function(a){var k=GRAF.per==='mes'?a.data.slice(0,7):a.data.slice(0,4),x=per.find(function(y){return y.k===k});if(x){x.c[a.programa]++;x.tot++}});
+  var max=Math.max.apply(null,per.map(function(x){return x.tot}).concat([1])),total=per.reduce(function(s,x){return s+x.tot},0);
+  var h='<div class="card" style="margin-bottom:20px"><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><div><h2 style="margin:0;font-size:18px">Adesões aos programas</h2><div class="mut" style="font-size:13px">'+total+' entrada(s) '+(GRAF.per==='mes'?'nos últimos 12 meses':'por ano')+' · inclui renovações e mudanças de programa</div></div>'+
+    '<div class="tabs" style="display:flex;background:var(--bg);border-radius:11px;padding:3px;min-width:180px"><button class="'+(GRAF.per==='mes'?'on':'')+'" onclick="GRAF.per=\'mes\';render()">Por mês</button><button class="'+(GRAF.per==='ano'?'on':'')+'" onclick="GRAF.per=\'ano\';render()">Por ano</button></div></div>'+
+    '<div style="display:flex;flex-wrap:wrap;gap:6px 16px;margin:12px 0 4px;font-size:13px">'+progs.map(function(g){return '<span style="display:inline-flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:3px;background:'+COR_PROG[g]+'"></span>'+esc(PROGS[g].nome)+'</span>'}).join('')+'</div>'+
+    '<div style="overflow-x:auto"><div style="display:flex;justify-content:center;gap:6px;min-width:min-content">'+
+    per.map(function(x){var tip=x.l+': '+progs.map(function(g){return PROGS[g].nome.replace('Programa ','')+' '+x.c[g]}).join(', ');
+      return '<div title="'+esc(tip)+'" style="flex:1 1 0;min-width:28px;max-width:90px;display:flex;flex-direction:column">'+
+        '<div style="height:210px;display:flex;flex-direction:column;justify-content:flex-end;border-bottom:1px solid var(--line)">'+
+        '<div style="text-align:center;font-size:12px;font-weight:700;margin-bottom:3px">'+(x.tot||'')+'</div>'+
+        progs.slice().reverse().map(function(g){return x.c[g]?'<div style="height:'+(x.c[g]/max*175).toFixed(1)+'px;background:'+COR_PROG[g]+';border-top:1px solid #fff"></div>':''}).join('')+'</div>'+
+        '<div style="text-align:center;font-size:11px;color:var(--mut);padding-top:4px;white-space:nowrap">'+esc(x.l)+'</div></div>'}).join('')+'</div></div></div>';
+  return h;
+}
 function vPainel(){
   var A=ativos().filter(function(p){return p.programa!=='avulso'}),C={};A.forEach(function(p){C[p.programa]=(C[p.programa]||0)+1});
   var X=A.map(function(p){return{p:p,c:calc(p)}});
@@ -420,6 +446,7 @@ function vPainel(){
     '<div class="card kpi"><div class="l">Ativos no Programa Completo</div><div class="n">'+(C.completo||0)+'<span style="font-size:18px;color:var(--mut)">/'+vg+'</span></div><div class="mut" style="font-size:13px">'+Math.max(0,vg-(C.completo||0))+' vaga(s) livre(s)</div></div>'+
     '<div class="card kpi"><div class="l">Terminam este mês</div><div class="n">'+termMes+'</div><div class="mut" style="font-size:13px">pacotes que vencem e cancelamentos em '+fd(hoje()).slice(3)+'</div></div>'+
     '<div class="card kpi"><div class="l">Alertas</div><div class="n" style="color:'+((pend.length+atr.length+term.length)?'var(--red)':'var(--grn)')+'">'+(pend.length+atr.length+term.length)+'</div><div class="mut" style="font-size:13px">precisam de ação</div></div></div>';
+  h+=grafAdesoes();
   h+='<div class="cols">';
   h+=bloco('Pacotes vencendo em até 30 dias',term.map(function(x){return linha(x.p,x.c.vencido?'<span class="chip c-red">venceu em '+fd(x.p.termino)+'</span>':'<span class="chip c-amb">termina '+fd(x.p.termino)+' · '+x.c.termEm+' dia(s)</span>',bw(x.p.id,'renovar','Mensagem de renovação')+'<button class="btn sm" onclick="modalRenovar(\''+esc(x.p.id)+'\')">Renovar</button>')}),'Nenhum pacote vencendo nos próximos 30 dias.');
   h+=bloco('Consulta disponível e não agendada',pend.map(function(x){return linha(x.p,'<span class="chip c-amb">liberada desde '+fd(x.c.ciclo.disp)+'</span>',bw(x.p.id,'agendar','Pedir agendamento')+'<button class="btn sm" onclick="ir(\'ficha\',\''+esc(x.p.id)+'\')">Agendar</button>')}),'Nenhuma consulta liberada esperando agendamento.');
