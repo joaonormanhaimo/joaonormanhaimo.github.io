@@ -42,7 +42,7 @@
         allow create, delete: if isAdmin();
         allow update: if isAdmin() || (request.auth.uid == uid &&
           request.resource.data.diff(resource.data).affectedKeys().hasOnly(
-            ['programa','status','termo','historicoProgramas','aguardandoReceita','pedidoTroca','ultimoRegistro','alertaEfeito','senhaTrocada']));
+            ['programa','status','termo','historicoProgramas','aguardandoReceita','pedidoTroca','ultimoRegistro','alertaEfeito','senhaTrocada','modalidade','valor']));
         match /privado/{nid} {           // evolução clínica: só o médico lê e escreve
           allow read, write: if isAdmin();
         }
@@ -333,6 +333,15 @@ const primeiro = n => String(n||'').trim().split(/\s+/)[0] || '';
 const chaveNome = n => Array.from(primeiro(n).toLowerCase()).map(c => c.normalize('NFD').replace(/[\u0300-\u036f]/g, '')[0] || c).join('').replace(/[^a-z0-9]/g, '');
 const senhaInicial = cpf => soDig(cpf).slice(0, 6);
 const nomeProg = id => ((CFG ? CFG.programas : PROGRAMAS).find(p => p.id === id) || {}).nome || 'Sem programa';
+/* Formas de pagamento (mesmos códigos do controle financeiro: recorrente, pacote6, pacote12, avulso) */
+function formasPag(pr){
+  if (!pr) return [];
+  if (pr.id === 'avulso' || pr.unid === 'por consulta') return [{id:'avulso', nome:'Por consulta (Pix ou cartão)', valor:0, txt:`${brl(pr.mensal)} por consulta`}];
+  const L = [{id:'recorrente', nome:'Cartão de crédito recorrente', valor:pr.mensal, txt:`${brl(pr.mensal)} por mês`}];
+  (pr.pix || []).forEach(x => { const tot = Math.round(pr.mensal * x.meses * (100 - x.desc)) / 100; if (x.meses === 6 || x.meses === 12) L.push({id:'pacote' + x.meses, nome:`Pix, pacote de ${x.meses} meses (−${x.desc}%)`, valor:tot, txt:`${brl(tot)} à vista`}); });
+  return L;
+}
+const nomeForma = (prId, m) => { const f = formasPag((CFG ? CFG.programas : PROGRAMAS).find(p => p.id === prId)).find(x => x.id === m); return f ? f.nome : (m || '—'); };
 const fmtTel = d => { d = soDig(d).replace(/^55(?=\d{10,11}$)/, ''); return d.length >= 10 ? `(${d.slice(0,2)}) ${d.slice(2, d.length - 4)}-${d.slice(-4)}` : d; };
 function tcleHtml(){ return String(CFG.tcle || '').split(/\n/).map(l => l.trim()).filter(Boolean).map(l => l.startsWith('#') ? `<h3>${esc(l.replace(/^#+\s*/, ''))}</h3>` : `<p>${esc(l)}</p>`).join(''); }
 function aplicarConfig(c){
@@ -378,7 +387,7 @@ function isoAtras(n,h,m){ const d = new Date(); d.setDate(d.getDate()-n); d.setH
 function seedDemo(){
   const H = hoje(), db = {pac:{}, senhas:{}, reg:{}};
   const maria = {id:'p1', nome:'Maria Aparecida Souza', cpf:'11122233344', telefone:'62981112233', email:'', nascimento:'1968-04-12',
-    status:'ativo', programa:'completo', aguardandoReceita:false, ultimoRegistro:isoAtras(1,20,5), diagnosticos:[{cid:'M54.5', desc:'Dor lombar baixa'},{cid:'G47.0', desc:'Distúrbios do início e da manutenção do sono (insônias)'}], cids:'M54.5, G47.0', cidDesc:'Dor lombar baixa; Insônia', modulos:['dor','insonia'],
+    status:'ativo', programa:'completo', modalidade:'recorrente', valor:890, aguardandoReceita:false, ultimoRegistro:isoAtras(1,20,5), diagnosticos:[{cid:'M54.5', desc:'Dor lombar baixa'},{cid:'G47.0', desc:'Distúrbios do início e da manutenção do sono (insônias)'}], cids:'M54.5, G47.0', cidDesc:'Dor lombar baixa; Insônia', modulos:['dor','insonia'],
     termo:{versao:'provisorio-2026-12', aceitoEm:isoAtras(44,19,30), nomeAssinado:'Maria Aparecida Souza', programa:'completo'},
     historicoProgramas:[{programa:'completo', em:isoAtras(44,19,30), motivo:'Adesão'}],
     consultas:[{data:addDias(H,-45), tipo:'Primeira consulta', obs:'Dor lombar crônica e insônia.'},{data:addDias(H,-15), tipo:'Retorno', obs:'Boa tolerância, manter titulação.'},{data:addDias(H,15), tipo:'Retorno', obs:''}],
@@ -393,7 +402,7 @@ function seedDemo(){
   for (let n = 1; n <= 10; n++) ['08:00','20:00'].forEach(h => { if ((n===3 && h==='20:00') || (n===6 && h==='08:00')) return;
     const dia = addDias(H,-n); reg1.push({id:uid(), tipo:'dose', data:dia, horario:h, dose:doseNoDia(maria.prescricao, dia, h), criadoEm:isoAtras(n, +h.slice(0,2), 6)}); });
   const ana = {id:'p2', nome:'Ana Paula Ribeiro', cpf:'22233344455', telefone:'61993334455', email:'', nascimento:'1985-09-30',
-    status:'ativo', programa:'mensal', aguardandoReceita:false, ultimoRegistro:isoAtras(0,7,40), cids:'F41.1', cidDesc:'Ansiedade generalizada', modulos:['ansiedade'],
+    status:'ativo', programa:'mensal', modalidade:'pacote6', valor:1890, aguardandoReceita:false, ultimoRegistro:isoAtras(0,7,40), cids:'F41.1', cidDesc:'Ansiedade generalizada', modulos:['ansiedade'],
     pedidoTroca:{programa:'trimestral', em:isoAtras(1,9,0)},
     alertaEfeito:{em:isoAtras(0,7,40), intensidade:'intensa', sintomas:['Tontura','Palpitação'], visto:false},
     termo:{versao:'provisorio-2026-12', aceitoEm:isoAtras(70,14,0), nomeAssinado:'Ana Paula Ribeiro', programa:'mensal'},
@@ -634,7 +643,9 @@ function onboarding(){
     ${PROGRAMAS.map(x => cardProg(x, 'escolher', null, x.id === sel)).join('')}
     ${infoProgramas(true)}
     <section class="card" id="tcle"><h2>Termo de Consentimento Livre e Esclarecido (TCLE)</h2>
-      <p class="sm mut">${pr ? `Programa escolhido: <b>${esc(pr.nome)}</b>.` : 'Escolha um programa acima antes de assinar.'} Leia o termo com atenção.</p>
+      ${pr ? `<p style="margin-bottom:6px">Programa escolhido: <b>${esc(pr.nome)}</b>.</p><label style="margin-top:4px">Como você prefere pagar?</label><div class="sint" id="formas">${formasPag(pr).map((f, i) => `<label><input type="radio" name="forma" value="${f.id}" ${(S.onb.mod ? S.onb.mod === f.id : formasPag(pr).length === 1) ? 'checked' : ''}><span><b>${esc(f.nome)}</b> · ${esc(f.txt)}</span></label>`).join('')}</div>
+        <p class="sm mut" style="margin-top:8px">A clínica envia o link de pagamento pelo WhatsApp.</p>` : '<p class="sm mut">Escolha um programa acima antes de assinar.</p>'}
+      <p class="sm mut">Leia o termo com atenção.</p>
       <div class="termo" tabindex="0" aria-label="Texto do termo">${tcleHtml()}</div>
       <label class="row" style="font-weight:600;flex-wrap:nowrap;align-items:center;margin-top:16px;border:2px solid var(--pri);border-radius:12px;padding:12px 14px;cursor:pointer">
         <input type="checkbox" id="tcle-ok" style="width:24px;min-height:24px;flex:none;margin:0;accent-color:var(--pri)"> <span>Li e concordo com o TCLE</span></label>
@@ -643,13 +654,15 @@ function onboarding(){
 function confirmarTCLE(){
   const pr = PROGRAMAS.find(x => x.id === (S.onb && S.onb.prog));
   if (!pr){ $('#tcle-ok').checked = false; $('#tcle-err').textContent = 'Escolha um programa acima antes de concordar com o termo.'; return; }
-  modal(`<h2>Você confirma?</h2><p>Você está confirmando que leu o Termo de Consentimento Livre e Esclarecido, tirou suas dúvidas e concorda com ele, para iniciar o tratamento no <b>${esc(pr.nome)}</b>.</p>
+  const fm = document.querySelector('input[name=forma]:checked'); if (!fm){ $('#tcle-ok').checked = false; $('#tcle-err').textContent = 'Escolha a forma de pagamento antes de concordar com o termo.'; return; }
+  S.onb.mod = fm.value; $('#tcle-err').textContent = '';
+  modal(`<h2>Você confirma?</h2><p>Você está confirmando que leu o Termo de Consentimento Livre e Esclarecido, tirou suas dúvidas e concorda com ele, para iniciar o tratamento no <b>${esc(pr.nome)}</b>, com pagamento em <b>${esc(nomeForma(pr.id, S.onb.mod))}</b>.</p>
     <p class="sm mut">A data e a hora do seu aceite ficam registradas.</p>
     <div class="grid2"><button class="btn" data-act="tcle-sim">OK, concordo</button><button class="btn ghost" data-act="tcle-nao">Cancelar</button></div>`);
 }
 
 function telaConcluido(){
-  const p = S.pac, msg = `Olá, ${CONFIG.medico}! Sou ${p.nome}. Concluí meu cadastro no app do IMO, aceitei o TCLE em ${fmtDT(p.termo.aceitoEm)} e escolhi o ${nomeProg(p.programa)}. Aguardo minha receita.`;
+  const p = S.pac, msg = `Olá, ${CONFIG.medico}! Sou ${p.nome}. Concluí meu cadastro no app do IMO, aceitei o TCLE em ${fmtDT(p.termo.aceitoEm)} e escolhi o ${nomeProg(p.programa)}, com pagamento em ${nomeForma(p.programa, p.modalidade)}. Aguardo minha receita e o link de pagamento.`;
   return `<main class="wrap" style="text-align:center;padding-top:calc(24px + env(safe-area-inset-top))">
     <div class="ok"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--pri)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></div>
     <h1>Tudo certo, ${esc(primeiro(p.nome))}!</h1>
@@ -726,7 +739,7 @@ function vPrograma(){
   return `<h1 style="margin-top:10px">Meu programa</h1>
     ${p.pedidoTroca ? `<section class="card" style="background:var(--warns);border-color:transparent"><b>Troca solicitada para o ${esc(nomeProg(p.pedidoTroca.programa))}.</b><p class="sm" style="margin:4px 0 0">A clínica confirma pelo WhatsApp.</p></section>` : ''}
     ${pr ? cardProg(pr, null, p.programa) : ''}
-    ${desde ? `<p class="sm mut" style="margin-top:-6px">No programa desde ${fmtD(diaDe(desde.em))}.</p>` : ''}
+    ${desde ? `<p class="sm mut" style="margin-top:-6px">No programa desde ${fmtD(diaDe(desde.em))}${p.modalidade ? ` · ${esc(nomeForma(p.programa, p.modalidade))}` : ''}.</p>` : ''}
     <section class="card"><h2>Minhas consultas</h2>${cons.length ? `<table><tbody>${cons.map(c => `<tr><td class="n" style="text-align:left">${fmtD(c.data)}</td><td>${esc(c.tipo)}${c.data > hoje() ? ' <span class="chip">agendada</span>' : ''}</td></tr>`).join('')}</tbody></table>` : '<p class="mut">Nenhuma consulta registrada.</p>'}</section>
     <section class="card"><h2>Termo de consentimento</h2>${p.termo ? `<p class="sm">Aceito por você em ${fmtDT(p.termo.aceitoEm)}.</p>` : ''}<button class="btn sec" data-act="ver-termo">Ler o termo</button></section>
     <h2 style="margin-top:22px">Trocar de programa</h2><p class="sm mut">Você pode mudar a qualquer momento. O pedido vai para a clínica, que confirma com você.</p>
@@ -964,7 +977,8 @@ function aCons(){
 
 function aDados(){
   const p = S.admin.pac;
-  return `<form class="card" data-form="aprog"><h2>Programa</h2><label for="ap">Programa atual</label><select id="ap" name="prog">${PROGRAMAS.map(x => `<option value="${x.id}" ${p.programa === x.id ? 'selected' : ''}>${esc(x.nome)} — ${brl(x.mensal)} ${esc(x.unid || 'por mês')}</option>`).join('')}</select>
+  return `<form class="card" data-form="aprog"><h2>Programa</h2><p class="sm mut" style="margin-top:0">Forma de pagamento atual: <b>${esc(nomeForma(p.programa, p.modalidade))}</b></p><label for="ap">Programa atual</label><select id="ap" name="prog">${PROGRAMAS.map(x => `<option value="${x.id}" ${p.programa === x.id ? 'selected' : ''}>${esc(x.nome)} — ${brl(x.mensal)} ${esc(x.unid || 'por mês')}</option>`).join('')}</select>
+      <label for="am">Forma de pagamento</label><select id="am" name="mod">${['recorrente','pacote6','pacote12','avulso'].map(m => `<option value="${m}" ${p.modalidade === m ? 'selected' : ''}>${({recorrente:'Cartão recorrente', pacote6:'Pix, pacote de 6 meses', pacote12:'Pix, pacote de 12 meses', avulso:'Avulso (por consulta)'})[m]}</option>`).join('')}</select>
       <button class="btn" style="margin-top:14px">Salvar programa</button>
       <h3 style="margin-top:18px">Histórico de programas</h3>${(p.historicoProgramas || []).length ? `<table><tbody>${p.historicoProgramas.slice().reverse().map(h => `<tr><td>${fmtD(diaDe(h.em))}</td><td>${esc(nomeProg(h.programa))}</td><td class="sm mut">${esc(h.motivo || '')}</td></tr>`).join('')}</tbody></table>` : '<p class="mut sm">Sem histórico.</p>'}</form>
     <section class="card"><h2>Termo de consentimento</h2>${p.termo ? `<p>Aceito em <b>${fmtDT(p.termo.aceitoEm)}</b> por ${esc(p.termo.nomeAssinado)} (${esc(p.termo.forma || 'aceite no app')}), versão ${esc(p.termo.versao)}, ao escolher o ${esc(nomeProg(p.termo.programa))}.</p>` : '<p class="mut">Ainda não assinado.</p>'}<button class="btn sec" data-act="ver-termo">Ver texto do termo</button></section>
@@ -1293,9 +1307,9 @@ const ACT = {
   'escolher': b => { S.onb = {passo:'programas', prog:b.dataset.p}; render(); const t = $('#tcle'); if (t) t.scrollIntoView({behavior:'smooth', block:'start'}); },
   'tcle-nao': () => { fecharModal(); const c = $('#tcle-ok'); if (c) c.checked = false; },
   'tcle-sim': async b => {
-    b.disabled = true; const agora = new Date().toISOString(), prog = S.onb.prog;
-    await salvarPac({programa:prog, status:'ativo', aguardandoReceita:true, termo:{versao:CFG.tcleVersao, aceitoEm:agora, nomeAssinado:S.pac.nome, forma:'Aceite no app com confirmação', programa:prog},
-      historicoProgramas:[...(S.pac.historicoProgramas || []), {programa:prog, em:agora, motivo:'Adesão'}]});
+    b.disabled = true; const agora = new Date().toISOString(), prog = S.onb.prog, fm = formasPag(PROGRAMAS.find(x => x.id === prog)).find(x => x.id === S.onb.mod) || {id:'recorrente', valor:0};
+    await salvarPac({programa:prog, modalidade:fm.id, valor:fm.valor, status:'ativo', aguardandoReceita:true, termo:{versao:CFG.tcleVersao, aceitoEm:agora, nomeAssinado:S.pac.nome, forma:'Aceite no app com confirmação', programa:prog},
+      historicoProgramas:[...(S.pac.historicoProgramas || []), {programa:prog, modalidade:fm.id, em:agora, motivo:'Adesão'}]});
     fecharModal(); S.onb = {passo:'ok'}; render(); scrollTo(0,0);
   },
   'onb-fim': () => { S.onb = null; S.view = 'inicio'; render(); scrollTo(0,0); },
@@ -1344,8 +1358,8 @@ const ACT = {
   'a-tab': b => { S.admin.tab = b.dataset.t; render(); },
   'a-ciente': async () => { await salvarAdm({alertaEfeito:{...S.admin.pac.alertaEfeito, visto:true}}); render(); toast('Alerta marcado como visto.'); },
   'a-receita': async () => { await salvarAdm({aguardandoReceita:false}); render(); toast('Receita marcada como enviada.'); },
-  'a-troca-ok': async () => { const p = S.admin.pac, novo = p.pedidoTroca.programa;
-    await salvarAdm({programa:novo, pedidoTroca:null, historicoProgramas:[...(p.historicoProgramas || []), {programa:novo, em:new Date().toISOString(), motivo:'Troca'}]}); render(); toast('Troca confirmada.'); },
+  'a-troca-ok': async () => { const p = S.admin.pac, novo = p.pedidoTroca.programa, fp = formasPag(PROGRAMAS.find(x => x.id === novo)), f0 = fp.find(x => x.id === p.modalidade) || fp[0] || {id:'recorrente', valor:0};
+    await salvarAdm({programa:novo, modalidade:f0.id, valor:f0.valor, pedidoTroca:null, historicoProgramas:[...(p.historicoProgramas || []), {programa:novo, modalidade:f0.id, em:new Date().toISOString(), motivo:'Troca'}]}); render(); toast('Troca confirmada.'); },
   'a-troca-nao': async () => { await salvarAdm({pedidoTroca:null}); render(); toast('Pedido de troca recusado.'); },
   'del-cons': async b => { const c = (S.admin.pac.consultas || []).slice(); c.splice(+b.dataset.i, 1); await salvarAdm({consultas:c}); render(); },
   'usar-modelo': b => { const m = S.banco.modelos.find(x => x.id === b.dataset.id); if (!m) return; S.admin.draft = {...camposModelo(m), inicio:hoje()}; S.admin.draftOrigem = `Preenchido com a prescrição salva “${m.nome}”, começando hoje.`; render(); $('form[data-form=presc]').scrollIntoView({behavior:'smooth'}); },
@@ -1417,8 +1431,10 @@ const FORM = {
   diag: async f => { const D = lerCIDs(f), mods = [...f.querySelectorAll('input[name=mod]:checked')].map(i => i.value);
     await salvarAdm({diagnosticos:D, cids:D.map(d => d.cid).join(', '), cidDesc:D.map(d => d.desc).join('; '), modulos:mods}); render(); toast('Diagnóstico salvo. O questionário do paciente foi atualizado.'); },
   cons: async f => { const c = [...(S.admin.pac.consultas || []), {data:f.data.value, tipo:f.tipo.value, obs:f.obs.value.trim()}]; await salvarAdm({consultas:c}); render(); toast('Consulta registrada.'); },
-  aprog: async f => { const p = S.admin.pac, novo = f.prog.value; if (novo === p.programa) return;
-    await salvarAdm({programa:novo, status:'ativo', historicoProgramas:[...(p.historicoProgramas || []), {programa:novo, em:new Date().toISOString(), motivo:'Alterado pelo médico'}]}); render(); toast('Programa alterado.'); },
+  aprog: async f => { const p = S.admin.pac, novo = f.prog.value, prN = PROGRAMAS.find(x => x.id === novo); let mod = f.mod.value;
+    let fp = formasPag(prN); if (!fp.some(x => x.id === mod)) mod = fp[0] ? fp[0].id : 'recorrente'; const val = (fp.find(x => x.id === mod) || {valor:0}).valor;
+    if (novo === p.programa && mod === p.modalidade) return;
+    await salvarAdm({programa:novo, modalidade:mod, valor:val, status:'ativo', historicoProgramas:[...(p.historicoProgramas || []), {programa:novo, modalidade:mod, em:new Date().toISOString(), motivo:'Alterado pelo médico'}]}); render(); toast('Programa e forma de pagamento salvos.'); },
   adados: async f => { const p = S.admin.pac, novo = f.nomeC.value.trim(); if (chaveNome(novo) !== chaveNome(p.nome)) await store.moverAcesso(chaveNome(p.nome), chaveNome(novo), p.loginEmail);
     await salvarAdm({nome:novo, telefone:soDig(f.tel.value), email:f.email.value.trim(), nascimento:f.nasc.value}); render(); toast('Dados salvos.'); },
   novo: async f => {
@@ -1454,7 +1470,7 @@ document.addEventListener('input', e => {
     f.mgml.value = fv(x.mgPorMl || ''); f.mgun.value = fv(x.mgUnidade || ''); f.frasco.value = fv(x.frascoMl || ''); toast('Dados do produto preenchidos.'); } }
   const pf = t.closest('form[data-form=presc]'); if (pf) $('#presc-prev').innerHTML = tabelaEtapas(lerPresc(pf));
 });
-document.addEventListener('change', e => { if (e.target.id === 'pu'){ const f = e.target.form; $('#presc-prev').innerHTML = tabelaEtapas(lerPresc(f)); } if (e.target.id === 'po2'){ const f = e.target.form; f.gml.value = GOTAS_ML[e.target.value]; $('#presc-prev').innerHTML = tabelaEtapas(lerPresc(f)); } if (e.target.id === 'vz-file') lerArquivo(e.target); if (e.target.id === 'metric'){ S.admin.metric = e.target.value; render(); return; } if (e.target.id === 'tcle-ok' && e.target.checked) confirmarTCLE(); if (e.target.id === 'filtro'){ S.admin.filtro = e.target.value; $('#plist').innerHTML = listaPac(); } });
+document.addEventListener('change', e => { if (e.target.name === 'forma' && S.onb) S.onb.mod = e.target.value; if (e.target.id === 'pu'){ const f = e.target.form; $('#presc-prev').innerHTML = tabelaEtapas(lerPresc(f)); } if (e.target.id === 'po2'){ const f = e.target.form; f.gml.value = GOTAS_ML[e.target.value]; $('#presc-prev').innerHTML = tabelaEtapas(lerPresc(f)); } if (e.target.id === 'vz-file') lerArquivo(e.target); if (e.target.id === 'metric'){ S.admin.metric = e.target.value; render(); return; } if (e.target.id === 'tcle-ok' && e.target.checked) confirmarTCLE(); if (e.target.id === 'filtro'){ S.admin.filtro = e.target.value; $('#plist').innerHTML = listaPac(); } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#modal').innerHTML) ACT.fechar(); });
 
 (async () => {

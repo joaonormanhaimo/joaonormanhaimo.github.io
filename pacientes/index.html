@@ -148,6 +148,7 @@ button{cursor:pointer}
       <button data-v="novo" onclick="ir('novo')">+ Novo paciente</button>
     </nav>
     <span class="sync" id="sync">Conectando…</span>
+    <button class="btn sm" id="appbtn" onclick="appModal()">Conectar app do paciente</button>
     <button class="btn sm" onclick="sair()">Sair</button>
   </div></div>
   <main class="wrap" id="main"></main>
@@ -256,6 +257,74 @@ function demoStore(){
   };
 }
 
+// ================= INTEGRAÇÃO COM O APP DO PACIENTE (drjoaonormanha.com.br/app) =================
+// Os pacientes que aderem a um programa pelo app entram aqui sozinhos, com programa, forma de pagamento, valor, início e consultas.
+// Pagamento em dia/atraso, próxima consulta e o histórico financeiro continuam sendo controlados só aqui.
+var APP_CONFIG = {apiKey:"AIzaSyDjvrCctTcmHlZ6qHoAeuRACW_z8R-5G20",authDomain:"app-paciente-imo.firebaseapp.com",projectId:"app-paciente-imo",storageBucket:"app-paciente-imo.firebasestorage.app",messagingSenderId:"547714878934",appId:"1:547714878934:web:20b7cbe18f71fd684aa877"};
+var APP_EMAIL = 'normanharibeiro@hotmail.com';
+var appFb = null, appUser = null, appSyncFeito = false, appSyncando = false, PACS_OK = false;
+var TIPO_APP = {'Primeira consulta':'primeira','Consulta extra':'retorno','Retorno avulso':'retorno'};
+function appIni(){
+  if (appFb || DEMO) return appFb;
+  appFb = firebase.initializeApp(APP_CONFIG, 'apppac');
+  appFb.auth().onAuthStateChanged(function(u){ appUser = u; appBtn(); if (u && USER && USER.admin && PACS_OK && !appSyncFeito) sincronizarApp(false); });
+  return appFb;
+}
+function appBtn(){ var b = $('appbtn'); if (!b) return; b.textContent = appSyncando ? 'Sincronizando app…' : appUser ? 'App do paciente ✓' : 'Conectar app do paciente'; }
+function appModal(){
+  if (DEMO){ toast('Indisponível na demonstração.'); return; }
+  appIni();
+  if (appUser){ abrirModal('<h2>App do paciente</h2><div class="mut">Conectado como '+esc(appUser.email)+'. Os pacientes que aderem pelo app entram aqui sozinhos sempre que você abre este painel.</div><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="btn" onclick="appSair()">Desconectar</button><button class="btn pri" onclick="fecharModal();sincronizarApp(true)">Sincronizar agora</button></div>'); return; }
+  abrirModal('<h2>Conectar o app do paciente</h2><div class="mut">Entre uma vez com o seu login de médico do app (drjoaonormanha.com.br/app). Depois disso, a sincronização é automática.</div><div class="field"><label for="ap-em">E-mail</label><input id="ap-em" value="'+APP_EMAIL+'"></div><div class="field"><label for="ap-se">Senha do app</label><input id="ap-se" type="password" autocomplete="current-password"></div><div class="err" id="ap-err"></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" onclick="fecharModal()">Cancelar</button><button class="btn pri" onclick="appEntrar()">Conectar</button></div>');
+}
+async function appEntrar(){ var e = $('ap-err'); e.textContent = 'Conectando…';
+  try { await appIni().auth().signInWithEmailAndPassword($('ap-em').value.trim(), $('ap-se').value); fecharModal(); sincronizarApp(true); }
+  catch(x){ e.textContent = 'Login do app não confirmado. Confira o e-mail e a senha.'; } }
+function appSair(){ if (appFb) appFb.auth().signOut(); fecharModal(); toast('App do paciente desconectado.'); }
+function diaIso(s){ return s ? iso(new Date(s)) : ''; }
+async function sincronizarApp(manual){
+  if (appSyncando || !appUser || !USER || !USER.admin) return;
+  appSyncando = true; appBtn();
+  var novos = 0, atual = 0, t = hoje();
+  try {
+    var snap = await appFb.firestore().collection('pacientes').get();
+    for (var i = 0; i < snap.docs.length; i++){
+      var a = Object.assign({id:snap.docs[i].id}, snap.docs[i].data());
+      if (a.status !== 'ativo' || !a.programa || !PROGS[a.programa]) continue;
+      var mod = a.modalidade && PROGS[a.programa].precos[a.modalidade] !== undefined ? a.modalidade : (a.programa === 'avulso' ? 'avulso' : 'recorrente');
+      var val = typeof a.valor === 'number' ? a.valor : (PROGS[a.programa].precos[mod] || 0);
+      var ent = (a.historicoProgramas || []).filter(function(h){ return h.programa === a.programa; }).pop();
+      var ini = ent ? diaIso(ent.em) : (a.termo ? diaIso(a.termo.aceitoEm) : t);
+      var cons = (a.consultas || []).filter(function(c){ return c.data && c.data <= t; }).map(function(c){ return {data:c.data, tipo:c.tipo === 'Retorno' ? (a.programa === 'avulso' ? 'retorno' : 'acompanhamento') : (TIPO_APP[c.tipo] || 'retorno')}; });
+      var ex = PACS.find(function(x){ return x.appId === a.id; }) || PACS.find(function(x){ return soDig(x.cpf) === soDig(a.cpf); });
+      if (!ex){
+        var mm = MESES_MOD[mod];
+        await Store.salvar('app_' + a.id, {nome:a.nome, primeiroNome:primeiro(a.nome), cpf:a.cpf, telefone:a.telefone || '', email:'', programa:a.programa, modalidade:mod, valor:val, inicio:ini, termino:mm ? addMeses(ini, mm) : '', pagamento:'em_dia', status:'ativo', proximaConsulta:'', consultas:cons,
+          historico:[{data:t, texto:'Entrada pelo app do paciente: ' + PROGS[a.programa].nome + ' · ' + MODS[mod]}], adesoes:[{data:ini, registro:t, programa:a.programa, modalidade:mod, valor:val, tipo:'Adesão'}],
+          origem:'app', appId:a.id, appSync:new Date().toISOString(), criadoEm:firebase.firestore.FieldValue.serverTimestamp()});
+        novos++; continue;
+      }
+      var up = {}, chave = function(c){ return c.data + '|' + tipoC(c.tipo); }, tem = (ex.consultas || []).map(chave), add = cons.filter(function(c){ return tem.indexOf(chave(c)) < 0; });
+      if (ex.appId !== a.id) up.appId = a.id;
+      if (add.length) up.consultas = (ex.consultas || []).concat(add);
+      if (!ex.telefone && a.telefone) up.telefone = a.telefone;
+      if (ex.origem === 'app'){
+        if (a.nome && a.nome !== ex.nome){ up.nome = a.nome; up.primeiroNome = primeiro(a.nome); }
+        if (a.programa !== ex.programa || mod !== ex.modalidade){
+          var mm2 = MESES_MOD[mod];
+          Object.assign(up, {programa:a.programa, modalidade:mod, valor:val, inicio:ini, termino:mm2 ? addMeses(ini, mm2) : '', status:'ativo', encerradoEm:a.programa === 'avulso' ? ini : '',
+            adesoes:adesoesDe(ex).concat([{data:ini, registro:t, programa:a.programa, modalidade:mod, valor:val, tipo:a.programa === 'avulso' ? 'Passou para avulso' : 'Mudança de programa'}]),
+            historico:hist(ex, 'Mudança pelo app: ' + PROGS[ex.programa].nome + ' → ' + PROGS[a.programa].nome + ' · ' + MODS[mod])});
+        }
+      }
+      if (Object.keys(up).length){ up.appSync = new Date().toISOString(); await Store.salvar(ex.id, up); atual++; }
+    }
+    appSyncFeito = true;
+    if (manual || novos || atual) toast('App do paciente: ' + novos + ' novo(s), ' + atual + ' atualizado(s).');
+  } catch(e){ console.error(e); toast('Não foi possível sincronizar com o app: ' + ((e && (e.code || e.message)) || '')); }
+  appSyncando = false; appBtn();
+}
+
 // ================= CÁLCULOS =================
 function ciclo(p,cons){
   var t=hoje();if(!p.inicio||p.programa==='avulso'||!PROGS[p.programa])return null;
@@ -314,7 +383,7 @@ Store.onAuth(function(u){
   USER=u;if(unsub){unsub();unsub=null}PACS=[];
   if(!u){tela('v-login');$('lp-cpf').value='';$('la-senha').value='';return}
   if(u.admin){tela('v-adm');ir('painel');$('sync').textContent='Conectando…';
-    unsub=Store.watchTodos(function(l){PACS=l.filter(function(x){return x.status!=='excluido'});$('sync').textContent=DEMO?'Demonstração':'Sincronizado';render()},function(e){$('sync').textContent='Erro';$('main').innerHTML='<div class="card err">'+esc(erroFb(e))+'</div>'})}
+    unsub=Store.watchTodos(function(l){PACS=l.filter(function(x){return x.status!=='excluido'});if(!PACS_OK){PACS_OK=true;appIni();if(appUser&&!appSyncFeito)sincronizarApp(false)}$('sync').textContent=DEMO?'Demonstração':'Sincronizado';render()},function(e){$('sync').textContent='Erro';$('main').innerHTML='<div class="card err">'+esc(erroFb(e))+'</div>'})}
   else{tela('v-pac');$('v-pac').innerHTML='<div class="wrap mut">Carregando…</div>';
     unsub=Store.watchUm(u.uid,function(p){renderPac(p)},function(e){$('v-pac').innerHTML='<div class="wrap err">'+esc(erroFb(e))+'</div>'})}
 });
