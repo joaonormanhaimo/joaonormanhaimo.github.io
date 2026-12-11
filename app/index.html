@@ -141,7 +141,7 @@ const CONFIG = {
 const PROGRAMAS_PADRAO = [
   {id:'completo', nome:'Programa Completo', mensal:890, destaque:true,
    resumo:'Para quem quer o médico por perto entre as consultas.',
-   itens:['Consulta online mensal com o médico','Canal direto com o médico pelo WhatsApp toda quinta-feira: 2h pela manhã e 2h à tarde, por mensagens','Ajustes de dose acompanhados de perto','Vagas limitadas a 10 pacientes por vez'],
+   itens:['Consulta online mensal com o médico','Canal direto com o médico pelo WhatsApp toda quinta-feira: 2h pela manhã e 2h à tarde, por mensagens','Ajustes de dose acompanhados de perto','Seus registros no app monitorados pela equipe médica, com respostas individualizadas','Vagas limitadas a 10 pacientes por vez'],
    pix:[{meses:6, desc:15},{meses:12, desc:15}]},
   {id:'mensal', nome:'Programa Mensal', mensal:350,
    resumo:'Uma consulta por mês para ajustar o tratamento com regularidade.',
@@ -340,6 +340,11 @@ function formasPag(pr){
   const L = [{id:'recorrente', nome:'Cartão de crédito recorrente', valor:pr.mensal, txt:`${brl(pr.mensal)} por mês`}];
   (pr.pix || []).forEach(x => { const tot = Math.round(pr.mensal * x.meses * (100 - x.desc)) / 100; if (x.meses === 6 || x.meses === 12) L.push({id:'pacote' + x.meses, nome:`Pix, pacote de ${x.meses} meses (−${x.desc}%)`, valor:tot, txt:`${brl(tot)} à vista`}); });
   return L;
+}
+const monitorado = p => !!p && p.programa === 'completo';
+function notaMonitor(){
+  if (monitorado(S.pac)) return `<p class="sm" style="background:var(--soft);color:var(--pri);padding:10px 12px;border-radius:10px;margin:0 0 14px">No Programa Completo, seus registros são acompanhados de perto pela equipe médica.</p>`;
+  return `<div class="card" style="background:var(--soft);border-color:transparent"><p class="sm" style="margin:0 0 8px">Seus registros ficam no seu histórico e são revisados com você na próxima consulta. Quer acompanhamento de perto entre as consultas? No <b>Programa Completo</b>, a equipe médica monitora os seus registros e responde de forma individualizada.</p><button class="btn sec sm" data-act="tab" data-v="programa">Conhecer ou trocar de programa</button></div>`;
 }
 const nomeForma = (prId, m) => { const f = formasPag((CFG ? CFG.programas : PROGRAMAS).find(p => p.id === prId)).find(x => x.id === m); return f ? f.nome : (m || '—'); };
 const fmtTel = d => { d = soDig(d).replace(/^55(?=\d{10,11}$)/, ''); return d.length >= 10 ? `(${d.slice(0,2)}) ${d.slice(2, d.length - 4)}-${d.slice(-4)}` : d; };
@@ -691,7 +696,7 @@ function vInicio(){
   return `<h1 style="margin-top:10px">Olá, ${esc(primeiro(p.nome))}.</h1><p class="mut">${dataLonga}</p>${avisoSenha()}
     ${p.aguardandoReceita ? `<section class="card" style="background:var(--warns);border-color:transparent"><b>Sua receita está sendo preparada.</b><p class="sm" style="margin:4px 0 0">Você vai recebê-la pelo WhatsApp da clínica.</p></section>` : ''}
     <section class="card"><h2>Doses de hoje</h2>${doses}</section>
-    <section class="card"><h2>Como você está?</h2><p class="sm mut">${ultQ ? `Último questionário em ${fmtD(diaDe(ultQ.criadoEm))}.` : 'Você ainda não respondeu o questionário.'} Responda uma vez por semana para o médico acompanhar sua evolução.</p>
+    <section class="card"><h2>Como você está?</h2><p class="sm mut">${ultQ ? `Último questionário em ${fmtD(diaDe(ultQ.criadoEm))}.` : 'Você ainda não respondeu o questionário.'} Responda uma vez por semana. ${monitorado(p) ? 'A equipe médica acompanha a sua evolução.' : 'As respostas são revisadas com você na consulta.'}</p>
       <div class="grid2"><button class="btn" data-act="ir-reg" data-s="q">Responder questionário</button><button class="btn sec" data-act="ir-reg" data-s="e">Relatar efeito colateral</button></div></section>
     <section class="card"><h2>Consultas</h2>
       <p style="margin:0"><span class="mut sm">Próxima</span><br><b>${prox ? `${fmtD(prox.data)} · ${esc(prox.tipo)}` : 'Ainda não agendada'}</b></p>
@@ -706,7 +711,7 @@ function vRegistrar(){
   const seg = `<div class="seg" role="group">${[['q','Questionário'],['e','Efeito colateral'],['n','Anotação']].map(([k,l]) => `<button data-act="sub" data-s="${k}" aria-pressed="${s === k}">${l}</button>`).join('')}</div>`;
   if (s === 'q'){
     const mods = ['geral', ...(S.pac.modulos || []).filter(m => QUEST[m] && m !== 'geral')], nm = esc(primeiro(S.pac.nome));
-    return `<h1 style="margin-top:10px">Registrar</h1>${seg}<form class="card" data-form="quest"><h2>Questionário semanal</h2>
+    return `<h1 style="margin-top:10px">Registrar</h1>${seg}${notaMonitor()}<form class="card" data-form="quest"><h2>Questionário semanal</h2>
     <p class="sm mut">Pode ser respondido por ${nm} ou por um familiar ou cuidador que acompanhe a rotina. Pense nos últimos 7 dias.</p>
     <label>Quem está respondendo?</label><div class="sint">${Object.entries({paciente:`${nm} (o paciente)`, familiar:'Familiar', cuidador:'Cuidador'}).map(([k,l], i) => `<label><input type="radio" name="resp" value="${k}" ${i ? '' : 'checked'}>${l}</label>`).join('')}</div>
     <label for="q-rn">Nome de quem responde, se não for o paciente (opcional)</label><input id="q-rn" name="respNome" placeholder="Ex.: Maria, mãe">
@@ -716,16 +721,16 @@ function vRegistrar(){
     <label for="q-obs">Algo mais que queira contar? (opcional)</label><textarea id="q-obs" name="obs"></textarea>
     <button class="btn full" style="margin-top:14px">Salvar questionário</button></form>`;
   }
-  if (s === 'e') return `<h1 style="margin-top:10px">Registrar</h1>${seg}<form class="card" data-form="efeito"><h2>Efeito colateral</h2>
+  if (s === 'e') return `<h1 style="margin-top:10px">Registrar</h1>${seg}${notaMonitor()}<form class="card" data-form="efeito"><h2>Efeito colateral</h2>
     <label>O que você sentiu?</label><div class="sint">${SINTOMAS.map((x,i) => `<label><input type="checkbox" name="s" value="${x}" id="s${i}">${x}</label>`).join('')}</div>
     <label for="e-out">Outro (opcional)</label><input id="e-out" name="outro">
     <label>Intensidade</label><div class="sint">${['leve','moderada','intensa'].map(x => `<label><input type="radio" name="int" value="${x}" required>${x[0].toUpperCase() + x.slice(1)}</label>`).join('')}</div>
     <label for="e-ini">Quando começou?</label><input id="e-ini" type="date" name="ini" value="${hoje()}">
     <label for="e-obs">Detalhes (opcional)</label><textarea id="e-obs" name="obs" placeholder="Ex.: depois da dose da noite, durou 2 horas"></textarea>
     <p class="err" id="e-err"></p>
-    <button class="btn full">Enviar ao médico</button>
+    <button class="btn full">Registrar efeito</button>
     <p class="sm mut" style="margin:12px 0 0">Falta de ar, dor no peito, desmaio ou confusão intensa: procure um pronto-socorro ou ligue 192.</p></form>`;
-  return `<h1 style="margin-top:10px">Registrar</h1>${seg}<form class="card" data-form="nota"><h2>Anotação</h2><p class="sm mut">Registre mudanças que o médico deve saber: outro remédio iniciado, rotina, sono, uma melhora que você percebeu.</p>
+  return `<h1 style="margin-top:10px">Registrar</h1>${seg}${notaMonitor()}<form class="card" data-form="nota"><h2>Anotação</h2><p class="sm mut">Registre mudanças importantes para o seu tratamento: outro remédio iniciado, rotina, sono, uma melhora que você percebeu.</p>
     <label for="n-t">Sua anotação</label><textarea id="n-t" name="texto" required></textarea>
     <button class="btn full" style="margin-top:14px">Salvar anotação</button></form>`;
 }
@@ -772,10 +777,10 @@ function diasSem(p){ return p.ultimoRegistro ? Math.floor((Date.now() - Date.par
 function aLista(){
   const L = S.admin.lista, ativos = L.filter(p => p.status === 'ativo');
   const al = [];
-  L.filter(p => p.alertaEfeito && !p.alertaEfeito.visto).forEach(p => al.push([p, 'acc', `Efeito ${p.alertaEfeito.intensidade}: ${(p.alertaEfeito.sintomas || []).join(', ')}`, fmtDT(p.alertaEfeito.em)]));
+  L.filter(p => p.programa === 'completo' && p.alertaEfeito && !p.alertaEfeito.visto).forEach(p => al.push([p, 'acc', `Efeito ${p.alertaEfeito.intensidade}: ${(p.alertaEfeito.sintomas || []).join(', ')}`, fmtDT(p.alertaEfeito.em)]));
   L.filter(p => p.aguardandoReceita).forEach(p => al.push([p, 'warn', `Assinou o termo e escolheu o ${nomeProg(p.programa)} — enviar receita`, p.termo ? fmtDT(p.termo.aceitoEm) : '']));
   L.filter(p => p.pedidoTroca).forEach(p => al.push([p, 'warn', `Pediu troca: ${nomeProg(p.programa)} → ${nomeProg(p.pedidoTroca.programa)}`, fmtDT(p.pedidoTroca.em)]));
-  ativos.filter(p => { const d = diasSem(p); return d === null || d >= 14; }).forEach(p => al.push([p, '', diasSem(p) === null ? 'Nenhum registro no app' : `Sem registros há ${diasSem(p)} dias`, '']));
+  ativos.filter(p => { if (p.programa !== 'completo') return false; const d = diasSem(p); return d === null || d >= 14; }).forEach(p => al.push([p, '', diasSem(p) === null ? 'Nenhum registro no app' : `Sem registros há ${diasSem(p)} dias`, '']));
   ativos.filter(p => !diagsDe(p).length).forEach(p => al.push([p, '', 'Sem CID cadastrado — o questionário fica só com a parte geral', '']));
   L.filter(p => p.status !== 'ativo').forEach(p => al.push([p, '', 'Cadastrado, ainda não escolheu o programa nem assinou o termo', '']));
   const vagas = ativos.filter(p => p.programa === 'completo').length;
@@ -1391,13 +1396,13 @@ const FORM = {
     if (!s.length){ $('#e-err').textContent = 'Marque pelo menos um sintoma ou descreva em "Outro".'; return; }
     const int = f.querySelector('input[name=int]:checked').value, agora = new Date().toISOString();
     await registrar({tipo:'efeito', sintomas:s, intensidade:int, inicio:f.ini.value, obs:f.obs.value.trim()},
-      int === 'leve' ? null : {alertaEfeito:{em:agora, intensidade:int, sintomas:s, visto:false}});
+      int === 'leve' || !monitorado(S.pac) ? null : {alertaEfeito:{em:agora, intensidade:int, sintomas:s, visto:false}});
     S.view = 'tempo'; render(); scrollTo(0,0);
-    if (int === 'leve') toast('Registro enviado ao médico.');
-    else modal(`<h2>Registro enviado</h2><p>O médico foi alertado no painel. Como o efeito foi ${esc(int)}, avise também a clínica pelo WhatsApp e não aumente a dose até receber orientação.</p>
+    if (int === 'leve') toast('Efeito registrado no seu histórico.');
+    else modal(`<h2>Efeito registrado</h2><p>${monitorado(S.pac) ? 'O registro foi para o seu histórico e a equipe médica acompanha os registros do Programa Completo.' : 'O registro foi para o seu histórico e será revisado com você na próxima consulta.'}</p>
+      <p>Como o efeito foi ${({moderada:'moderado', intensa:'intenso'})[int] || esc(int)}, não aumente a dose por conta própria. Se estiver forte ou piorando, fale com a clínica pelo WhatsApp ${CONFIG.whatsappTexto}.</p>
       <p class="sm">Falta de ar, dor no peito, desmaio ou confusão intensa: procure um pronto-socorro ou ligue 192.</p>
-      <a class="btn acc full" href="${esc(wa(`Olá! Sou ${S.pac.nome}, paciente do IMO. Registrei no app um efeito colateral ${int}: ${s.join(', ')}.`))}" target="_blank" rel="noopener">Avisar no WhatsApp</a>
-      <button class="btn ghost full" data-act="fechar" style="margin-top:10px">Fechar</button>`);
+      <button class="btn full" data-act="fechar">Entendi</button>`);
   },
   nota: async f => { await registrar({tipo:'nota', texto:f.texto.value.trim()}); S.view = 'tempo'; render(); scrollTo(0,0); toast('Anotação salva.'); },
   senha: async f => { const e = f.querySelector('.err'), a = f.s1.value.trim(), b = f.s2.value.trim();
