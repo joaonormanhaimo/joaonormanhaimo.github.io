@@ -245,12 +245,30 @@ a[href^="https://wa.me"]:hover{opacity:.9}
   </section>
 
   <section style="max-width: 1160px; margin: 0 auto; padding: 48px 24px 96px; box-sizing: border-box">
-    <div data-cta="1" style="background: #0F1E18; color: #FFFFFF; border-radius: 28px; padding: 56px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 28px">
-      <div style="display: flex; flex-direction: column; gap: 10px; flex: 1 1 440px">
+    <div data-cta="1" style="background: #0F1E18; color: #FFFFFF; border-radius: 28px; padding: clamp(28px, 5vw, 56px); display: flex; flex-direction: column; gap: 28px">
+      <div style="display: flex; flex-direction: column; gap: 10px">
         <h2 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 36px; line-height: 42px; font-weight: 800; letter-spacing: -0.03em">Pronto para começar?</h2>
-        <p style="margin: 0; font-size: 17px; line-height: 27px; color: #C9D6CE">A secretária envia o link de pagamento pelo WhatsApp e já agenda as suas consultas.</p>
+        <p style="margin: 0; font-size: 17px; line-height: 27px; color: #C9D6CE">Escolha o próximo passo.</p>
       </div>
-      <a href="https://wa.me/5562993905078" style="display: inline-block; background: #9CC9AE; color: #0F1E18; text-decoration: none; font-weight: 700; font-size: 16px; line-height: 22px; padding: 16px 28px; border-radius: 999px">WhatsApp (62) 99390-5078</a>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px">
+        <div style="background: #17302A; border: 1px solid #2B4A3E; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 12px">
+          <p style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #9CC9AE">Tenho dúvidas</p>
+          <h3 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 22px; line-height: 28px; font-weight: 800">Saber mais</h3>
+          <p style="margin: 0; font-size: 16px; line-height: 25px; color: #C9D6CE; flex: 1">Converse com a clínica pelo WhatsApp e tire suas dúvidas sobre os programas antes de decidir.</p>
+          <a href="https://wa.me/5562993905078?text=Ol%C3%A1!%20Vi%20os%20programas%20de%20acompanhamento%20do%20IMO%20e%20gostaria%20de%20saber%20mais." style="display: block; text-align: center; border: 1px solid #9CC9AE; color: #FFFFFF; text-decoration: none; font-weight: 700; font-size: 16px; line-height: 22px; padding: 15px 24px; border-radius: 999px">Enviar mensagem para a clínica</a>
+        </div>
+        <div style="background: #9CC9AE; color: #0F1E18; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 12px">
+          <p style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #1D4A33">Já decidi</p>
+          <h3 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 22px; line-height: 28px; font-weight: 800">Dar início ao tratamento</h3>
+          <ol style="margin: 0; padding-left: 20px; font-size: 16px; line-height: 25px; flex: 1">
+            <li>Abra o app do IMO e coloque na tela inicial do seu celular.</li>
+            <li>No primeiro acesso, entre com o seu primeiro nome e os 6 primeiros números do seu CPF.</li>
+            <li>Escolha o seu programa e assine o termo. A clínica recebe o aviso e envia a sua receita.</li>
+          </ol>
+          <a href="/app/" style="display: block; text-align: center; background: #0F1E18; color: #FFFFFF; text-decoration: none; font-weight: 700; font-size: 16px; line-height: 22px; padding: 16px 24px; border-radius: 999px">Iniciar o tratamento e baixar o app</a>
+          <p style="margin: 0; font-size: 13px; line-height: 19px; color: #24443A">O acesso ao app é liberado pela clínica após a primeira consulta.</p>
+        </div>
+      </div>
     </div>
   </section>
 

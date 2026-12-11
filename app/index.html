@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>IMO — App do paciente</title>
+<meta name="claude:search" content="Aplicativo de acompanhamento de pacientes com área do paciente e painel do médico. O paciente entra com CPF e senha, escolhe um programa de acompanhamento ou o atendimento avulso, aceita o termo de consentimento, registra doses, questionários por condição (respondidos por ele, familiar ou cuidador) e efeitos colaterais e vê a linha do tempo do tratamento. O médico vê alertas, evolução em gráfico, prescrição com titulação e consultas, e pode preencher prescrição, questionário e evolução por voz ou por documento, repetir prescrições salvas e editar programas, termo e textos. Visual verde-escuro, estilo app de celular.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1d4a33">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="IMO">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAMAAAAOusbgAAAASFBMVEUfVBAuOB99fQD//wA4RCA0Ph02QiA4RSAA/wBtAAD/AABVVVU1Px1VqgAAAAA2Qh45RiA5OwhVVQA2Qx42Qh02Qh02Qx01Qh0uwqiWAAAAGHRSTlMWFwIBqE9g1AECAQOEAwD9/QgD0I9vr0/KHy8uAAAKQElEQVR42q1ba4OrKAwN2tbOvXeVgI///083AVQeAe3M+GE7d2s5AicnDyKMH1wdug9U2zI/rJ3CZdd52ZRyX6K5ORbcRgU3pNrmx0BgWk/Rxf9ieOj48eA3gRUNaWBZGSTBjNH1ZOcNj4f8BWAaB9RipwpkOvd1U7Tk3S8AG17hddLXsAHbzjRsDz8EpqXDxd5FPaZNAxvzA2DjYZso6RX+r4PGbwN3TVhGGYjN83Px17yudqcfQavG+HCxyputk3haZzJflbIfYVtWT0M90V6bbwCbER8ykTUTaINdVlD5C3f5QDY8+qW2Ww0CWru7DTIsmevTTdQIBgtgnCnB8giTxo+AkaYrrjIbKlyJY8ffKjXzpOXlhiqusjVY/hqvrZ9vcdRcJBiobf0mTTfAmljBTaRRnUnWgaUblknPqpw0VKxoEafLXPnvGAN3XVQKAHDnN5HtGPXN8jNriwUQyLyaxVVecOwxcZHAHnL1HtI690hPMMaixbNWdiooJgB3HczSMjsVjH7mDTb2Vk647PrPkc/AuX7jXFBMAh4FXLILtT80O1wDs624De8dIeI9zX+jXTJtYJRxt0N56ePSRRL2oiKtppWet7FrAYOIO6hoj2Ae9B3PPEMiCwu0ZowSn/WKYZ2IKmwfZ8iR/5Vtz0kLGDuFdWAcN2GAQ+vNaDanK45ExGEiMZmSY/YgbLkzBLyh1WZUEu5+mxlh9aiPBfLxmOQltibf2N/Qaix1knBhv9Uvx/pSQUBItvgy6CVUQUk6rZdREusEGHGVcLvdSbKsDI4yJlKnQ1Hwi81sLaBnabkh2eBXibuqrju81TS9YByrzp1coiN9Bq1tW6tB2GB2auGhwDoRGfE624Bs4fSkip9BzKxyofdfGPaS7CIu42XvD5d00qw/Va0WLTjcT/ONjOpOllBM+lXTap6TQCyzW5nexru4Po7IHVzmn6Al0dbLPLCVwQf5nRf0pdg1EIAlZtFDKj+IHcKfH1xmfOXT6EDa42LCtNBhg+cBP1jm071CZpnxw0N1whSvBANerBpx/PxSmfCThpkcGEtT0p7Rikj3PVwfMkrGeQIbacLKx+VAgaXAK6NIqck1XVAsMVFtzyAUdkoXwM+wI8ssRcVdRN/maifUiRY7jFlE76SVfEtP9gimlyoEnBoe+VN1sTuwmaH0EbASvMOucYswdD/CI+TFtpYbyZEFMRsj4K6kllX+W9gkMY6kmF0PfLDYO7+Cjy92OGwGbEqYxCMZSjfn3I+YhVF/D2DJPexmBoIi5XdbhKZNpfcH3wyiP9TrV4gqBaGEapBSQU7iqf1mF39KK41Vtghx90VB45n84thjJYS0DcKAnT54Th+U2NQzowcW5rA2fA5IAf+FScUAdHPngXtVbHFrpZ9CzmAvtFxlyxnIpYQ96256nAB8FSQkU9tGVwATuNWYAMrAf9/tmGDRuZ/niGYpt6xvBFMC8NqOTzJvP3hymYJbicPmYp2K8zx1wWqgOpvKdypNjdToI7iCW7ED7rJPMQqOIkE4/FdaVIl/9PTA5RTUyS1iwDZTPkoFHFF7S+VCSlrJW75TSiabzCsKEqlV9KhcRdWuEnsMvhWxSoSxuPuHpUFJ96BQhnn6JDXhBgeoLVTjmdP4TvruIeqRLaQS4msLZeFhJ3V/il0QHL/dW+SPo7UwkSrruMrzToWWlwhMYZgEYST7OwHAJSi+qvXCeIPX6IGSGs+XzfyEBPw4Clox4WMjQ8+hecmyZSi90PFIJfBLyxlEJnWpgEe0r2lynG1lLh+4ql3OeL6cMauKJ0FaKYeak8YcuGsC1/bYPQFSpUllFYI4K04E/0NgZrUuWU0kxc2dME42KqG5BFHLC/ThUrtUM9jxEE/gOJvRrnCIpTRy0abuGEFm9RzXCZ6lclHlW1fqG29Cdtecu6vCnAQBeUSLRNWtoNX7Yc9YBiyvhGBsZhks7c2QC4ggmQ+VmL77+HvUQqUi3OucM8reKZFMG4K9Wm1rP0ldHvORUEjFPxfNnPkn1Rfz46g0UnM8ZWBbd6+ubMp7RvrdC2lBLR7u80hNcotlxqZOsX7t9HVULwlxTmIH3rySYiNz21wgIBxBPM98Xae+EmtHq8FsjZp3I0jX+pFak/HBXiXmioWLzmA6Oew5I9z+vMEdr1VEnM8ZfLD3LNdtjwLOyxG3pEPK7EgZY59ikiKM1wmQKk0+lunj+oQzvbyIU9hCHO5HkUCa+NMjhRPtcuMgf0z3/L1qndkzUJ9EGupt9spFNrqpJG1+mbqYEJAvvTDlLh3riGRSagQDcOvzLEo+FJQnj2m/KplxFpymYcVu3EkAHTYf5OraPH7Fj8nV5neLWueIWMTbeboF45/9dFKoJ87p/IiD2KKWX5aCR96aE68SlSJE89Q2bsNg9bhcaS4lQRq0bE6U0wcOesz/+RKFMOGD6se3Wq+AKfFNjNMtflaIWJWJc6z2mPof150uttjreXIblyjyvOMZF9hMQwp3kxdL+EUEwRYVB/VcddalKJ4lRXW1hgYuueWzt4QKlrzGqsUiB9QPjVNve7Uq+7Cp612ySuYcpUH1AkNC6u6S1F4MU+DJpuffOBYJfIte1lWs12vgJ5v7s94N9cyPBgTfWKSPYC9x2ZE3FD3JmUGOuIXCnboLDC3HWQCnAag44+kmsGpQVDxbrE45VMRuANNZZN0000aQCBjae4P3gKE2zlY51GxEcvdn7PdYHGZpHdVXIhtPLrQ/2eOl0WQEjWj9E2DQUsMONpsTZHGiJIsDFXspICQQQtpLuM+LRjKQMzIK1jlYedxSLjGCu2qdq6VGbPndHeBSq33Wi1edL7W4isoBt7yT4m6M1B8Nld4CuNHc5GwQ2lH1kRQlK0OdI7WzdrjVRrZwY/elIXtpxaOLtNn4mwP3nRL7fTiYGvSlNalTMX0rZXe/6bcrqa19ynYZZT6PHdHcRIYNXJHnglEpKdMRAhUXIXEnPxcF/mATRmoyLpC3uginZzE9rsPqirpR0wenw3irE7Xo1HFBmrrMnZhbHgL75MhoK45la0dkGbd9DnNhyfsJSNqAy93h83a36feP36pkrft2KOrDeakHf17V/TZnNW42P5br2rx+FoNxZxcswyqJSKO5Xj3ygms7FFUCLNLjL+O1VheNUXH5GYp8pB7agOtQoaZFdhHdh837SR8aaQhUjlL3Ce8NHuj/ghf3K77UrYbQso/+dfS7cpDYSM5dKYfqp+/wYpI7H4o7oz96QYNLM3uzo1U9XZV84iyuG3pVYX4cWv29FzRCV4+HdqU7yNvSkjwfX1EPrqW2W+i+/xJOpzy09pmArCKWGaTcsYDYXv3N14649/81BIMxwjYPXGc+MoL9lSfzCy9aOYt8TE6xsej2DP3xPv4Nk32b33m1zL1tARseZ8rxqxO+p5dcGrdZLWxMBn/zZbronA1nf/DEndZe/6mZXz9CX5mBX32LL10+2OjtCGoqZyf49q8S+Bc0bjTnuut/mLog1zUxG00AAAAASUVORK5CYII=">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!--
+  ===== COMO PUBLICAR EM PRODUÇÃO (drjoaonormanha.com.br/pacientes) =====
+  1. Firebase Console → crie/abra o projeto → Authentication → ative "E-mail/senha".
+     Crie o usuário do médico com o e-mail definido em CONFIG.adminEmail.
+  2. Firestore Database → crie o banco → aba Regras → cole:
+
+  rules_version = '2';
+  service cloud.firestore {
+    match /databases/{db}/documents {
+      function isAdmin() { return request.auth != null && request.auth.uid == 'dMOaiWQBizdbpBiTTAatyXn06oq2'; } // conta do médico (normanharibeiro@hotmail.com)
+      match /config/{d} {                // programas, termo e textos editáveis no painel
+        allow read: if request.auth != null;
+        allow write: if isAdmin();
+      }
+      match /acessos/{nome} {             // login pelo primeiro nome: só leitura do próprio nome, sem listar
+        allow get: if true;
+        allow list: if false;
+        allow write: if isAdmin();
+      }
+      match /produtos/{d} { allow read, write: if isAdmin(); }   // banco de produtos já prescritos
+      match /modelos/{d}  { allow read, write: if isAdmin(); }   // banco de prescrições já usadas
+      match /pacientes/{uid} {
+        allow read: if isAdmin() || request.auth.uid == uid;
+        allow create, delete: if isAdmin();
+        allow update: if isAdmin() || (request.auth.uid == uid &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(
+            ['programa','status','termo','historicoProgramas','aguardandoReceita','pedidoTroca','ultimoRegistro','alertaEfeito','senhaTrocada']));
+        match /privado/{nid} {           // evolução clínica: só o médico lê e escreve
+          allow read, write: if isAdmin();
+        }
+        match /registros/{rid} {
+          allow read: if isAdmin() || request.auth.uid == uid;
+          allow create: if isAdmin() || request.auth.uid == uid;
+          allow update, delete: if isAdmin();
+        }
+      }
+    }
+  }
+
+  3. Configurações do projeto → Seus apps → app Web → copie o objeto firebaseConfig
+     e cole em CONFIG.firebase abaixo (no lugar de null).
+  4. Authentication → Configurações → Domínios autorizados → adicione drjoaonormanha.com.br
+  5. Este app fica em app/ no repositório joaonormanhaimo.github.io (drjoaonormanha.com.br/app).
+  Sem firebaseConfig o app roda em MODO DEMONSTRAÇÃO (dados só neste navegador).
+-->
+<style>
+/* VOICE: calmo, clínico e acolhedor — um consultório que cabe no bolso.
+   IDEA: a caderneta de tratamento do paciente: doses do dia, diário e linha do tempo.
+   PICTURE: o próprio app; folhas desenhadas na faixa verde da entrada.
+   COLOUR and TYPE: verde-folha profundo, papel claro, coral para alertas; Plus Jakarta Sans.
+   LAYOUT: coluna única de celular para o paciente, painel largo para o médico. */
+:root{color-scheme:light dark;--bg:light-dark(#f3f0e8,#0e1712);--card:light-dark(#fff,#15221a);--ink:light-dark(#13231a,#e7efe9);--mut:light-dark(#566559,#9db0a4);--line:light-dark(#e2dccd,#25372c);--pri:light-dark(#1d4a33,#86d3a6);--on:light-dark(#fff,#0e1712);--soft:light-dark(#e4eee6,#1b2e23);--acc:light-dark(#c24a25,#ff8f6b);--accs:light-dark(#fbe8e1,#3a2119);--warn:light-dark(#8a5a0f,#f2c46d);--warns:light-dark(#fbf0d9,#33280f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.12;margin:0 0 .4em;text-wrap:balance}h1{font-size:clamp(28px,6vw,38px);font-weight:800}h2{font-size:21px;font-weight:700}h3{font-size:17px;font-weight:700}
+p{margin:.3em 0 .8em}.mut{color:var(--mut)}.sm{font-size:14px}.err{color:var(--acc);font-size:14px;min-height:1em}
+.wrap{max-width:560px;margin:0 auto;padding:16px 16px 110px}.wide{max-width:1100px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:0 0 14px}
+.btn{appearance:none;border:0;border-radius:12px;min-height:46px;padding:10px 18px;font:inherit;font-weight:600;background:var(--pri);color:var(--on);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;text-align:center}
+.btn.sec{background:var(--soft);color:var(--pri)}.btn.ghost{background:transparent;color:var(--pri);border:1px solid var(--line)}.btn.acc{background:var(--acc);color:#fff}.btn.full{width:100%}.btn.sm{min-height:38px;padding:6px 12px;font-size:14px}.btn:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:46px}textarea{min-height:90px;resize:vertical}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 5px}
+.chip{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:600;background:var(--soft);color:var(--pri);white-space:nowrap}.chip.acc{background:var(--accs);color:var(--acc)}.chip.warn{background:var(--warns);color:var(--warn)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{flex:1}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.hero{background:var(--pri);color:var(--on);padding:calc(36px + env(safe-area-inset-top)) 20px 74px;position:relative;overflow:hidden}
+.hero .lv{position:absolute;right:-30px;top:-10px;width:300px;height:300px;opacity:.16;pointer-events:none}
+.demo{background:var(--warns);color:var(--warn);font-size:13px;padding:7px 14px;text-align:center}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav.tabs button{flex:1;max-width:120px;background:none;border:0;color:var(--mut);font:inherit;font-size:12px;font-weight:600;padding:8px 2px 10px;min-height:58px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav.tabs button[aria-current=true]{color:var(--pri)}nav.tabs svg{width:22px;height:22px}
+.seg{display:flex;background:var(--soft);border-radius:12px;padding:4px;gap:4px;margin-bottom:14px;overflow-x:auto}
+.seg button{flex:1;border:0;background:none;border-radius:9px;min-height:40px;font:inherit;font-size:14px;font-weight:600;color:var(--pri);cursor:pointer;white-space:nowrap;padding:0 12px}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px #0002}
+.tl{list-style:none;margin:0 0 0 6px;padding:0 0 0 18px;border-left:2px solid var(--line)}.tl li{position:relative;padding:0 0 18px 12px}
+.tl li::before{content:"";position:absolute;left:-26px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--card);border:3px solid var(--pri)}
+.tl li.efeito::before{border-color:var(--acc)}.tl li.fut::before{border-style:dashed}.tl li.termo::before,.tl li.programa::before{background:var(--pri)}
+.dose{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.dose:first-of-type{border-top:0}
+.hr{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ov{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px}.ov .bk{position:absolute;inset:0;background:#000a}
+.dlg{position:relative;background:var(--card);border-radius:18px;padding:20px;max-width:560px;width:100%;max-height:90vh;overflow:auto}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;z-index:30;font-weight:600;max-width:90vw}
+.termo{max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:6px 16px;background:var(--card);font-size:15px}.termo h3{margin-top:14px}
+.fig{position:relative;height:230px;color:var(--mut)}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600}.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.scroll{overflow-x:auto}
+.pag td{padding:9px 4px;font-size:15px}.cidrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr) auto;gap:8px;align-items:end;padding:8px 0;border-bottom:1px solid var(--line)}.cidrow label{margin:0 0 4px;font-size:12px}.tomrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:8px;align-items:end;padding:8px 0;border-bottom:1px solid var(--line)}.tomrow label{margin:0 0 4px;font-size:12px}.tomrow input{padding:9px 8px}.pag .n{white-space:normal}.prog{border-width:2px}.prog.top{border-color:var(--pri)}.preco{font-size:30px;font-weight:800;white-space:nowrap}.preco small{font-size:15px;font-weight:600;color:var(--mut)}
+ul.ck{list-style:none;padding:0;margin:8px 0 14px}ul.ck li{padding:4px 0 4px 26px;position:relative}
+ul.ck li::before{content:"";position:absolute;left:3px;top:10px;width:12px;height:6px;border-left:2.5px solid var(--pri);border-bottom:2.5px solid var(--pri);transform:rotate(-45deg)}
+input[type=range]{padding:0;min-height:34px;accent-color:var(--pri);border:0;background:none}
+.esc{padding:10px 0;border-top:1px solid var(--line)}.esc:first-of-type{border-top:0}.esc label{margin:0;display:flex;justify-content:space-between}.esc output{font-size:20px;font-weight:800;color:var(--pri)}
+.sint{display:flex;flex-wrap:wrap;gap:8px}.sint label{margin:0;font-weight:500;display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:99px;padding:6px 14px;min-height:42px;cursor:pointer}
+.sint input{width:18px;min-height:18px;margin:0;accent-color:var(--pri)}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}.tile b{display:block;font-size:30px;font-weight:800;line-height:1.1}
+.pl{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:12px 10px;border:0;border-bottom:1px solid var(--line);background:none;width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer}.pl:hover{background:var(--soft)}
+.alerta{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line);flex-wrap:wrap}.alerta:first-of-type{border-top:0}
+.ok{width:76px;height:76px;border-radius:50%;background:var(--soft);display:grid;place-items:center;margin:20px auto}
+</style>
+<div id="app"><div class="hero"><h1 style="max-width:560px;margin:0 auto">Carregando…</h1></div></div>
+<div id="modal"></div>
+
+<script>
+{
+/* ================= CONFIGURAÇÃO ================= */
+const CONFIG = {
+  clinica: 'Instituto de Medicina Orgânica',
+  medico: 'Dr. João Normanha',
+  whatsapp: '5562993905078',
+  whatsappTexto: '(62) 99390-5078',
+  adminEmail: 'normanharibeiro@hotmail.com',
+  firebase: {apiKey:"AIzaSyDjvrCctTcmHlZ6qHoAeuRACW_z8R-5G20", authDomain:"app-paciente-imo.firebaseapp.com", projectId:"app-paciente-imo", storageBucket:"app-paciente-imo.firebasestorage.app", messagingSenderId:"547714878934", appId:"1:547714878934:web:20b7cbe18f71fd684aa877"}
+};
+
+/* Padrão de titulação sugerido ao cadastrar uma prescrição (editável por paciente) */
+
+const PROGRAMAS_PADRAO = [
+  {id:'completo', nome:'Programa Completo', mensal:890, destaque:true,
+   resumo:'Para quem quer o médico por perto entre as consultas.',
+   itens:['Consulta online mensal com o médico','Canal direto com o médico pelo WhatsApp toda quinta-feira: 2h pela manhã e 2h à tarde, por mensagens','Ajustes de dose acompanhados de perto','Vagas limitadas a 10 pacientes por vez'],
+   pix:[{meses:6, desc:15},{meses:12, desc:15}]},
+  {id:'mensal', nome:'Programa Mensal', mensal:350,
+   resumo:'Uma consulta por mês para ajustar o tratamento com regularidade.',
+   itens:['Consulta online mensal','Contato com o médico durante as consultas','Consulta extra no mês por R$ 250'],
+   pix:[{meses:6, desc:10},{meses:12, desc:10}]},
+  {id:'trimestral', nome:'Programa Trimestral', mensal:150,
+   resumo:'Para quem já está estável e precisa manter a receita em dia.',
+   itens:['Consulta online a cada 3 meses','Renovação da receita a cada 3 meses','Consulta extra no mês por R$ 250'],
+   pix:[{meses:12, desc:5}]},
+  {id:'avulso', nome:'Atendimento avulso', mensal:450, unid:'por consulta',
+   resumo:'Sem mensalidade: você agenda um retorno quando precisar.',
+   itens:['Consulta online quando você precisar','Paga só pelas consultas que fizer','Agendamento conforme a agenda disponível','Receita renovada na consulta'],
+   pacote:'Pix ou cartão de crédito, a cada consulta.'}
+];
+
+/* ===== Questionários por condição (o médico define pelo CID; podem ser respondidos pelo paciente, familiar ou cuidador) ===== */
+const QUEST = {
+  geral:{nome:'Como foi a semana', itens:[
+    {id:'bem', c:'Bem-estar', l:'Bem-estar geral', a:'0 = muito ruim · 10 = muito bom'},
+    {id:'sono', c:'Sono', l:'Qualidade do sono', a:'0 = péssimo · 10 = excelente'},
+    {id:'humor', c:'Humor', l:'Humor', a:'0 = muito ruim · 10 = muito bom'}]},
+  dor:{nome:'Dor crônica', itens:[
+    {id:'dor_media', c:'Dor média', l:'Dor na maior parte do tempo', a:'0 = sem dor · 10 = a pior dor imaginável'},
+    {id:'dor_pior', c:'Pior dor', l:'Pior dor da semana', a:'0 = sem dor · 10 = a pior dor imaginável'},
+    {id:'dor_ativ', c:'Limitação', l:'Quanto a dor atrapalhou as atividades do dia a dia', a:'0 = nada · 10 = impediu totalmente'}]},
+  cefaleia:{nome:'Enxaqueca e dor de cabeça', itens:[
+    {id:'cef_dias', c:'Dias com dor', l:'Dias com dor de cabeça na semana', tipo:'n', max:7, a:'de 0 a 7 dias'},
+    {id:'cef_int', c:'Intensidade', l:'Intensidade média das crises', a:'0 = sem dor · 10 = insuportável'},
+    {id:'cef_resg', c:'Dias com remédio', l:'Dias em que precisou de remédio para a crise', tipo:'n', max:7, a:'de 0 a 7 dias'}]},
+  epilepsia:{nome:'Epilepsia', itens:[
+    {id:'epi_crises', c:'Crises', l:'Número de crises na semana', tipo:'n', max:500, a:'conte todas, inclusive as curtas'},
+    {id:'epi_grav', c:'Gravidade', l:'Gravidade das crises', a:'0 = sem crises · 10 = muito graves ou longas'},
+    {id:'epi_pos', c:'Pós-crise', l:'Sonolência ou confusão depois das crises', a:'0 = nenhuma · 10 = intensa'}]},
+  tea:{nome:'Autismo (TEA)', itens:[
+    {id:'tea_irrit', c:'Irritabilidade', l:'Irritabilidade, agressividade ou autoagressão', a:'0 = nenhuma · 10 = muito frequente'},
+    {id:'tea_crises', c:'Desregulação', l:'Crises de choro, birra ou desregulação', a:'0 = nenhuma · 10 = várias por dia'},
+    {id:'tea_social', c:'Interação', l:'Interação e comunicação com as pessoas', a:'0 = muito difícil · 10 = muito boa'},
+    {id:'tea_rep', c:'Repetitivos', l:'Comportamentos repetitivos ou rígidos', a:'0 = nenhum · 10 = muito intensos'}]},
+  ansiedade:{nome:'Ansiedade', itens:[
+    {id:'ans_nivel', c:'Ansiedade', l:'Nível de ansiedade', a:'0 = nenhuma · 10 = extrema'},
+    {id:'ans_preoc', c:'Preocupação', l:'Preocupação difícil de controlar', a:'0 = nunca · 10 = o tempo todo'},
+    {id:'ans_panico', c:'Pânico', l:'Crises de pânico na semana', tipo:'n', max:100, a:'número de crises'}]},
+  depressao:{nome:'Humor e depressão', itens:[
+    {id:'dep_triste', c:'Tristeza', l:'Tristeza ou desânimo', a:'0 = nenhum · 10 = o tempo todo'},
+    {id:'dep_prazer', c:'Interesse', l:'Interesse e prazer nas atividades', a:'0 = nenhum · 10 = normal'},
+    {id:'dep_energia', c:'Energia', l:'Energia e disposição', a:'0 = sem energia · 10 = muita disposição'}]},
+  insonia:{nome:'Sono e insônia', itens:[
+    {id:'ins_lat', c:'Adormecer', l:'Dificuldade para pegar no sono', a:'0 = nenhuma · 10 = muita'},
+    {id:'ins_desp', c:'Despertares', l:'Vezes que acorda por noite, em média', tipo:'n', max:30, a:'número por noite'},
+    {id:'ins_desc', c:'Descanso', l:'Sensação de descanso ao acordar', a:'0 = nenhuma · 10 = totalmente descansado'}]},
+  parkinson:{nome:'Parkinson e movimento', itens:[
+    {id:'pk_tremor', c:'Tremor', l:'Tremor', a:'0 = nenhum · 10 = intenso'},
+    {id:'pk_rigidez', c:'Rigidez', l:'Rigidez ou lentidão dos movimentos', a:'0 = nenhuma · 10 = intensa'},
+    {id:'pk_marcha', c:'Marcha', l:'Dificuldade para andar ou se equilibrar', a:'0 = nenhuma · 10 = não consegue'}]},
+  demencia:{nome:'Demência e memória', itens:[
+    {id:'dem_agit', c:'Agitação', l:'Agitação ou agressividade', a:'0 = nenhuma · 10 = muito frequente'},
+    {id:'dem_conf', c:'Confusão', l:'Confusão ou desorientação', a:'0 = nenhuma · 10 = o tempo todo'},
+    {id:'dem_noite', c:'Noites', l:'Noites agitadas ou troca do dia pela noite', a:'0 = nunca · 10 = todas as noites'},
+    {id:'dem_carga', c:'Sobrecarga', l:'Cansaço de quem cuida', a:'0 = nenhum · 10 = no limite'}]},
+  espasticidade:{nome:'Espasticidade e doenças neurológicas', itens:[
+    {id:'esp_rig', c:'Espasticidade', l:'Espasmos ou rigidez muscular', a:'0 = nenhum · 10 = intenso'},
+    {id:'esp_dor', c:'Dor', l:'Dor ligada aos espasmos', a:'0 = sem dor · 10 = insuportável'},
+    {id:'esp_fad', c:'Fadiga', l:'Cansaço ou fadiga', a:'0 = nenhum · 10 = extremo'}]},
+  oncologia:{nome:'Sintomas do tratamento oncológico', itens:[
+    {id:'onc_nausea', c:'Náusea', l:'Náusea ou vômitos', a:'0 = nenhum · 10 = intenso'},
+    {id:'onc_apet', c:'Apetite', l:'Apetite', a:'0 = nenhum · 10 = normal'},
+    {id:'onc_fad', c:'Fadiga', l:'Cansaço ou fadiga', a:'0 = nenhum · 10 = extremo'},
+    {id:'onc_dor', c:'Dor', l:'Dor', a:'0 = sem dor · 10 = insuportável'}]},
+  tdah:{nome:'TDAH', itens:[
+    {id:'tdah_aten', c:'Atenção', l:'Dificuldade de manter a atenção', a:'0 = nenhuma · 10 = muita'},
+    {id:'tdah_agit', c:'Agitação', l:'Agitação ou inquietude', a:'0 = nenhuma · 10 = muita'},
+    {id:'tdah_imp', c:'Impulsividade', l:'Impulsividade', a:'0 = nenhuma · 10 = muita'}]},
+  intestino:{nome:'Intestino', itens:[
+    {id:'int_dor', c:'Dor abdominal', l:'Dor ou cólica abdominal', a:'0 = nenhuma · 10 = insuportável'},
+    {id:'int_evac', c:'Evacuações', l:'Evacuações por dia, em média', tipo:'n', max:50, a:'número por dia'},
+    {id:'int_urg', c:'Urgência', l:'Urgência para ir ao banheiro', a:'0 = nenhuma · 10 = intensa'}]}
+};
+const ITENS = {}; Object.entries(QUEST).forEach(([m, q]) => q.itens.forEach(i => ITENS[i.id] = {...i, mod:m}));
+/* CID-10 → questionário sugerido (o médico pode ajustar à mão) */
+const CID_MAP = [
+  [/^(M79|M54|M25|M5[0-3]|M1[5-9]|M0[5-6]|M45|G5\d|G6[0-4]|R52)/, 'dor'],
+  [/^(G4[34]|R51)/, 'cefaleia'],
+  [/^G4[01]/, 'epilepsia'],
+  [/^F84/, 'tea'],
+  [/^F4[0-3]/, 'ansiedade'],
+  [/^F3[2-4]/, 'depressao'],
+  [/^(G47|F51)/, 'insonia'],
+  [/^G2[0-6]/, 'parkinson'],
+  [/^(F0[0-3]|G3[01])/, 'demencia'],
+  [/^(G35|G8[0-3]|G1[12])/, 'espasticidade'],
+  [/^(C\d|D[0-4]\d|R11)/, 'oncologia'],
+  [/^F90/, 'tdah'],
+  [/^(K5[0-2]|K58)/, 'intestino']
+];
+/* CIDs mais usados na prática (autocompletar e reconhecer pelo nome; qualquer outro código também é aceito) */
+const CID_LISTA = [
+  ['F84.0','Autismo infantil',['autismo','tea','transtorno do espectro autista','espectro autista']], ['F84.5','Síndrome de Asperger',['asperger']], ['F84.9','Transtorno global do desenvolvimento não especificado',[]],
+  ['F90.0','Distúrbios da atividade e da atenção',['tdah','deficit de atencao']], ['F95.2','Tique vocal e motor combinados (Tourette)',['tourette']],
+  ['F41.0','Transtorno de pânico',['sindrome do panico','transtorno de panico']], ['F41.1','Ansiedade generalizada',['ansiedade generalizada','tag']], ['F41.2','Transtorno misto ansioso e depressivo',['ansioso e depressivo']], ['F41.9','Transtorno ansioso não especificado',[]],
+  ['F40.1','Fobias sociais',['fobia social','ansiedade social']], ['F42.9','Transtorno obsessivo-compulsivo não especificado',['toc','obsessivo']], ['F43.1','Estado de stress pós-traumático',['tept','estresse pos-traumatico','estresse pos traumatico']],
+  ['F32.9','Episódio depressivo não especificado',['depressao','episodio depressivo']], ['F33.9','Transtorno depressivo recorrente sem especificação',['depressao recorrente']], ['F34.1','Distimia',['distimia']], ['F31.9','Transtorno afetivo bipolar não especificado',['bipolar']],
+  ['F51.0','Insônia não-orgânica',[]], ['G47.0','Distúrbios do início e da manutenção do sono (insônias)',['insonia']],
+  ['F10.2','Transtornos devidos ao uso de álcool – síndrome de dependência',['dependencia de alcool','alcoolismo']], ['F17.2','Transtornos devidos ao uso de fumo – síndrome de dependência',['tabagismo']],
+  ['G40.9','Epilepsia não especificada',['epilepsia']], ['G40.4','Outras epilepsias e síndromes epilépticas generalizadas',['dravet','lennox']],
+  ['G43.9','Enxaqueca sem especificação',['enxaqueca','migranea']], ['G44.2','Cefaléia tensional',['cefaleia tensional']], ['R51','Cefaléia',[]],
+  ['M79.7','Fibromialgia',['fibromialgia']], ['M54.5','Dor lombar baixa',['lombalgia','dor lombar']], ['M54.4','Lumbago com ciática',['ciatica','lombociatalgia']], ['M54.2','Cervicalgia',['cervicalgia']],
+  ['M19.9','Artrose não especificada',['artrose','osteoartrite','osteoartrose']], ['M17.9','Gonartrose não especificada',['gonartrose','artrose de joelho']], ['M06.9','Artrite reumatóide não especificada',['artrite reumatoide']],
+  ['R52.2','Outra dor crônica',['dor cronica']], ['G62.9','Polineuropatia não especificada',['polineuropatia','neuropatia periferica']], ['E11.4','Diabetes mellitus não-insulino-dependente com complicações neurológicas',['neuropatia diabetica']],
+  ['G50.0','Nevralgia do trigêmeo',['neuralgia do trigemeo','nevralgia do trigemeo']], ['G35','Esclerose múltipla',['esclerose multipla']], ['G12.2','Doença do neurônio motor (inclui ELA)',['esclerose lateral amiotrofica']],
+  ['G20','Doença de Parkinson',['parkinson']], ['G25.0','Tremor essencial',['tremor essencial']], ['G30.9','Doença de Alzheimer não especificada',['alzheimer']], ['F03','Demência não especificada',['demencia']],
+  ['G80.9','Paralisia cerebral não especificada',['paralisia cerebral']], ['R11','Náusea e vômitos',[]], ['C80.9','Neoplasia maligna, não especificada',['cancer','neoplasia maligna']],
+  ['K58.9','Síndrome do cólon irritável sem diarréia',['intestino irritavel','colon irritavel']], ['K50.9','Doença de Crohn não especificada',['crohn']], ['K51.9','Colite ulcerativa não especificada',['retocolite','colite ulcerativa']],
+  ['N80.9','Endometriose não especificada',['endometriose']], ['N94.6','Dismenorréia não especificada',['dismenorreia','colica menstrual']]
+];
+const CID_CAT = {F84:'Transtornos globais do desenvolvimento', F90:'Transtornos hipercinéticos', F41:'Outros transtornos ansiosos', F32:'Episódios depressivos', F33:'Transtorno depressivo recorrente', G40:'Epilepsia', G43:'Enxaqueca', G44:'Outras síndromes de algias cefálicas', G47:'Distúrbios do sono', M54:'Dorsalgia', M79:'Outros transtornos dos tecidos moles', M19:'Outras artroses', G20:'Doença de Parkinson', G30:'Doença de Alzheimer', G35:'Esclerose múltipla', G80:'Paralisia cerebral', F03:'Demência não especificada', R11:'Náusea e vômitos', R51:'Cefaléia', R52:'Dor não classificada em outra parte'};
+const descCID = c => { c = String(c || '').toUpperCase(); const x = CID_LISTA.find(e => e[0] === c) || CID_LISTA.find(e => e[0].replace('.', '') === c.replace('.', '')); return x ? x[1] : (c.length === 3 && CID_CAT[c]) || ''; };
+const diagsDe = p => p.diagnosticos && p.diagnosticos.length ? p.diagnosticos : parseCID(p.cids).map((c, i) => ({cid:c, desc:(String(p.cidDesc || '').split(/;\s*/)[i] || descCID(c))}));
+const textoDiags = D => D.map(d => `${d.cid}${d.desc ? ' ' + d.desc : ''}`).join('; ');
+function cidsNoTexto(texto){
+  const t = String(texto || ''), n = semAcento(t.toLowerCase()), out = [], add = (cid, fonte) => { cid = cid.toUpperCase(); if (!out.some(o => o.cid === cid)) out.push({cid, desc:descCID(cid), fonte}); };
+  const re = /\b([A-TV-Za-tv-z])\s?(\d{2})(?:\s?[.,]\s?(\d))?\b/g; let m;
+  while ((m = re.exec(t))){ const cod = m[1].toUpperCase() + m[2] + (m[3] ? '.' + m[3] : ''), antes = n.slice(Math.max(0, m.index - 14), m.index);
+    const temCid = /\bcid(?:\s*-?\s*10)?\b[\s:\-]*$|\bcid(?:\s*-?\s*10)?\b.{0,40}$/.test(antes) || /\bcids?\b/.test(antes);
+    if (/vitamina|coenzima|omega|\bb\s*$/.test(antes)) continue;
+    if (temCid || ((m[1] === m[1].toUpperCase()) && (m[3] || descCID(cod)))) add(cod, 'código'); }
+  CID_LISTA.forEach(([c, , kws]) => kws.forEach(k => { if (new RegExp(`\\b${k.replace(/[-]/g, '[- ]?')}\\b`).test(n) && !out.some(o => o.cid.slice(0, 3) === c.slice(0, 3))) add(c, 'nome'); }));
+  return out;
+}
+const parseCID = s => String(s || '').toUpperCase().split(/[,;\s]+/).map(c => c.replace(/[^A-Z0-9.]/g, '')).filter(c => /^[A-Z]\d{2}/.test(c));
+const modulosDoCID = s => { const out = []; parseCID(s).forEach(c => CID_MAP.forEach(([re, m]) => { if (re.test(c.replace('.', '')) && !out.includes(m)) out.push(m); })); return out; };
+const RESPONDENTES = {paciente:'pelo próprio paciente', familiar:'por familiar', cuidador:'por cuidador', medico:'pelo médico na consulta'};
+const RESP_CURTO = {paciente:'Paciente', familiar:'Familiar', cuidador:'Cuidador', medico:'Médico (consulta)'};
+
+const TCLE_PADRAO = `Texto provisório para demonstração. Será substituído pelo termo oficial do IMO.
+# Termo de Consentimento Livre e Esclarecido
+Eu, paciente identificado neste cadastro, declaro que fui informado(a) pelo médico do Instituto de Medicina Orgânica sobre o tratamento com produtos à base de canabinoides e concordo com as condições abaixo.
+# 1. Objetivo
+O tratamento usa produtos à base de canabinoides, regulamentados pela Anvisa, prescritos de forma individual e acompanhados ao longo do tempo, com o objetivo de melhorar os sintomas e a qualidade de vida.
+# 2. Benefícios e limites
+A resposta é individual. Os benefícios esperados não podem ser garantidos, e a dose é ajustada aos poucos, conforme a resposta e a tolerância.
+# 3. Riscos e efeitos possíveis
+Podem ocorrer sonolência, tontura, boca seca, alterações do apetite, náusea, diarreia, alterações da pressão ou da frequência cardíaca e ansiedade. Produtos com THC podem reduzir a atenção e os reflexos. Pode haver interação com outros medicamentos.
+# 4. Meus compromissos
+Seguir as doses e a progressão prescritas, sem alterar por conta própria; informar todos os medicamentos que uso, gestação ou amamentação; registrar efeitos colaterais no aplicativo; não dirigir nem operar máquinas se sentir sonolência ou ao usar THC; guardar o produto fora do alcance de crianças e não o compartilhar.
+# 5. Urgências
+O aplicativo e o WhatsApp não substituem atendimento de urgência. Diante de sinais graves, procurarei um pronto-socorro ou ligarei para o SAMU (192).
+# 6. Acompanhamento pelo aplicativo
+Os registros que faço no aplicativo (doses, questionários, efeitos e anotações) serão usados pelo médico para acompanhar meu tratamento. As mensagens são respondidas nos horários previstos no programa escolhido.
+# 7. Dados pessoais (LGPD)
+Meus dados de saúde são tratados para fins de assistência, sob sigilo médico, com acesso restrito à equipe responsável. Posso pedir acesso e correção dos meus dados, respeitados os prazos legais de guarda do prontuário.
+# 8. Programa de acompanhamento
+O valor, a forma de pagamento e as regras de cancelamento são os do programa que escolhi neste aplicativo.
+# 9. Liberdade de escolha
+Minha participação é voluntária, e posso retirar este consentimento a qualquer momento, sem prejuízo do meu atendimento.`;
+/* Tudo o que o médico pode editar em Configurações (salvo no banco; estes são os valores iniciais) */
+const CFG_PADRAO = {
+  medico:'Dr. João Normanha', whatsapp:'5562993905078', gotasImportado:40, gotasNacional:20,
+  infoPagamento:'Pagamento por Pix ou cartão de crédito: recorrente, ou à vista e parcelado sem desconto e com as taxas do cartão.',
+  infoCancelamento:'Cancelamento: no cartão recorrente, a qualquer momento com as parcelas em dia, e você passa ao atendimento avulso. Pacotes pagos à vista podem ser cancelados em até 45 dias.',
+  infoInicio:'Para iniciar o tratamento, precisamos que você defina um programa, leia o TCLE e assine caso concorde.',
+  tcle:TCLE_PADRAO, tcleVersao:'provisorio-2026-12', programas:PROGRAMAS_PADRAO
+};
+let CFG = null, PROGRAMAS = PROGRAMAS_PADRAO;
+
+const SINTOMAS = ['Sonolência','Tontura','Boca seca','Náusea','Diarreia','Mais apetite','Menos apetite','Palpitação','Ansiedade ou agitação','Dor de cabeça','Olhos vermelhos','Memória ou concentração'];
+const TIPOS_CONSULTA = ['Primeira consulta','Retorno','Consulta extra','Retorno avulso'];
+const UNIDADES = {gotas:'gota', mL:'mL', 'cápsulas':'cápsula', gomas:'goma', puffs:'puff'};
+
+/* ================= UTILITÁRIOS ================= */
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+const dstr = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const hoje = () => dstr(new Date());
+const pd = s => { const [y,m,d] = s.slice(0,10).split('-').map(Number); return new Date(y,m-1,d); };
+const addDias = (s,n) => { const d = pd(s); d.setDate(d.getDate()+n); return dstr(d); };
+const diaDe = iso => dstr(new Date(iso));
+const fmtD = s => s ? pd(s).toLocaleDateString('pt-BR') : '—';
+const fmtDT = iso => new Date(iso).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const hora = iso => new Date(iso).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+const soDig = s => String(s||'').replace(/\D/g,'');
+const num = v => parseFloat(String(v).replace(',','.')) || 0;
+const fmtN = n => Number(n).toLocaleString('pt-BR',{maximumFractionDigits:2});
+const brl = n => n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+const clone = o => o == null ? o : JSON.parse(JSON.stringify(o));
+const wa = t => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(t)}`;
+const primeiro = n => String(n||'').trim().split(/\s+/)[0] || '';
+const chaveNome = n => Array.from(primeiro(n).toLowerCase()).map(c => c.normalize('NFD').replace(/[\u0300-\u036f]/g, '')[0] || c).join('').replace(/[^a-z0-9]/g, '');
+const senhaInicial = cpf => soDig(cpf).slice(0, 6);
+const nomeProg = id => ((CFG ? CFG.programas : PROGRAMAS).find(p => p.id === id) || {}).nome || 'Sem programa';
+const fmtTel = d => { d = soDig(d).replace(/^55(?=\d{10,11}$)/, ''); return d.length >= 10 ? `(${d.slice(0,2)}) ${d.slice(2, d.length - 4)}-${d.slice(-4)}` : d; };
+function tcleHtml(){ return String(CFG.tcle || '').split(/\n/).map(l => l.trim()).filter(Boolean).map(l => l.startsWith('#') ? `<h3>${esc(l.replace(/^#+\s*/, ''))}</h3>` : `<p>${esc(l)}</p>`).join(''); }
+function aplicarConfig(c){
+  CFG = {...clone(CFG_PADRAO), ...(c || {})};
+  PROGRAMAS = CFG.programas.filter(p => p.ativo !== false);
+  CONFIG.whatsapp = soDig(CFG.whatsapp); CONFIG.whatsappTexto = fmtTel(CFG.whatsapp); CONFIG.medico = CFG.medico;
+  GOTAS_ML.importado = +CFG.gotasImportado || 40; GOTAS_ML.nacional = +CFG.gotasNacional || 20;
+}
+const hashId = t => { let h = 5381; for (const c of t) h = ((h * 33) ^ c.charCodeAt(0)) >>> 0; return 'k' + h.toString(36) + t.length.toString(36); };
+const un = (n,u) => n === 1 ? (UNIDADES[u] || u) : u;
+const cpfMask = c => c && c.length === 11 ? `${c.slice(0,3)}.***.***-${c.slice(-2)}` : '—';
+const fmtCPF = c => c && c.length === 11 ? `${c.slice(0,3)}.${c.slice(3,6)}.${c.slice(6,9)}-${c.slice(9)}` : (c||'—');
+const parseHor = s => String(s).split(/[,;\s]+/).map(h => h.trim()).filter(h => /^\d{1,2}:\d{2}$/.test(h)).map(h => h.padStart(5,'0')).sort();
+function toast(t){ document.querySelectorAll('.toast').forEach(x => x.remove()); const el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role','status'); el.textContent = t; document.body.append(el); setTimeout(() => el.remove(), 2800); }
+
+/* Titulação: cada horário pode ter sua própria dose inicial, aumento e dose máxima; o intervalo de aumento é comum */
+function tomadas(p){ if (!p) return []; if (p.tomadas && p.tomadas.length) return p.tomadas; return (p.horarios || []).map(h => ({h, ini:+p.doseInicial || 0, inc:+p.incremento || 0, max:+p.doseMax || +p.doseInicial || 0})); }
+const passos = t => t.inc > 0 && t.max > t.ini ? Math.ceil((t.max - t.ini) / t.inc - 1e-9) : 0;
+const doseT = (t, k) => t.inc > 0 ? Math.min(Math.max(t.max, t.ini), Math.round((t.ini + k * t.inc) * 1000) / 1000) : t.ini;
+function etapas(p){
+  const T = tomadas(p), K = Math.min(200, Math.max(0, ...T.map(passos))), iv = Math.max(1, +p.intervaloDias || 1), out = [];
+  for (let k = 0; k <= K; k++){ const ini = addDias(p.inicio, k * iv), doses = T.map(t => doseT(t, k)); out.push({ini, fim:k === K ? null : addDias(ini, iv - 1), doses, total:doses.reduce((x, y) => x + y, 0), dose:doses[0]}); }
+  return out;
+}
+function etapaNoDia(p, dia){ if (!p || !p.inicio || dia < p.inicio) return null; return etapas(p).filter(e => e.ini <= dia).pop() || null; }
+function doseNoDia(p, dia, h){ const e = etapaNoDia(p, dia); if (!e) return null; const i = h ? tomadas(p).findIndex(t => t.h === h) : 0; return e.doses[Math.max(0, i)]; }
+const totalNoDia = (p, dia) => { const e = etapaNoDia(p, dia); return e ? e.total : 0; };
+const igualTodas = T => T.every(t => t.ini === T[0].ini && t.inc === T[0].inc && t.max === T[0].max);
+const GOTAS_ML = {importado:40, nacional:20};
+function mgPorUn(p){ if (!p) return 0; if (p.unidade === 'gotas') return p.mgPorMl && p.gotasPorMl ? p.mgPorMl / p.gotasPorMl : (p.mgPorGota || 0); if (p.unidade === 'mL') return p.mgPorMl || 0; return p.mgUnidade || p.mgPorGota || 0; }
+function mlPorUn(p){ return p.unidade === 'gotas' ? 1 / (p.gotasPorMl || 20) : p.unidade === 'mL' ? 1 : 0; }
+const mgTxt = (p,d) => mgPorUn(p) ? ` · ${fmtN(d * mgPorUn(p))} mg` : '';
+function fimFrasco(p){
+  const ml = mlPorUn(p); if (!p.frascoMl || !ml || !p.inicio || !tomadas(p).length) return null;
+  let usado = 0, d = p.inicio;
+  for (let i = 0; i < 1000; i++){ usado += totalNoDia(p, d) * ml; if (usado >= p.frascoMl) return {data:d, dias:i + 1}; d = addDias(d, 1); }
+  return null;
+}
+
+/* ================= ARMAZENAMENTO: DEMONSTRAÇÃO ================= */
+const KEY = 'imo_app_demo_v6';
+function isoAtras(n,h,m){ const d = new Date(); d.setDate(d.getDate()-n); d.setHours(h, m||0, 0, 0); return d.toISOString(); }
+function seedDemo(){
+  const H = hoje(), db = {pac:{}, senhas:{}, reg:{}};
+  const maria = {id:'p1', nome:'Maria Aparecida Souza', cpf:'11122233344', telefone:'62981112233', email:'', nascimento:'1968-04-12',
+    status:'ativo', programa:'completo', aguardandoReceita:false, ultimoRegistro:isoAtras(1,20,5), diagnosticos:[{cid:'M54.5', desc:'Dor lombar baixa'},{cid:'G47.0', desc:'Distúrbios do início e da manutenção do sono (insônias)'}], cids:'M54.5, G47.0', cidDesc:'Dor lombar baixa; Insônia', modulos:['dor','insonia'],
+    termo:{versao:'provisorio-2026-12', aceitoEm:isoAtras(44,19,30), nomeAssinado:'Maria Aparecida Souza', programa:'completo'},
+    historicoProgramas:[{programa:'completo', em:isoAtras(44,19,30), motivo:'Adesão'}],
+    consultas:[{data:addDias(H,-45), tipo:'Primeira consulta', obs:'Dor lombar crônica e insônia.'},{data:addDias(H,-15), tipo:'Retorno', obs:'Boa tolerância, manter titulação.'},{data:addDias(H,15), tipo:'Retorno', obs:''}],
+    prescricao:{produto:'Óleo full spectrum CBD', concentracao:'CBD 50 mg/mL', mgPorMl:50, gotasPorMl:20, origem:'nacional', frascoMl:30, unidade:'gotas', horarios:['08:00','20:00'], inicio:addDias(H,-30), doseInicial:1, incremento:1, intervaloDias:4, doseMax:8, orientacoes:'Tomar sob a língua e aguardar 1 minuto antes de engolir.'}};
+  const reg1 = [];
+  [[42,3,3,4,8,9,7,6,3,2],[35,4,4,4,7,9,7,5,3,3],[28,5,5,5,7,8,6,5,2,4],[21,5,6,6,6,7,5,4,2,5],[14,6,7,7,5,7,4,3,1,6],[7,7,8,7,4,6,3,2,1,7],[2,8,8,8,4,6,3,2,1,8]].forEach(([n,bem,sono,humor,dm,dp,da,il,id,ides], i) =>
+    reg1.push({id:uid(), tipo:'questionario', respondente: i === 3 ? 'familiar' : 'paciente', respNome: i === 3 ? 'José, marido' : '', modulos:['geral','dor','insonia'],
+      r:{bem, sono, humor, dor_media:dm, dor_pior:dp, dor_ativ:da, ins_lat:il, ins_desp:id, ins_desc:ides}, obs: n===2 ? 'Dormindo a noite toda pela primeira vez em meses.' : '', criadoEm:isoAtras(n,21,10)}));
+  reg1.push({id:uid(), tipo:'efeito', sintomas:['Sonolência'], intensidade:'leve', inicio:addDias(H,-25), obs:'Pela manhã, passa em 1 hora.', criadoEm:isoAtras(25,10,15)});
+  reg1.push({id:uid(), tipo:'nota', texto:'Voltei a caminhar 20 minutos por dia.', criadoEm:isoAtras(9,18,0)});
+  reg1.push({id:uid(), tipo:'prescricao', texto:'Óleo full spectrum CBD (CBD 50 mg/mL): de 1 a 8 gotas por tomada, +1 a cada 4 dias, às 08:00, 20:00.', criadoEm:isoAtras(30,11,0)});
+  for (let n = 1; n <= 10; n++) ['08:00','20:00'].forEach(h => { if ((n===3 && h==='20:00') || (n===6 && h==='08:00')) return;
+    const dia = addDias(H,-n); reg1.push({id:uid(), tipo:'dose', data:dia, horario:h, dose:doseNoDia(maria.prescricao, dia, h), criadoEm:isoAtras(n, +h.slice(0,2), 6)}); });
+  const ana = {id:'p2', nome:'Ana Paula Ribeiro', cpf:'22233344455', telefone:'61993334455', email:'', nascimento:'1985-09-30',
+    status:'ativo', programa:'mensal', aguardandoReceita:false, ultimoRegistro:isoAtras(0,7,40), cids:'F41.1', cidDesc:'Ansiedade generalizada', modulos:['ansiedade'],
+    pedidoTroca:{programa:'trimestral', em:isoAtras(1,9,0)},
+    alertaEfeito:{em:isoAtras(0,7,40), intensidade:'intensa', sintomas:['Tontura','Palpitação'], visto:false},
+    termo:{versao:'provisorio-2026-12', aceitoEm:isoAtras(70,14,0), nomeAssinado:'Ana Paula Ribeiro', programa:'mensal'},
+    historicoProgramas:[{programa:'mensal', em:isoAtras(70,14,0), motivo:'Adesão'}],
+    consultas:[{data:addDias(H,-72), tipo:'Primeira consulta', obs:'Ansiedade generalizada.'},{data:addDias(H,-40), tipo:'Retorno', obs:''},{data:addDias(H,-10), tipo:'Retorno', obs:'Introduzido THC noturno.'}],
+    prescricao:{produto:'Óleo CBD:THC 20:1 importado', concentracao:'CBD 30 mg/mL + THC 1,5 mg/mL', mgPorMl:30, gotasPorMl:40, origem:'importado', frascoMl:30, unidade:'gotas', horarios:['08:00','21:00'], tomadas:[{h:'08:00', ini:2, inc:0, max:2},{h:'21:00', ini:4, inc:2, max:10}], inicio:addDias(H,-10), doseInicial:2, incremento:0, intervaloDias:3, doseMax:2, orientacoes:''}};
+  const reg2 = [{id:uid(), tipo:'efeito', sintomas:['Tontura','Palpitação'], intensidade:'intensa', inicio:H, obs:'Senti ao levantar da cama hoje cedo.', criadoEm:isoAtras(0,7,40)}];
+  const carlos = {id:'p3', nome:'Carlos Eduardo Lima', cpf:'55566677788', telefone:'62985556677', email:'', nascimento:'1979-01-05',
+    status:'novo', programa:null, cids:'M79.7', cidDesc:'Fibromialgia', modulos:['dor','insonia'], consultas:[{data:H, tipo:'Primeira consulta', obs:'Fibromialgia.'}], historicoProgramas:[], prescricao:null};
+  [maria, ana, carlos].forEach(p => db.pac[p.id] = p);
+  db.senhas = {p1:'111222', p2:'222333', p3:'555666'};
+  maria.senhaTrocada = true; ana.senhaTrocada = true; carlos.senhaTrocada = false;
+  db.reg = {p1:reg1, p2:reg2, p3:[]};
+  db.banco = {produtos:{}, modelos:{}};
+  [maria.prescricao, ana.prescricao].forEach(pr => {
+    db.banco.produtos[hashId(semAcento(pr.produto.toLowerCase()))] = {produto:pr.produto, concentracao:pr.concentracao, unidade:pr.unidade, origem:pr.origem, gotasPorMl:pr.gotasPorMl, mgPorMl:pr.mgPorMl, mgUnidade:0, frascoMl:pr.frascoMl, usos:1, ultimoUso:isoAtras(10,10,0)};
+    db.banco.modelos[hashId(chaveModelo(pr))] = {...camposModelo(pr), nome:nomeModelo(pr), usos:1, ultimoUso:isoAtras(10,10,0)}; });
+  { const ml = {produto:'Óleo full spectrum CBD', concentracao:'CBD 50 mg/mL', unidade:'mL', origem:'nacional', gotasPorMl:20, mgPorMl:50, mgUnidade:0, frascoMl:30, doseInicial:0.25, incremento:0.25, intervaloDias:7, doseMax:1, horarios:['08:00','20:00'], orientacoes:'Usar a seringa dosadora.'};
+    db.banco.modelos[hashId(chaveModelo(ml))] = {...ml, nome:nomeModelo(ml), usos:3, ultimoUso:isoAtras(20,10,0)}; }
+  db.priv = {p1:[{id:uid(), tipo:'evolucao', texto:'Retorno: lombalgia melhorou de 8 para 5. Dormindo melhor, sonolência matinal leve que já passou. Mantida a titulação até 8 gotas 2x ao dia.', criadoEm:isoAtras(15,10,30)}]};
+  return db;
+}
+const Demo = {
+  db:null, nome:'demo',
+  load(){ try { const s = localStorage.getItem(KEY); if (s) this.db = JSON.parse(s); } catch(e){} if (!this.db) this.db = seedDemo(); this.db.priv = this.db.priv || {}; },
+  save(){ try { localStorage.setItem(KEY, JSON.stringify(this.db)); } catch(e){} },
+  reset(){ this.db = seedDemo(); this.save(); },
+  async login(id, senha, cpf){
+    if (id.trim().toLowerCase() === 'medico' && senha === 'imo2027') return {role:'admin', uid:'admin'};
+    const k = chaveNome(id), d = soDig(id);
+    let ok = Object.values(this.db.pac).filter(x => (d.length === 11 ? x.cpf === d : chaveNome(x.nome) === k) && this.db.senhas[x.id] === senha);
+    if (ok.length > 1 && cpf) ok = ok.filter(x => x.cpf === soDig(cpf));
+    if (ok.length > 1){ const e = new Error('Há mais de um paciente com este nome e esta senha. Digite também o seu CPF.'); e.code = 'ambiguo'; throw e; }
+    if (ok.length === 1) return {role:'patient', uid:ok[0].id};
+    throw new Error('Nome ou senha incorretos.');
+  },
+  async logout(){},
+  async restore(){ try { const s = sessionStorage.getItem(KEY+'_s'); return s ? JSON.parse(s) : null; } catch(e){ return null; } },
+  remember(s){ try { s ? sessionStorage.setItem(KEY+'_s', JSON.stringify(s)) : sessionStorage.removeItem(KEY+'_s'); } catch(e){} },
+  async getPatient(id){ return clone(this.db.pac[id] || null); },
+  async listPatients(){ return Object.values(this.db.pac).map(clone); },
+  async updatePatient(id, patch){ Object.assign(this.db.pac[id], clone(patch)); this.save(); },
+  async createPatient(data, senha){
+    if (Object.values(this.db.pac).some(x => x.cpf === data.cpf)) throw new Error('Já existe paciente com este CPF.');
+    const id = uid(); this.db.pac[id] = {...clone(data), id}; this.db.senhas[id] = senha; this.db.reg[id] = []; this.save(); return id;
+  },
+  async addRecord(id, rec){ (this.db.reg[id] = this.db.reg[id] || []).push({...clone(rec), id:uid(), criadoEm:new Date().toISOString()}); this.save(); },
+  async listRecords(id){ return clone(this.db.reg[id] || []); },
+  async changePassword(id, nova){ this.db.senhas[id] = nova; this.save(); },
+  async moverAcesso(){},
+  async addPrivate(id, rec){ (this.db.priv[id] = this.db.priv[id] || []).push({...clone(rec), id:uid(), criadoEm:new Date().toISOString()}); this.save(); },
+  async listPrivate(id){ return clone(this.db.priv[id] || []); },
+  async getConfig(){ return clone(this.db.config || null); },
+  async saveConfig(c){ this.db.config = clone(c); this.save(); },
+  async listBanco(t){ return Object.entries((this.db.banco || {})[t] || {}).map(([id, v]) => ({...clone(v), id})); },
+  async saveBanco(t, id, v){ this.db.banco = this.db.banco || {}; (this.db.banco[t] = this.db.banco[t] || {})[id] = clone(v); this.save(); },
+  async delBanco(t, id){ if (this.db.banco && this.db.banco[t]) delete this.db.banco[t][id]; this.save(); }
+};
+
+/* ================= ARMAZENAMENTO: FIREBASE (produção) ================= */
+const FB_V = '10.12.2';
+function loadScript(src){ return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('Falha ao carregar ' + src)); document.head.append(s); }); }
+const FB = {
+  nome:'firebase',
+  async init(){
+    for (const m of ['app','auth','firestore']) await loadScript(`https://www.gstatic.com/firebasejs/${FB_V}/firebase-${m}-compat.js`);
+    firebase.initializeApp(CONFIG.firebase); this.auth = firebase.auth(); this.fs = firebase.firestore();
+  },
+
+  sess(u){ return u ? {role: (u.email||'').toLowerCase() === CONFIG.adminEmail ? 'admin' : 'patient', uid:u.uid} : null; },
+  async login(id, senha, cpf){
+    id = id.trim();
+    if (id.includes('@')){ try { const c = await this.auth.signInWithEmailAndPassword(id.toLowerCase(), senha); return this.sess(c.user); } catch(e){ throw new Error('E-mail ou senha incorretos.'); } }
+    let emails = [];
+    try { const s = await this.fs.collection('acessos').doc(chaveNome(id)).get(); emails = s.exists ? (s.data().emails || []) : []; } catch(e){}
+    const certos = [], entra = em => this.auth.signInWithEmailAndPassword(em, senha);
+    for (const em of emails){ try { const c = await entra(em);
+      if (emails.length === 1) return this.sess(c.user);
+      if (cpf){ const p = await this.getPatient(c.user.uid); if (p && p.cpf === soDig(cpf)) return this.sess(c.user); }
+      certos.push(em); await this.auth.signOut(); } catch(e){} }
+    if (certos.length === 1 && !cpf){ const c = await entra(certos[0]); return this.sess(c.user); }
+    if (certos.length > 1 && !cpf){ const e = new Error('Há mais de um paciente com este nome e esta senha. Digite também o seu CPF.'); e.code = 'ambiguo'; throw e; }
+    throw new Error('Nome ou senha incorretos.');
+  },
+  async logout(){ await this.auth.signOut(); },
+  restore(){ return new Promise(r => { const off = this.auth.onAuthStateChanged(u => { off(); r(this.sess(u)); }); }); },
+  remember(){},
+  col(){ return this.fs.collection('pacientes'); },
+  async getPatient(id){ const s = await this.col().doc(id).get(); return s.exists ? {...s.data(), id} : null; },
+  async listPatients(){ const q = await this.col().get(); return q.docs.map(d => ({...d.data(), id:d.id})); },
+  async updatePatient(id, patch){ await this.col().doc(id).update(patch); },
+  async createPatient(data, senha){
+    const sec = firebase.apps.find(a => a.name === 'sec') || firebase.initializeApp(CONFIG.firebase, 'sec');
+    const dup = await this.col().where('cpf', '==', data.cpf).get(); if (!dup.empty) throw new Error('Já existe paciente com este CPF.');
+    const loginEmail = `p${uid()}@paciente.imo.app`;
+    let c; try { c = await sec.auth().createUserWithEmailAndPassword(loginEmail, senha); } catch(e){ throw new Error('Não foi possível criar o acesso: ' + e.message); }
+    const id = c.user.uid; await sec.auth().signOut(); await this.col().doc(id).set({...data, id, loginEmail});
+    await this.fs.collection('acessos').doc(chaveNome(data.nome)).set({emails:firebase.firestore.FieldValue.arrayUnion(loginEmail)}, {merge:true});
+    return id;
+  },
+  async moverAcesso(de, para, email){ if (!email || de === para) return; const col = this.fs.collection('acessos'), FV = firebase.firestore.FieldValue;
+    await col.doc(de).set({emails:FV.arrayRemove(email)}, {merge:true}); await col.doc(para).set({emails:FV.arrayUnion(email)}, {merge:true}); },
+  async addRecord(id, rec){ await this.col().doc(id).collection('registros').add({...rec, criadoEm:new Date().toISOString()}); },
+  async listRecords(id){ const q = await this.col().doc(id).collection('registros').get(); return q.docs.map(d => ({...d.data(), id:d.id})); },
+  async changePassword(id, nova){ await this.auth.currentUser.updatePassword(nova); },
+  async addPrivate(id, rec){ await this.col().doc(id).collection('privado').add({...rec, criadoEm:new Date().toISOString()}); },
+  async listPrivate(id){ const q = await this.col().doc(id).collection('privado').get(); return q.docs.map(d => ({...d.data(), id:d.id})); },
+  async getConfig(){ try { const s = await this.fs.collection('config').doc('app').get(); return s.exists ? s.data() : null; } catch(e){ return null; } },
+  async saveConfig(c){ await this.fs.collection('config').doc('app').set(c); },
+  async listBanco(t){ const q = await this.fs.collection(t).get(); return q.docs.map(d => ({...d.data(), id:d.id})); },
+  async saveBanco(t, id, v){ await this.fs.collection(t).doc(id).set(v); },
+  async delBanco(t, id){ await this.fs.collection(t).doc(id).delete(); }
+};
+
+/* ================= ESTADO ================= */
+let store;
+const S = {sess:null, pac:null, regs:[], view:'inicio', sub:'q', onb:null, timer:null, avisados:new Set(),
+  admin:{lista:[], sel:null, pac:null, regs:[], tab:'evolucao', metric:'dor', busca:'', filtro:''}};
+
+async function carregarPac(){ S.pac = await store.getPatient(S.sess.uid); S.regs = S.pac ? await store.listRecords(S.sess.uid) : []; }
+async function carregarAdmin(){
+  S.admin.lista = (await store.listPatients()).sort((a,b) => a.nome.localeCompare(b.nome));
+  if (S.admin.sel){ S.admin.pac = await store.getPatient(S.admin.sel); S.admin.regs = await store.listRecords(S.admin.sel); S.admin.priv = await store.listPrivate(S.admin.sel); }
+}
+async function carregarBanco(){ S.banco = {produtos:(await store.listBanco('produtos')).sort((a,b) => (b.usos || 0) - (a.usos || 0)), modelos:(await store.listBanco('modelos')).sort((a,b) => (b.usos || 0) - (a.usos || 0) || String(b.ultimoUso).localeCompare(String(a.ultimoUso)))}; }
+async function entrar(){
+  if (S.sess){ aplicarConfig(await store.getConfig()); if (S.sess.role === 'admin') await carregarBanco(); }
+  if (S.sess){ if (S.sess.role === 'admin') await carregarAdmin(); else { await carregarPac(); iniciarLembretes(); } }
+  render();
+  if (S.sess && S.sess.role === 'patient' && S.pac && S.pac.senhaTrocada === false && !S.adiouSenha) modalSenha();
+}
+
+/* ================= COMPONENTES ================= */
+const ICON = {
+  inicio:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  registrar:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>',
+  tempo:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  programa:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+  conta:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'
+};
+const ic = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
+const LOGO = 'data:image/png;base64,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';
+const marca = (cor, tam) => { tam = tam || 40; return `<span class="row" style="gap:10px;color:${cor||'inherit'};flex-wrap:nowrap"><img src="${LOGO}" alt="Instituto de Medicina Orgânica" width="${tam}" height="${tam}" style="width:${tam}px;height:${tam}px;flex:none;background:#fff;border-radius:50%;padding:${Math.round(tam/12)}px;box-shadow:0 1px 3px #0002"><b style="font-size:${tam > 48 ? 20 : 18}px;letter-spacing:.02em;line-height:1.1">IMO${tam > 48 ? '<span style="display:block;font-size:13px;font-weight:500;letter-spacing:0;opacity:.85">Instituto de Medicina Orgânica</span>' : ''}</b></span>`; };
+const folhas = () => `<svg class="lv" viewBox="0 0 300 300" fill="currentColor" aria-hidden="true">${[[150,40,0],[230,120,40],[90,150,-35],[200,220,20],[120,250,-60]].map(([x,y,r]) => `<path transform="translate(${x} ${y}) rotate(${r})" d="M0-60C34-36 40 18 0 60-40 18-34-36 0-60z"/>`).join('')}</svg>`;
+
+function cardProg(pr, modo, atual, sel){
+  const eh = atual === pr.id;
+  return `<section class="card prog ${pr.destaque || sel ? 'top' : ''}" ${sel ? 'style="background:var(--soft)"' : ''}>
+    <div class="row" style="margin-bottom:4px"><h2 style="margin:0">${esc(pr.nome)}</h2>${pr.destaque ? '<span class="chip acc">Mais completo</span>' : ''}${eh ? '<span class="chip">Seu programa</span>' : ''}</div>
+    <p class="mut">${esc(pr.resumo)}</p>
+    <div class="preco">${brl(pr.mensal)}<small> ${esc(pr.unid || 'por mês')}</small></div>
+    ${pr.pix && pr.pix.length ? `<table class="pag" style="margin:10px 0 4px"><tbody>
+      <tr><td>Cartão de crédito recorrente</td><td class="n"><b>${brl(pr.mensal)}</b> por mês</td></tr>
+      ${pr.pix.map(x => { const tot = Math.round(pr.mensal * x.meses * (100 - x.desc)) / 100; return `<tr><td>Pix, ${x.meses} meses <span class="chip">−${x.desc}%</span></td><td class="n"><b>${brl(tot)}</b><div class="sm mut">equivale a ${brl(tot / x.meses)} por mês</div></td></tr>`; }).join('')}
+    </tbody></table>` : `<p class="sm mut">${esc(pr.pacote || '')}</p>`}
+    <ul class="ck">${(pr.itens || []).map(i => `<li>${esc(i)}</li>`).join('')}</ul>
+    ${modo ? `<button class="btn full ${pr.destaque || sel ? '' : 'sec'}" data-act="${modo}" data-p="${pr.id}" ${eh ? 'disabled' : ''}>${modo === 'escolher' ? (sel ? 'Programa escolhido ✓' : 'Escolher este programa') : 'Pedir troca para este programa'}</button>` : ''}
+  </section>`;
+}
+const infoProgramas = inicio => `<section class="card"><h3>Bom saber</h3>
+  <p class="sm">${esc(CFG.infoPagamento)}</p>
+  <p class="sm">${esc(CFG.infoCancelamento)}</p>
+  ${inicio ? `<p style="margin-bottom:0"><b>${esc(CFG.infoInicio)}</b></p>` : ''}</section>`;
+
+function eventos(p, regs){
+  const ev = [], add = (ms, quando, k, tit, txt, fut) => ev.push({ms, quando, k, tit, txt, fut});
+  (p.consultas || []).forEach(c => add(pd(c.data).getTime() + 9*36e5, fmtD(c.data), 'consulta', c.tipo, c.obs, c.data > hoje()));
+  (p.historicoProgramas || []).forEach(h => add(Date.parse(h.em), fmtDT(h.em), 'programa', `${h.motivo || 'Programa'}: ${nomeProg(h.programa)}`, ''));
+  if (p.termo) add(Date.parse(p.termo.aceitoEm), fmtDT(p.termo.aceitoEm), 'termo', 'TCLE aceito e autorizado', `Programa escolhido: ${nomeProg(p.termo.programa)}`);
+  regs.forEach(r => {
+    const ms = Date.parse(r.criadoEm), q = fmtDT(r.criadoEm);
+    if (r.tipo === 'questionario') add(ms, q, 'quest', `Questionário respondido ${RESPONDENTES[r.respondente] || RESPONDENTES.paciente}${r.respNome ? ` (${r.respNome})` : ''}`, Object.entries(r.r || {}).filter(([k]) => ITENS[k]).map(([k, v]) => `${ITENS[k].c} ${v}`).join(' · ') + (r.obs ? ` — ${r.obs}` : ''));
+    else if (r.tipo === 'efeito') add(ms, q, 'efeito', `Efeito colateral (${r.intensidade})`, (r.sintomas || []).join(', ') + (r.obs ? ` — ${r.obs}` : ''));
+    else if (r.tipo === 'nota') add(ms, q, 'nota', 'Anotação', r.texto);
+    else if (r.tipo === 'prescricao') add(ms, q, 'presc', 'Prescrição atualizada', r.texto);
+    else if (r.tipo === 'evolucao') add(ms, q, 'evol', 'Evolução clínica (só você vê)', r.texto);
+  });
+  return ev.sort((a,b) => b.ms - a.ms);
+}
+function linhaTempo(p, regs){
+  const ev = eventos(p, regs);
+  if (!ev.length) return `<p class="mut">Ainda não há registros. Eles aparecem aqui conforme você usa o app.</p>`;
+  return `<ol class="tl">${ev.map(e => `<li class="${e.k}${e.fut ? ' fut' : ''}"><div class="sm mut">${esc(e.quando)}${e.fut ? ' · agendada' : ''}</div><b>${esc(e.tit)}</b>${e.txt ? `<div class="sm">${esc(e.txt)}</div>` : ''}</li>`).join('')}</ol>`;
+}
+function modal(html){ $('#modal').innerHTML = `<div class="ov" role="dialog" aria-modal="true"><div class="bk" data-act="fechar"></div><div class="dlg">${html}</div></div>`; const f = $('#modal input, #modal button'); if (f) f.focus(); }
+function fecharModal(){ $('#modal').innerHTML = ''; }
+
+/* ================= TELAS ================= */
+function render(){
+  let h = store === Demo ? `<div class="demo">Prévia com dados de demonstração, guardados só neste navegador. <button class="btn ghost sm" data-act="reset-demo" style="min-height:30px;margin-left:6px">Restaurar exemplos</button></div>` : '';
+  h += !S.sess ? telaLogin() : S.sess.role === 'admin' ? telaAdmin() : telaPac();
+  $('#app').innerHTML = h;
+  desenharGrafico();
+}
+
+function telaLogin(){
+  return `<div class="hero">${folhas()}<div style="max-width:528px;margin:0 auto;position:relative">${marca(null, 64)}
+      <h1 style="margin-top:22px">Seu tratamento, acompanhado de perto.</h1>
+      <p style="opacity:.85;margin:0">Área do paciente do ${CONFIG.clinica}</p></div></div>
+    <div class="wrap" style="margin-top:-50px;position:relative">
+      <form class="card" data-form="login">
+        <h2>Entrar</h2>
+        <label for="lg-u">Seu primeiro nome</label><input id="lg-u" name="usuario" autocomplete="username" autocapitalize="words" placeholder="Ex.: Maria" required>
+        <label for="lg-s">Senha</label><input id="lg-s" name="senha" type="password" autocomplete="current-password" inputmode="numeric" required>
+        <div id="lg-cpfbox" hidden><label for="lg-c">CPF</label><input id="lg-c" name="cpf" inputmode="numeric" placeholder="Somente números"></div>
+        <p class="err" id="lg-err"></p>
+        <button class="btn full">Entrar</button>
+        <p class="sm mut" style="margin:14px 0 0">No primeiro acesso, a senha são os 6 primeiros números do seu CPF. Seu acesso é criado pela clínica após a primeira consulta. Esqueceu a senha? Fale no WhatsApp ${CONFIG.whatsappTexto}. Médico: entre com o seu e-mail.</p>
+      </form>
+      ${instalado() ? '' : `<section class="card"><h3>Use como aplicativo</h3><p class="sm mut">Coloque o IMO na tela inicial do seu celular, com ícone próprio, como um app.</p>
+        <div class="grid2">${S.prompt ? '<button class="btn" data-act="instalar">Instalar o app</button>' : ''}<button class="btn sec" data-act="como-instalar">Como instalar no celular</button></div></section>`}
+      ${store === Demo ? `<section class="card"><h3>Contas de demonstração</h3><p class="sm mut">Toque para entrar direto.</p><div class="grid2">
+        <button class="btn sec" data-act="demo" data-u="Carlos" data-s="555666">Paciente novo (adesão)</button>
+        <button class="btn sec" data-act="demo" data-u="Maria" data-s="111222">Paciente em tratamento</button>
+        <button class="btn sec" data-act="demo" data-u="medico" data-s="imo2027">Médico (painel)</button></div>
+        <p class="sm mut" style="margin:10px 0 0">Carlos · senha 555666 (primeiro acesso) · Maria · senha 111222 · médico: usuário medico, senha imo2027</p></section>` : ''}
+    </div>`;
+}
+
+/* ---------- Paciente ---------- */
+function telaPac(){
+  const p = S.pac;
+  if (!p) return `<main class="wrap"><div class="card"><h2>Cadastro não encontrado</h2><p>Fale com a clínica pelo WhatsApp ${CONFIG.whatsappTexto}.</p><button class="btn" data-act="sair">Sair</button></div></main>`;
+  if (S.onb && S.onb.passo === 'ok') return telaConcluido();
+  if (p.status !== 'ativo') return onboarding();
+  const v = S.view, corpo = {inicio:vInicio, registrar:vRegistrar, tempo:vTempo, programa:vPrograma, conta:vConta}[v]();
+  return `<header class="wrap" style="padding-bottom:0;padding-top:calc(16px + env(safe-area-inset-top))"><div class="row">${marca('var(--pri)')}<span class="sp"></span><span class="chip">${esc(nomeProg(p.programa))}</span></div></header>
+    <main class="wrap">${corpo}</main>
+    <nav class="tabs" aria-label="Seções">${[['inicio','Início'],['registrar','Registrar'],['tempo','Histórico'],['programa','Programa'],['conta','Conta']].map(([k,l]) => `<button data-act="tab" data-v="${k}" aria-current="${v === k}">${ic(k)}${l}</button>`).join('')}</nav>`;
+}
+
+function onboarding(){
+  const p = S.pac, sel = S.onb && S.onb.prog, pr = PROGRAMAS.find(x => x.id === sel);
+  return `<main class="wrap" style="padding-top:calc(16px + env(safe-area-inset-top))">
+    <div class="row" style="margin-bottom:18px">${marca('var(--pri)')}<span class="sp"></span><button class="btn ghost sm" data-act="sair">Sair</button></div>
+    <h1>Olá, ${esc(primeiro(p.nome))}.</h1>${avisoSenha()}
+    <p class="mut">Para seguir com o seu tratamento, escolha como quer ser acompanhado. Todas as consultas são online, pelo Google Meet.</p>
+    ${PROGRAMAS.map(x => cardProg(x, 'escolher', null, x.id === sel)).join('')}
+    ${infoProgramas(true)}
+    <section class="card" id="tcle"><h2>Termo de Consentimento Livre e Esclarecido (TCLE)</h2>
+      <p class="sm mut">${pr ? `Programa escolhido: <b>${esc(pr.nome)}</b>.` : 'Escolha um programa acima antes de assinar.'} Leia o termo com atenção.</p>
+      <div class="termo" tabindex="0" aria-label="Texto do termo">${tcleHtml()}</div>
+      <label class="row" style="font-weight:600;flex-wrap:nowrap;align-items:center;margin-top:16px;border:2px solid var(--pri);border-radius:12px;padding:12px 14px;cursor:pointer">
+        <input type="checkbox" id="tcle-ok" style="width:24px;min-height:24px;flex:none;margin:0;accent-color:var(--pri)"> <span>Li e concordo com o TCLE</span></label>
+      <p class="err" id="tcle-err"></p></section></main>`;
+}
+function confirmarTCLE(){
+  const pr = PROGRAMAS.find(x => x.id === (S.onb && S.onb.prog));
+  if (!pr){ $('#tcle-ok').checked = false; $('#tcle-err').textContent = 'Escolha um programa acima antes de concordar com o termo.'; return; }
+  modal(`<h2>Você confirma?</h2><p>Você está confirmando que leu o Termo de Consentimento Livre e Esclarecido, tirou suas dúvidas e concorda com ele, para iniciar o tratamento no <b>${esc(pr.nome)}</b>.</p>
+    <p class="sm mut">A data e a hora do seu aceite ficam registradas.</p>
+    <div class="grid2"><button class="btn" data-act="tcle-sim">OK, concordo</button><button class="btn ghost" data-act="tcle-nao">Cancelar</button></div>`);
+}
+
+function telaConcluido(){
+  const p = S.pac, msg = `Olá, ${CONFIG.medico}! Sou ${p.nome}. Concluí meu cadastro no app do IMO, aceitei o TCLE em ${fmtDT(p.termo.aceitoEm)} e escolhi o ${nomeProg(p.programa)}. Aguardo minha receita.`;
+  return `<main class="wrap" style="text-align:center;padding-top:calc(24px + env(safe-area-inset-top))">
+    <div class="ok"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--pri)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></div>
+    <h1>Tudo certo, ${esc(primeiro(p.nome))}!</h1>
+    <p class="mut">Você está no ${esc(nomeProg(p.programa))} e o TCLE foi autorizado. Agora avise a clínica para receber sua receita pelo WhatsApp.</p>
+    <a class="btn acc full" href="${esc(wa(msg))}" target="_blank" rel="noopener" style="margin:14px 0 10px">Avisar a clínica no WhatsApp</a>
+    <p class="sm mut">Se o WhatsApp não abrir, mande mensagem para ${CONFIG.whatsappTexto}.</p>
+    <button class="btn sec full" data-act="onb-fim">Ir para o meu app</button></main>`;
+}
+
+function vInicio(){
+  const p = S.pac, pr = p.prescricao, d = hoje();
+  const dl0 = new Date().toLocaleDateString('pt-BR',{weekday:'long', day:'numeric', month:'long'}), dataLonga = dl0.charAt(0).toUpperCase() + dl0.slice(1);
+  let doses;
+  if (pr && pr.inicio <= d){
+    const prox = etapas(pr).find(e => e.ini > d), T = tomadas(pr);
+    doses = `${T.map(tm => { const h = tm.h, dose = doseNoDia(pr, d, h), t = S.regs.find(r => r.tipo === 'dose' && r.data === d && r.horario === h);
+        return `<div class="dose"><span class="hr">${h}</span><div><b>${fmtN(dose)} ${un(dose, pr.unidade)}</b><span class="mut sm">${mgTxt(pr, dose)}</span><div class="sm mut">${esc(pr.produto)}</div></div>
+        ${t ? `<span class="chip">Tomada ${hora(t.criadoEm)}</span>` : `<button class="btn" data-act="tomei" data-h="${h}">Tomei</button>`}</div>`; }).join('')}
+      <p class="sm mut" style="margin:10px 0 0">${prox ? `A partir de ${fmtD(prox.ini)}: ${igualTodas(T) ? `${fmtN(prox.doses[0])} ${un(prox.doses[0], pr.unidade)} por tomada` : T.map((tm, i) => `${fmtN(prox.doses[i])} ${un(prox.doses[i], pr.unidade)} às ${tm.h}`).join(', ')}.` : 'Você está na dose de manutenção.'}</p>
+      ${pr.orientacoes ? `<p class="sm" style="margin:8px 0 0">${esc(pr.orientacoes)}</p>` : ''}`;
+  } else if (pr) doses = `<p>Seu tratamento começa em <b>${fmtD(pr.inicio)}</b>.</p>`;
+  else doses = `<p class="mut" style="margin:0">Assim que o médico cadastrar sua prescrição, as doses e os horários aparecem aqui.</p>`;
+  const cons = (p.consultas || []).slice().sort((a,b) => a.data.localeCompare(b.data));
+  const prox = cons.find(c => c.data >= d), ult = cons.filter(c => c.data < d).pop();
+  const ultQ = S.regs.filter(r => r.tipo === 'questionario').sort((a,b) => b.criadoEm.localeCompare(a.criadoEm))[0];
+  return `<h1 style="margin-top:10px">Olá, ${esc(primeiro(p.nome))}.</h1><p class="mut">${dataLonga}</p>${avisoSenha()}
+    ${p.aguardandoReceita ? `<section class="card" style="background:var(--warns);border-color:transparent"><b>Sua receita está sendo preparada.</b><p class="sm" style="margin:4px 0 0">Você vai recebê-la pelo WhatsApp da clínica.</p></section>` : ''}
+    <section class="card"><h2>Doses de hoje</h2>${doses}</section>
+    <section class="card"><h2>Como você está?</h2><p class="sm mut">${ultQ ? `Último questionário em ${fmtD(diaDe(ultQ.criadoEm))}.` : 'Você ainda não respondeu o questionário.'} Responda uma vez por semana para o médico acompanhar sua evolução.</p>
+      <div class="grid2"><button class="btn" data-act="ir-reg" data-s="q">Responder questionário</button><button class="btn sec" data-act="ir-reg" data-s="e">Relatar efeito colateral</button></div></section>
+    <section class="card"><h2>Consultas</h2>
+      <p style="margin:0"><span class="mut sm">Próxima</span><br><b>${prox ? `${fmtD(prox.data)} · ${esc(prox.tipo)}` : 'Ainda não agendada'}</b></p>
+      ${ult ? `<p style="margin:10px 0 0"><span class="mut sm">Última</span><br>${fmtD(ult.data)} · ${esc(ult.tipo)}</p>` : ''}</section>
+    ${pr ? `<section class="card"><h2>Lembretes</h2><p class="sm mut">Coloque os horários e as doses no calendário do seu celular. Ele avisa mesmo com o app fechado, e a dose de cada aviso já acompanha o aumento programado.</p>
+      <div class="grid2"><button class="btn sec" data-act="ics">Adicionar ao calendário</button><button class="btn ghost" data-act="notif">Avisar neste aparelho</button></div>
+      ${store === Demo ? '<p class="sm mut" style="margin:8px 0 0">Nesta prévia o navegador pode bloquear o download; no app publicado no seu site ele funciona.</p>' : ''}</section>` : ''}`;
+}
+
+function vRegistrar(){
+  const s = S.sub;
+  const seg = `<div class="seg" role="group">${[['q','Questionário'],['e','Efeito colateral'],['n','Anotação']].map(([k,l]) => `<button data-act="sub" data-s="${k}" aria-pressed="${s === k}">${l}</button>`).join('')}</div>`;
+  if (s === 'q'){
+    const mods = ['geral', ...(S.pac.modulos || []).filter(m => QUEST[m] && m !== 'geral')], nm = esc(primeiro(S.pac.nome));
+    return `<h1 style="margin-top:10px">Registrar</h1>${seg}<form class="card" data-form="quest"><h2>Questionário semanal</h2>
+    <p class="sm mut">Pode ser respondido por ${nm} ou por um familiar ou cuidador que acompanhe a rotina. Pense nos últimos 7 dias.</p>
+    <label>Quem está respondendo?</label><div class="sint">${Object.entries({paciente:`${nm} (o paciente)`, familiar:'Familiar', cuidador:'Cuidador'}).map(([k,l], i) => `<label><input type="radio" name="resp" value="${k}" ${i ? '' : 'checked'}>${l}</label>`).join('')}</div>
+    <label for="q-rn">Nome de quem responde, se não for o paciente (opcional)</label><input id="q-rn" name="respNome" placeholder="Ex.: Maria, mãe">
+    ${mods.map(m => `<h3 style="margin:22px 0 4px">${QUEST[m].nome}</h3>${QUEST[m].itens.map(e => e.tipo === 'n'
+      ? `<div class="esc"><label for="q-${e.id}">${e.l}</label><input type="number" id="q-${e.id}" name="${e.id}" min="0" max="${e.max}" step="1" inputmode="numeric" required style="max-width:140px"><div class="sm mut">${e.a}</div></div>`
+      : `<div class="esc"><label for="q-${e.id}">${e.l}<output id="o-${e.id}">5</output></label><input type="range" id="q-${e.id}" name="${e.id}" min="0" max="10" step="1" value="5" data-out="o-${e.id}"><div class="sm mut">${e.a}</div></div>`).join('')}`).join('')}
+    <label for="q-obs">Algo mais que queira contar? (opcional)</label><textarea id="q-obs" name="obs"></textarea>
+    <button class="btn full" style="margin-top:14px">Salvar questionário</button></form>`;
+  }
+  if (s === 'e') return `<h1 style="margin-top:10px">Registrar</h1>${seg}<form class="card" data-form="efeito"><h2>Efeito colateral</h2>
+    <label>O que você sentiu?</label><div class="sint">${SINTOMAS.map((x,i) => `<label><input type="checkbox" name="s" value="${x}" id="s${i}">${x}</label>`).join('')}</div>
+    <label for="e-out">Outro (opcional)</label><input id="e-out" name="outro">
+    <label>Intensidade</label><div class="sint">${['leve','moderada','intensa'].map(x => `<label><input type="radio" name="int" value="${x}" required>${x[0].toUpperCase() + x.slice(1)}</label>`).join('')}</div>
+    <label for="e-ini">Quando começou?</label><input id="e-ini" type="date" name="ini" value="${hoje()}">
+    <label for="e-obs">Detalhes (opcional)</label><textarea id="e-obs" name="obs" placeholder="Ex.: depois da dose da noite, durou 2 horas"></textarea>
+    <p class="err" id="e-err"></p>
+    <button class="btn full">Enviar ao médico</button>
+    <p class="sm mut" style="margin:12px 0 0">Falta de ar, dor no peito, desmaio ou confusão intensa: procure um pronto-socorro ou ligue 192.</p></form>`;
+  return `<h1 style="margin-top:10px">Registrar</h1>${seg}<form class="card" data-form="nota"><h2>Anotação</h2><p class="sm mut">Registre mudanças que o médico deve saber: outro remédio iniciado, rotina, sono, uma melhora que você percebeu.</p>
+    <label for="n-t">Sua anotação</label><textarea id="n-t" name="texto" required></textarea>
+    <button class="btn full" style="margin-top:14px">Salvar anotação</button></form>`;
+}
+
+const vTempo = () => `<h1 style="margin-top:10px">Meu histórico</h1><p class="mut">Tudo o que aconteceu no seu tratamento, do mais recente ao mais antigo.</p><section class="card">${linhaTempo(S.pac, S.regs)}</section>`;
+
+function vPrograma(){
+  const p = S.pac, pr = PROGRAMAS.find(x => x.id === p.programa);
+  const desde = (p.historicoProgramas || []).filter(h => h.programa === p.programa).pop();
+  const cons = (p.consultas || []).slice().sort((a,b) => b.data.localeCompare(a.data));
+  return `<h1 style="margin-top:10px">Meu programa</h1>
+    ${p.pedidoTroca ? `<section class="card" style="background:var(--warns);border-color:transparent"><b>Troca solicitada para o ${esc(nomeProg(p.pedidoTroca.programa))}.</b><p class="sm" style="margin:4px 0 0">A clínica confirma pelo WhatsApp.</p></section>` : ''}
+    ${pr ? cardProg(pr, null, p.programa) : ''}
+    ${desde ? `<p class="sm mut" style="margin-top:-6px">No programa desde ${fmtD(diaDe(desde.em))}.</p>` : ''}
+    <section class="card"><h2>Minhas consultas</h2>${cons.length ? `<table><tbody>${cons.map(c => `<tr><td class="n" style="text-align:left">${fmtD(c.data)}</td><td>${esc(c.tipo)}${c.data > hoje() ? ' <span class="chip">agendada</span>' : ''}</td></tr>`).join('')}</tbody></table>` : '<p class="mut">Nenhuma consulta registrada.</p>'}</section>
+    <section class="card"><h2>Termo de consentimento</h2>${p.termo ? `<p class="sm">Aceito por você em ${fmtDT(p.termo.aceitoEm)}.</p>` : ''}<button class="btn sec" data-act="ver-termo">Ler o termo</button></section>
+    <h2 style="margin-top:22px">Trocar de programa</h2><p class="sm mut">Você pode mudar a qualquer momento. O pedido vai para a clínica, que confirma com você.</p>
+    ${PROGRAMAS.filter(x => x.id !== p.programa).map(x => cardProg(x, 'trocar', p.programa)).join('')}
+    ${infoProgramas()}`;
+}
+
+const camposSenha = () => `<label for="ns1">Nova senha (6 números)</label><input id="ns1" name="s1" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" required>
+  <label for="ns2">Repita a nova senha</label><input id="ns2" name="s2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" required><p class="err"></p>`;
+function modalSenha(){ modal(`<form data-form="senha"><h2>Crie a sua senha</h2><p>Você entrou com a senha inicial (os 6 primeiros números do CPF). Recomendamos trocar agora por outra senha de 6 números, só sua.</p>${camposSenha()}
+  <div class="grid2" style="margin-top:6px"><button class="btn">Salvar nova senha</button><button type="button" class="btn ghost" data-act="senha-depois">Agora não</button></div></form>`); }
+const avisoSenha = () => S.pac && S.pac.senhaTrocada === false ? `<section class="card" style="background:var(--warns);border-color:transparent"><b>Você ainda usa a senha inicial.</b><p class="sm" style="margin:4px 0 10px">Por segurança, troque por uma senha de 6 números só sua.</p><button class="btn sm" data-act="senha-modal">Trocar senha agora</button></section>` : '';
+function vConta(){
+  const p = S.pac;
+  return `<h1 style="margin-top:10px">Minha conta</h1>
+    <section class="card"><h2>${esc(p.nome)}</h2><p class="sm mut" style="margin:0">CPF ${cpfMask(p.cpf)}${p.telefone ? ` · Telefone ${esc(p.telefone)}` : ''}</p></section>
+    <section class="card"><h2>Seu acesso</h2><p style="margin:0">Login: <b>${esc(primeiro(p.nome))}</b></p></section>
+    <form class="card" data-form="senha"><h2>Trocar senha</h2>${camposSenha()}<button class="btn">Salvar senha</button></form>
+    <section class="card"><h2>Falar com a clínica</h2><p class="sm">WhatsApp ${CONFIG.whatsappTexto}</p><a class="btn sec" href="${esc(wa('Olá! Sou ' + p.nome + ', paciente do IMO.'))}" target="_blank" rel="noopener">Abrir WhatsApp</a></section>
+    ${instalado() ? '' : '<section class="card"><h2>Instalar no celular</h2><p class="sm mut">Coloque o IMO na tela inicial, com ícone próprio.</p><button class="btn sec" data-act="como-instalar">Como instalar</button></section>'}
+    <button class="btn ghost full" data-act="sair">Sair do app</button>`;
+}
+
+/* ---------- Médico ---------- */
+function telaAdmin(){
+  return `<header class="hero" style="padding:calc(16px + env(safe-area-inset-top)) 16px 18px">${folhas()}<div class="row" style="max-width:1068px;margin:0 auto;position:relative">${marca()}<span style="opacity:.85">Painel do médico</span><span class="sp"></span><button class="btn sec sm" data-act="a-view" data-v="${S.admin.view === 'config' ? 'lista' : 'config'}">${S.admin.view === 'config' ? 'Pacientes' : 'Configurações'}</button><button class="btn sec sm" data-act="sair">Sair</button></div></header>
+    <main class="wrap wide">${S.admin.view === 'config' ? aConfig() : S.admin.sel && S.admin.pac ? aDetalhe() : aLista()}</main>`;
+}
+function diasSem(p){ return p.ultimoRegistro ? Math.floor((Date.now() - Date.parse(p.ultimoRegistro)) / 864e5) : null; }
+function aLista(){
+  const L = S.admin.lista, ativos = L.filter(p => p.status === 'ativo');
+  const al = [];
+  L.filter(p => p.alertaEfeito && !p.alertaEfeito.visto).forEach(p => al.push([p, 'acc', `Efeito ${p.alertaEfeito.intensidade}: ${(p.alertaEfeito.sintomas || []).join(', ')}`, fmtDT(p.alertaEfeito.em)]));
+  L.filter(p => p.aguardandoReceita).forEach(p => al.push([p, 'warn', `Assinou o termo e escolheu o ${nomeProg(p.programa)} — enviar receita`, p.termo ? fmtDT(p.termo.aceitoEm) : '']));
+  L.filter(p => p.pedidoTroca).forEach(p => al.push([p, 'warn', `Pediu troca: ${nomeProg(p.programa)} → ${nomeProg(p.pedidoTroca.programa)}`, fmtDT(p.pedidoTroca.em)]));
+  ativos.filter(p => { const d = diasSem(p); return d === null || d >= 14; }).forEach(p => al.push([p, '', diasSem(p) === null ? 'Nenhum registro no app' : `Sem registros há ${diasSem(p)} dias`, '']));
+  ativos.filter(p => !diagsDe(p).length).forEach(p => al.push([p, '', 'Sem CID cadastrado — o questionário fica só com a parte geral', '']));
+  L.filter(p => p.status !== 'ativo').forEach(p => al.push([p, '', 'Cadastrado, ainda não escolheu o programa nem assinou o termo', '']));
+  const vagas = ativos.filter(p => p.programa === 'completo').length;
+  return `<div class="row" style="margin:6px 0 14px"><h1 style="margin:0">Pacientes</h1><span class="sp"></span><button class="btn" data-act="novo-pac">+ Novo paciente</button></div>
+    <div class="grid2" style="margin-bottom:14px">
+      <div class="tile"><b>${ativos.length}</b><span class="sm mut">em tratamento</span></div>
+      <div class="tile"><b>${vagas} de 10</b><span class="sm mut">vagas do Completo ocupadas</span></div>
+      <div class="tile"><b>${ativos.filter(p => p.programa === 'mensal').length}</b><span class="sm mut">no Mensal</span></div>
+      <div class="tile"><b>${ativos.filter(p => p.programa === 'trimestral').length}</b><span class="sm mut">no Trimestral</span></div>
+      <div class="tile"><b>${ativos.filter(p => p.programa === 'avulso').length}</b><span class="sm mut">no Avulso</span></div></div>
+    <section class="card"><h2>Precisa da sua atenção</h2>${al.length ? al.map(([p, cls, txt, q]) => `<div class="alerta"><span class="chip ${cls}">${esc(primeiro(p.nome))}</span><div class="sp"><b>${esc(p.nome)}</b><div class="sm">${esc(txt)}</div>${q ? `<div class="sm mut">${esc(q)}</div>` : ''}</div><button class="btn sec sm" data-act="a-abrir" data-id="${esc(p.id)}">Abrir</button></div>`).join('') : '<p class="mut" style="margin:0">Nada pendente.</p>'}</section>
+    <section class="card"><div class="grid2"><div><label for="busca" style="margin-top:0">Buscar</label><input id="busca" value="${esc(S.admin.busca)}" placeholder="Nome ou CPF"></div>
+      <div><label for="filtro" style="margin-top:0">Programa</label><select id="filtro"><option value="">Todos</option>${PROGRAMAS.map(p => `<option value="${p.id}" ${S.admin.filtro === p.id ? 'selected' : ''}>${esc(p.nome)}</option>`).join('')}<option value="novo" ${S.admin.filtro === 'novo' ? 'selected' : ''}>Sem programa</option></select></div></div>
+      <div id="plist" style="margin-top:10px">${listaPac()}</div></section>`;
+}
+function listaPac(){
+  const b = S.admin.busca.toLowerCase(), bd = soDig(b), f = S.admin.filtro;
+  const L = S.admin.lista.filter(p => (!b || p.nome.toLowerCase().includes(b) || (bd && p.cpf.includes(bd))) && (!f || (f === 'novo' ? !p.programa : p.programa === f)));
+  if (!L.length) return '<p class="mut">Nenhum paciente encontrado.</p>';
+  return L.map(p => { const d = diasSem(p);
+    return `<button class="pl" data-act="a-abrir" data-id="${esc(p.id)}"><b>${esc(p.nome)}</b><span class="chip ${p.status !== 'ativo' ? 'warn' : ''}">${esc(p.status === 'ativo' ? nomeProg(p.programa).replace('Programa ','') : 'Novo')}</span>
+      <span class="sm mut">CPF ${fmtCPF(p.cpf)}${d !== null ? ` · último registro há ${d} ${d === 1 ? 'dia' : 'dias'}` : ''}</span><span>${p.alertaEfeito && !p.alertaEfeito.visto ? '<span class="chip acc">efeito</span>' : ''}</span></button>`; }).join('');
+}
+
+function aDetalhe(){
+  const p = S.admin.pac, t = S.admin.tab, tel = soDig(p.telefone);
+  const acoes = [];
+  if (p.alertaEfeito && !p.alertaEfeito.visto) acoes.push(`<div class="alerta"><span class="chip acc">Efeito ${esc(p.alertaEfeito.intensidade)}</span><div class="sp">${esc((p.alertaEfeito.sintomas || []).join(', '))} · ${fmtDT(p.alertaEfeito.em)}</div><button class="btn sm" data-act="a-ciente">Estou ciente</button></div>`);
+  if (p.aguardandoReceita) acoes.push(`<div class="alerta"><span class="chip warn">Receita</span><div class="sp">Assinou o termo e escolheu o ${esc(nomeProg(p.programa))}.</div>${tel ? `<a class="btn sec sm" href="${esc(`https://wa.me/55${tel}?text=${encodeURIComponent(`Olá, ${primeiro(p.nome)}! Aqui é o ${CONFIG.medico}. Segue a sua receita.`)}`)}" target="_blank" rel="noopener">WhatsApp do paciente</a>` : ''}<button class="btn sm" data-act="a-receita">Receita enviada</button></div>`);
+  if (p.pedidoTroca) acoes.push(`<div class="alerta"><span class="chip warn">Troca</span><div class="sp">${esc(nomeProg(p.programa))} → <b>${esc(nomeProg(p.pedidoTroca.programa))}</b></div><button class="btn sm" data-act="a-troca-ok">Confirmar</button><button class="btn ghost sm" data-act="a-troca-nao">Recusar</button></div>`);
+  const tabs = [['evolucao','Evolução'],['diag','Diagnóstico e questionário'],['presc','Prescrição'],['cons','Consultas'],['tempo','Linha do tempo'],['dados','Programa e dados']];
+  const corpo = {evolucao:aEvolucao, diag:aDiag, presc:aPresc, cons:aCons, tempo:() => `<section class="card">${linhaTempo(p, [...S.admin.regs, ...(S.admin.priv || [])])}</section>`, dados:aDados}[t]();
+  return `<button class="btn ghost sm" data-act="a-voltar" style="margin-top:6px">← Todos os pacientes</button>
+    <div class="row" style="margin:14px 0 4px"><h1 style="margin:0">${esc(p.nome)}</h1><span class="chip ${p.status !== 'ativo' ? 'warn' : ''}">${esc(p.status === 'ativo' ? nomeProg(p.programa) : 'Aguardando adesão')}</span></div>
+    <p class="mut sm">CPF ${fmtCPF(p.cpf)}${p.telefone ? ` · ${esc(p.telefone)}` : ''}${p.nascimento ? ` · nasc. ${fmtD(p.nascimento)}` : ''}<br>${diagsDe(p).length ? `CID ${esc(textoDiags(diagsDe(p)))}` : '<button class="btn ghost sm" data-act="a-tab" data-t="diag" style="margin-top:6px">Informar CID</button>'}</p>
+    <button class="btn acc" data-act="voz" style="margin:4px 0 14px">${MIC} Preencher por voz ou documento</button>
+    ${acoes.length ? `<section class="card">${acoes.join('')}</section>` : ''}
+    <div class="seg" role="group">${tabs.map(([k,l]) => `<button data-act="a-tab" data-t="${k}" aria-pressed="${t === k}">${l}</button>`).join('')}</div>${corpo}`;
+}
+
+function aEvolucao(){
+  const p = S.admin.pac, R = S.admin.regs, pr = p.prescricao, m = S.admin.metric;
+  const qs = R.filter(r => r.tipo === 'questionario').sort((a,b) => b.criadoEm.localeCompare(a.criadoEm));
+  let ades = '';
+  if (pr && pr.inicio <= hoje()){
+    let esp = 0, tom = 0;
+    for (let i = 0; i < 7; i++){ const d = addDias(hoje(), -i); if (d < pr.inicio) continue; esp += tomadas(pr).length; tom += R.filter(r => r.tipo === 'dose' && r.data === d).length; }
+    ades = `<div class="tile"><b>${esp ? Math.round(tom / esp * 100) : 0}%</b><span class="sm mut">doses marcadas nos últimos 7 dias (${tom} de ${esp})</span></div>
+      ${(() => { const T = tomadas(pr), e = etapaNoDia(pr, hoje()); if (!e) return ''; return igualTodas(T)
+        ? `<div class="tile"><b>${fmtN(e.doses[0])} ${un(e.doses[0], pr.unidade)}</b><span class="sm mut">dose por tomada hoje, ${T.length}× ao dia${mgTxt(pr, e.doses[0])}</span></div>`
+        : `<div class="tile"><b>${T.map((t, i) => fmtN(e.doses[i])).join(' + ')} ${pr.unidade}</b><span class="sm mut">hoje às ${T.map(t => t.h).join(' e ')} · total ${fmtN(e.total)} ${un(e.total, pr.unidade)}/dia${mgTxt(pr, e.total)}</span></div>`; })()}`;
+  }
+  const ef = R.filter(r => r.tipo === 'efeito').sort((a,b) => b.criadoEm.localeCompare(a.criadoEm));
+  const ev = (S.admin.priv || []).filter(r => r.tipo === 'evolucao').sort((a,b) => b.criadoEm.localeCompare(a.criadoEm));
+  const fr = pr ? fimFrasco(pr) : null;
+  if (fr) ades += `<div class="tile"><b>${fmtD(fr.data)}</b><span class="sm mut">fim estimado do frasco de ${fmtN(pr.frascoMl)} mL (${fr.dias} dias desde o início)</span></div>`;
+  return `${ades ? `<div class="grid2" style="margin-bottom:14px">${ades}</div>` : ''}
+    <section class="card"><div class="row"><h2 style="margin:0">Evolução clínica</h2><span class="chip">só você vê</span></div>
+      <form data-form="evol" style="margin-top:10px"><label for="ev-t" style="margin-top:0">Nova anotação de evolução</label><textarea id="ev-t" name="texto" required placeholder="Digite, ou use o botão Preencher por voz ou documento"></textarea>
+      <button class="btn" style="margin-top:10px">Salvar evolução</button></form>
+      ${ev.length ? ev.slice(0,4).map(r => `<div class="alerta"><div class="sp"><div class="sm mut">${fmtDT(r.criadoEm)}</div><div style="white-space:pre-wrap">${esc(r.texto)}</div></div></div>`).join('') + (ev.length > 4 ? `<p class="sm mut">Mais ${ev.length - 4} na linha do tempo.</p>` : '') : ''}</section>
+    <section class="card"><div class="row"><h2 style="margin:0">Questionários</h2><span class="sp"></span><span class="sm mut">${qs.length} ${qs.length === 1 ? 'resposta' : 'respostas'}</span></div>
+      ${(() => { const ids = itensRespondidos(R); if (!ids.length) return '<p class="mut">Nenhum questionário respondido ainda.</p>';
+        const it = ITENS[ids.includes(m) ? m : (S.admin.metric = metricaPadrao(p, R))], cols = QUEST[it.mod].itens.filter(i => ids.includes(i.id));
+        return `<label for="metric" style="margin-top:12px">Item no gráfico</label><select id="metric">${Object.entries(QUEST).filter(([k, q]) => q.itens.some(i => ids.includes(i.id))).map(([k, q]) => `<optgroup label="${q.nome}">${q.itens.filter(i => ids.includes(i.id)).map(i => `<option value="${i.id}" ${i.id === it.id ? 'selected' : ''}>${i.l}</option>`).join('')}</optgroup>`).join('')}</select>
+        <p class="sm mut">${esc(it.a)}</p><div class="fig" id="chart"><svg aria-label="Gráfico da evolução"></svg></div>
+        <h3 style="margin-top:14px">${QUEST[it.mod].nome}</h3><div class="scroll"><table><thead><tr><th>Data</th><th>Respondeu</th>${cols.map(i => `<th class="n">${i.c}</th>`).join('')}</tr></thead><tbody>${qs.slice(0,10).map(r => `<tr><td class="n" style="text-align:left">${fmtD(diaDe(r.criadoEm))}</td><td class="sm">${esc((RESP_CURTO[r.respondente] || 'Paciente') + (r.respNome ? ` · ${r.respNome}` : ''))}</td>${cols.map(i => `<td class="n">${r.r && r.r[i.id] != null ? esc(r.r[i.id]) : '—'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`; })()}</section>
+    <section class="card"><h2>Efeitos colaterais</h2>${ef.length ? ef.map(r => `<div class="alerta"><span class="chip ${r.intensidade === 'leve' ? '' : 'acc'}">${esc(r.intensidade)}</span><div class="sp"><b>${esc((r.sintomas || []).join(', '))}</b>${r.obs ? `<div class="sm">${esc(r.obs)}</div>` : ''}<div class="sm mut">${fmtDT(r.criadoEm)}${r.inicio ? ` · começou em ${fmtD(r.inicio)}` : ''}</div></div></div>`).join('') : '<p class="mut" style="margin:0">Nenhum efeito relatado.</p>'}</section>`;
+}
+
+const itensRespondidos = R => { const set = new Set(); R.forEach(r => r.tipo === 'questionario' && Object.keys(r.r || {}).forEach(k => ITENS[k] && set.add(k))); return Object.keys(ITENS).filter(k => set.has(k)); };
+function metricaPadrao(p, R){ const ids = itensRespondidos(R), m = (p.modulos || []).find(m => QUEST[m] && QUEST[m].itens.some(i => ids.includes(i.id))); return m ? QUEST[m].itens.find(i => ids.includes(i.id)).id : (ids[0] || 'bem'); }
+let RO = null;
+function desenharGrafico(){
+  if (RO){ RO.disconnect(); RO = null; }
+  const el = $('#chart'); if (!el) return;
+  const k = S.admin.metric, it = ITENS[k], svg = el.querySelector('svg'); if (!it) return;
+  const pts = S.admin.regs.filter(r => r.tipo === 'questionario' && r.r && r.r[k] != null).map(r => ({t:Date.parse(r.criadoEm), v:+r.r[k]})).sort((a,b) => a.t - b.t);
+  const ymax = it.tipo === 'n' ? Math.max(4, Math.ceil(Math.max(...pts.map(p => p.v), 0) / 2) * 2) : 10;
+  const draw = () => {
+    const W = el.clientWidth, H = el.clientHeight; if (!W) return;
+    if (!pts.length){ svg.innerHTML = `<text x="${W/2}" y="${H/2}" text-anchor="middle" font-size="14" style="fill:var(--mut)">Sem respostas para este item</text>`; return; }
+    const L = 34, R = 16, T = 12, B = 26, t0 = pts[0].t, t1 = pts[pts.length-1].t;
+    const X = t => L + (t1 === t0 ? .5 : (t - t0) / (t1 - t0)) * (W - L - R), Y = v => T + (ymax - v) / ymax * (H - T - B);
+    const dl = t => new Date(t).toLocaleDateString('pt-BR',{day:'2-digit', month:'2-digit'});
+    let g = [0, ymax/2, ymax].map(v => `<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--line)"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end" font-size="12" style="fill:var(--mut)">${fmtN(v)}</text>`).join('');
+    g += `<polyline points="${pts.map(p => `${X(p.t).toFixed(1)},${Y(p.v).toFixed(1)}`).join(' ')}" fill="none" style="stroke:var(--pri)" stroke-width="2.5" stroke-linejoin="round"/>`;
+    g += pts.map(p => `<circle cx="${X(p.t).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="4.5" style="fill:var(--card);stroke:var(--pri)" stroke-width="2.5"><title>${dl(p.t)}: ${p.v}</title></circle>`).join('');
+    g += `<text x="${L}" y="${H-6}" font-size="12" style="fill:var(--mut)">${dl(t0)}</text>${t1 !== t0 ? `<text x="${W-R}" y="${H-6}" text-anchor="end" font-size="12" style="fill:var(--mut)">${dl(t1)}</text>` : ''}`;
+    svg.innerHTML = g;
+  };
+  RO = new ResizeObserver(draw); RO.observe(el);
+}
+
+const linhaCID = d => `<div class="cidrow"><div><label>CID-10</label><input class="c-cod" list="dl-cid" value="${esc(d.cid)}" placeholder="Ex.: M79.7" autocomplete="off"></div><div><label>Descrição</label><input class="c-desc" value="${esc(d.desc)}" placeholder="Preenchida sozinha quando o código é conhecido"></div><button type="button" class="btn ghost sm" data-act="cid-del" aria-label="Remover CID">✕</button></div>`;
+const lerCIDs = f => [...f.querySelectorAll('.cidrow')].map(r => ({cid:r.querySelector('.c-cod').value.trim().toUpperCase().replace(',', '.'), desc:r.querySelector('.c-desc').value.trim()})).filter(d => /^[A-Z]\d{2}(\.\d{1,2})?$/.test(d.cid));
+function aDiag(){
+  const p = S.admin.pac, D = diagsDe(p), sug = modulosDoCID(D.map(d => d.cid).join(',')), mods = p.modulos || [];
+  return `<form class="card" data-form="diag"><div class="row"><h2 style="margin:0">Diagnósticos (CID-10)</h2><span class="sp"></span><button type="button" class="btn acc sm" data-act="voz">${MIC} Ditar ou enviar documento</button></div>
+    <p class="sm mut">Coloque quantos CIDs precisar. O questionário semanal do paciente é montado a partir daqui: sempre a parte geral (bem-estar, sono e humor) e os questionários marcados abaixo.</p>
+    <datalist id="dl-cid">${CID_LISTA.map(([c, d]) => `<option value="${c}">${esc(d)}</option>`).join('')}</datalist>
+    <div id="cid-list">${(D.length ? D : [{cid:'', desc:''}]).map(linhaCID).join('')}</div>
+    <button type="button" class="btn ghost sm" data-act="cid-add" style="margin-top:8px">+ Adicionar outro CID</button>
+    <label>Questionários do paciente</label><p class="sm mut" style="margin-top:0">Os sugeridos pelo CID são marcados sozinhos; você pode marcar ou desmarcar qualquer um.</p>
+    <div class="sint" id="dmods">${Object.entries(QUEST).filter(([k]) => k !== 'geral').map(([k, q]) => `<label><input type="checkbox" name="mod" value="${k}" ${mods.includes(k) ? 'checked' : ''}>${q.nome}<span class="chip cidtag" data-m="${k}" style="font-size:11px;${sug.includes(k) ? '' : 'display:none'}">CID</span></label>`).join('')}</div>
+    <button class="btn" style="margin-top:16px">Salvar diagnóstico e questionário</button></form>
+    <section class="card"><h2>Prévia do que o paciente responde</h2>${['geral', ...mods].filter(m => QUEST[m]).map(m => `<h3 style="margin-top:12px">${QUEST[m].nome}</h3><ul class="ck">${QUEST[m].itens.map(i => `<li>${i.l} <span class="sm mut">(${i.tipo === 'n' ? i.a : '0 a 10'})</span></li>`).join('')}</ul>`).join('')}</section>`;
+}
+
+const CAMPOS_PROD = ['produto','concentracao','unidade','origem','gotasPorMl','mgPorMl','mgUnidade','frascoMl'];
+const CAMPOS_MOD = [...CAMPOS_PROD, 'doseInicial','incremento','intervaloDias','doseMax','horarios','tomadas','orientacoes'];
+const camposModelo = pr => { const o = {}; CAMPOS_MOD.forEach(k => o[k] = pr[k] ?? (k === 'horarios' ? [] : ['produto','concentracao','orientacoes','unidade','origem'].includes(k) ? '' : 0)); o.tomadas = clone(tomadas(pr)); o.horarios = o.tomadas.map(t => t.h); return o; };
+const chaveModelo = pr => semAcento(JSON.stringify([String(pr.produto || '').toLowerCase().trim(), pr.unidade, +pr.intervaloDias || 0, tomadas(pr).map(t => [t.h, +t.ini, +t.inc, +t.max])]));
+function nomeModelo(pr){
+  const T = tomadas(pr), u = pr.unidade || '', iv = +pr.intervaloDias || 1, tit = T.some(t => passos(t) > 0), fx = t => `${fmtN(t.ini)}${passos(t) ? ` → ${fmtN(t.max)}` : ''}`;
+  const per = ` a cada ${iv} ${iv === 1 ? 'dia' : 'dias'}`;
+  if (T.length && igualTodas(T)) return `${pr.produto || 'Produto'} · ${fx(T[0])} ${u}${tit ? ` (+${fmtN(T[0].inc)}${per})` : ''} · ${T.map(t => t.h).join(', ')}`;
+  return `${pr.produto || 'Produto'} · ${T.map(t => `${t.h}: ${fx(t)}${passos(t) ? ` (+${fmtN(t.inc)})` : ''}`).join(' · ')} ${u}${tit ? ` ·${per}` : ''}`;
+}
+const fv = v => v || v === 0 ? fmtN(v) : '';
+function listaModelos(q){
+  const b = semAcento(String(q || '').toLowerCase()), L = (S.banco ? S.banco.modelos : []).filter(m => !b || semAcento(m.nome.toLowerCase()).includes(b));
+  if (!L.length) return `<p class="sm mut" style="margin:0">${S.banco && S.banco.modelos.length ? 'Nada encontrado.' : 'Ainda não há prescrições salvas. Cada prescrição que você salvar entra aqui.'}</p>`;
+  return L.slice(0, 8).map(m => `<div class="alerta"><div class="sp"><b>${esc(m.nome)}</b><div class="sm mut">${esc(m.concentracao || '')}${m.concentracao ? ' · ' : ''}usada ${m.usos || 0} ${m.usos === 1 ? 'vez' : 'vezes'}</div></div><button type="button" class="btn sec sm" data-act="usar-modelo" data-id="${esc(m.id)}">Usar</button></div>`).join('');
+}
+const linhaTomada = t => `<div class="tomrow"><div><label>Horário</label><input type="time" class="t-h" value="${esc(t.h)}" required></div><div><label>Dose inicial</label><input class="t-ini" inputmode="decimal" value="${fv(t.ini)}" placeholder="5 ou 0,25"></div><div><label>Aumentar</label><input class="t-inc" inputmode="decimal" value="${fv(t.inc)}" placeholder="0"></div><div><label>Dose máxima</label><input class="t-max" inputmode="decimal" value="${t.max && t.max !== t.ini ? fmtN(t.max) : ''}" placeholder="—"></div><button type="button" class="btn ghost sm" data-act="tom-del" aria-label="Remover horário">✕</button></div>`;
+function aPresc(){
+  const base = S.admin.pac.prescricao || {produto:'', concentracao:'', unidade:'', inicio:hoje(), horarios:[], orientacoes:''};
+  const D = S.admin.draft, nova = !S.admin.pac.prescricao; let pr = base;
+  if (D){ pr = {...base, ...D}; if (!D.tomadas){ const toca = ['horarios','doseInicial','incremento','doseMax'].some(k => D[k] != null); pr.tomadas = toca ? clone(tomadas({...pr, tomadas:null})) : clone(tomadas(base)); } }
+  const gml = pr.gotasPorMl || GOTAS_ML[pr.origem === 'importado' ? 'importado' : 'nacional'], prods = S.banco ? S.banco.produtos : [];
+  return `<section class="card"><div class="row"><h2 style="margin:0">Prescrições salvas</h2><span class="sp"></span><button type="button" class="btn acc sm" data-act="voz">${MIC} Ditar ou enviar documento</button></div>
+      <p class="sm mut">Toda prescrição salva entra aqui para você repetir com um toque.</p>
+      <input id="mod-busca" placeholder="Buscar por produto, dose ou horário" aria-label="Buscar prescrição salva"><div id="mod-list" style="margin-top:6px">${listaModelos('')}</div></section>
+    <form class="card" data-form="presc"><h2>Prescrição e titulação</h2>
+    ${S.admin.draft ? `<p class="sm" style="background:var(--warns);color:var(--warn);padding:10px 12px;border-radius:10px">${esc(S.admin.draftOrigem || 'Campos preenchidos automaticamente.')} Confira e clique em Salvar prescrição.</p>` : nova ? '<p class="sm mut">Nenhuma prescrição cadastrada. Use uma prescrição salva, dite, envie um documento ou preencha à mão.</p>' : ''}
+    <div class="grid2"><div><label for="pp">Produto</label><input id="pp" name="produto" list="dl-prod" autocomplete="off" value="${esc(pr.produto)}" required placeholder="Comece a digitar: os produtos já usados aparecem"><datalist id="dl-prod">${prods.map(x => `<option value="${esc(x.produto)}"></option>`).join('')}</datalist></div>
+      <div><label for="pc">Concentração (texto)</label><input id="pc" name="concentracao" value="${esc(pr.concentracao)}" placeholder="Ex.: CBD 50 mg/mL"></div>
+      <div><label for="pu">Unidade da dose</label><select id="pu" name="unidade" required><option value="" ${pr.unidade ? '' : 'selected'}>Escolha</option>${Object.keys(UNIDADES).map(u => `<option ${pr.unidade === u ? 'selected' : ''}>${u}</option>`).join('')}</select></div>
+      <div><label for="po2">Origem do produto</label><select id="po2" name="origem"><option value="nacional" ${pr.origem !== 'importado' ? 'selected' : ''}>Nacional (${GOTAS_ML.nacional} gotas por mL)</option><option value="importado" ${pr.origem === 'importado' ? 'selected' : ''}>Importado (${GOTAS_ML.importado} gotas por mL)</option></select></div>
+      <div><label for="pg">Gotas por mL</label><input id="pg" name="gml" inputmode="numeric" value="${gml}"></div>
+      <div><label for="pm">Canabinoide principal (mg/mL)</label><input id="pm" name="mgml" inputmode="decimal" value="${fv(pr.mgPorMl)}" placeholder="Ex.: 50"></div>
+      <div><label for="pmu">mg por cápsula ou goma</label><input id="pmu" name="mgun" inputmode="decimal" value="${fv(pr.mgUnidade)}"></div>
+      <div><label for="pf">Volume do frasco (mL)</label><input id="pf" name="frasco" inputmode="decimal" value="${fv(pr.frascoMl)}" placeholder="Ex.: 30"></div>
+      <div><label for="pi">Início</label><input id="pi" type="date" name="inicio" value="${esc(pr.inicio)}" required></div>
+      <div><label for="pint">Aumentar a cada quantos dias</label><input id="pint" name="intv" inputmode="numeric" value="${fv(pr.intervaloDias)}" placeholder="Ex.: 7"></div></div>
+    <h3 style="margin:18px 0 2px">Horários e doses</h3><p class="sm mut" style="margin:0 0 6px">Cada horário pode ter sua dose. Aumento 0 ou dose máxima em branco = dose fixa naquele horário.</p>
+    <div id="tom-list">${(tomadas(pr).length ? tomadas(pr) : [{h:'', ini:'', inc:'', max:''}]).map(linhaTomada).join('')}</div>
+    <button type="button" class="btn ghost sm" data-act="tom-add" style="margin-top:8px">+ Adicionar horário</button>
+    <label for="po">Orientações para o paciente</label><textarea id="po" name="orient">${esc(pr.orientacoes)}</textarea>
+    <p class="err" id="pr-err"></p><div class="row"><button class="btn">Salvar prescrição</button>${S.admin.draft ? '<button type="button" class="btn ghost" data-act="descartar">Descartar preenchimento</button>' : ''}</div>
+    <h3 style="margin-top:20px">Como o paciente vai ver a progressão</h3><div class="scroll" id="presc-prev">${tabelaEtapas(pr)}</div></form>`;
+}
+async function guardarNoBanco(pr){
+  const agora = new Date().toISOString();
+  if (pr.produto){ const id = hashId(semAcento(pr.produto.toLowerCase().trim())), ex = S.banco.produtos.find(x => x.id === id), o = {usos:((ex && ex.usos) || 0) + 1, ultimoUso:agora};
+    CAMPOS_PROD.forEach(k => o[k] = pr[k] ?? ''); await store.saveBanco('produtos', id, o); }
+  const id = hashId(chaveModelo(pr)), ex = S.banco.modelos.find(x => x.id === id);
+  await store.saveBanco('modelos', id, {...camposModelo(pr), nome:(ex && ex.nome) || nomeModelo(pr), usos:((ex && ex.usos) || 0) + 1, ultimoUso:agora});
+  await carregarBanco();
+}
+function completarComBanco(P){
+  if (!S.banco || !P.produto) return null;
+  const tk = x => semAcento(String(x).toLowerCase()).split(/[^a-z0-9:]+/).filter(t => t.length > 1 && !['de','do','da','oleo','com'].includes(t));
+  const a = tk(P.produto); if (!a.length) return null;
+  let best = 0, prod = null;
+  S.banco.produtos.forEach(x => { const b = tk(x.produto), inter = a.filter(t => b.includes(t)).length, sc = inter / Math.max(a.length, b.length); if (sc > best){ best = sc; prod = x; } });
+  if (!prod || best < .5) return null;
+  CAMPOS_PROD.forEach(k => { if ((P[k] == null || P[k] === '') && prod[k] != null && prod[k] !== '' && prod[k] !== 0) P[k] = prod[k]; });
+  P.produto = prod.produto; return prod.produto;
+}
+function lerPresc(f){
+  const T = [...f.querySelectorAll('.tomrow')].map(r => ({h:r.querySelector('.t-h').value, ini:num(r.querySelector('.t-ini').value), inc:num(r.querySelector('.t-inc').value), max:num(r.querySelector('.t-max').value)}))
+    .filter(t => /^\d{2}:\d{2}$/.test(t.h)).map(t => ({...t, max:t.inc > 0 ? (t.max || t.ini) : t.ini})).sort((a,b) => a.h.localeCompare(b.h));
+  const pr = {produto:f.produto.value.trim(), concentracao:f.concentracao.value.trim(), unidade:f.unidade.value, origem:f.origem.value, gotasPorMl:Math.round(num(f.gml.value)) || GOTAS_ML[f.origem.value], mgPorMl:num(f.mgml.value), mgUnidade:num(f.mgun.value), frascoMl:num(f.frasco.value),
+    inicio:f.inicio.value, intervaloDias:Math.max(1, Math.round(num(f.intv.value)) || 1), orientacoes:f.orient.value.trim(), tomadas:T, horarios:T.map(t => t.h),
+    doseInicial:T[0] ? T[0].ini : 0, incremento:T[0] ? T[0].inc : 0, doseMax:T[0] ? T[0].max : 0};
+  pr.mgPorGota = mgPorUn(pr); return pr;
+}
+function tabelaEtapas(pr){
+  const T = tomadas(pr);
+  if (!pr.inicio || !T.length || T.some(t => !t.ini)) return '<p class="sm mut">Preencha início, horários e doses para ver a progressão.</p>';
+  const et = etapas(pr), mg = mgPorUn(pr), ml = mlPorUn(pr), fr = fimFrasco(pr), u = pr.unidade || '';
+  const cel = v => `${fmtN(v)} ${un(v, u)}${mg ? `<div class="sm mut">${fmtN(v * mg)} mg</div>` : ''}`;
+  return `<table><thead><tr><th>Período</th>${T.map(t => `<th class="n">${t.h}</th>`).join('')}<th class="n">Total por dia</th>${ml ? '<th class="n">mL por dia</th>' : ''}</tr></thead><tbody>${et.slice(0,40).map(e => `<tr><td>${fmtD(e.ini)} – ${e.fim ? fmtD(e.fim) : 'em diante'}</td>${e.doses.map(v => `<td class="n">${cel(v)}</td>`).join('')}<td class="n"><b>${cel(e.total)}</b></td>${ml ? `<td class="n">${fmtN(e.total * ml)}</td>` : ''}</tr>`).join('')}</tbody></table>
+  ${mg ? `<p class="sm mut">Cálculo: ${u === 'gotas' ? `${fmtN(pr.mgPorMl)} mg/mL ÷ ${pr.gotasPorMl} gotas por mL = ${fmtN(mg)} mg por gota.` : `${fmtN(mg)} mg por ${UNIDADES[u] || u}.`}</p>` : ''}
+  ${fr ? `<p class="sm"><b>Frasco de ${fmtN(pr.frascoMl)} mL:</b> acaba por volta de ${fmtD(fr.data)} (${fr.dias} dias desde o início).</p>` : ''}`;
+}
+
+function aCons(){
+  const c = (S.admin.pac.consultas || []).map((x,i) => ({...x, i})).sort((a,b) => b.data.localeCompare(a.data));
+  return `<form class="card" data-form="cons"><h2>Registrar consulta</h2><div class="grid2">
+      <div><label for="cd">Data</label><input id="cd" type="date" name="data" value="${hoje()}" required></div>
+      <div><label for="ct">Tipo</label><select id="ct" name="tipo">${TIPOS_CONSULTA.map(t => `<option ${t === 'Retorno' ? 'selected' : ''}>${t}</option>`).join('')}</select></div></div>
+    <label for="co">Observação curta (o paciente vê)</label><input id="co" name="obs" placeholder="Opcional">
+    <button class="btn" style="margin-top:14px">Adicionar</button><p class="sm mut" style="margin:10px 0 0">Datas futuras aparecem para o paciente como próxima consulta.</p></form>
+    <section class="card"><h2>Histórico</h2>${c.length ? `<table><tbody>${c.map(x => `<tr><td class="n" style="text-align:left">${fmtD(x.data)}</td><td><b>${esc(x.tipo)}</b>${x.data > hoje() ? ' <span class="chip">agendada</span>' : ''}${x.obs ? `<div class="sm">${esc(x.obs)}</div>` : ''}</td><td class="n"><button class="btn ghost sm" data-act="del-cons" data-i="${x.i}" aria-label="Remover consulta de ${fmtD(x.data)}">Remover</button></td></tr>`).join('')}</tbody></table>` : '<p class="mut">Nenhuma consulta.</p>'}</section>`;
+}
+
+function aDados(){
+  const p = S.admin.pac;
+  return `<form class="card" data-form="aprog"><h2>Programa</h2><label for="ap">Programa atual</label><select id="ap" name="prog">${PROGRAMAS.map(x => `<option value="${x.id}" ${p.programa === x.id ? 'selected' : ''}>${esc(x.nome)} — ${brl(x.mensal)} ${esc(x.unid || 'por mês')}</option>`).join('')}</select>
+      <button class="btn" style="margin-top:14px">Salvar programa</button>
+      <h3 style="margin-top:18px">Histórico de programas</h3>${(p.historicoProgramas || []).length ? `<table><tbody>${p.historicoProgramas.slice().reverse().map(h => `<tr><td>${fmtD(diaDe(h.em))}</td><td>${esc(nomeProg(h.programa))}</td><td class="sm mut">${esc(h.motivo || '')}</td></tr>`).join('')}</tbody></table>` : '<p class="mut sm">Sem histórico.</p>'}</form>
+    <section class="card"><h2>Termo de consentimento</h2>${p.termo ? `<p>Aceito em <b>${fmtDT(p.termo.aceitoEm)}</b> por ${esc(p.termo.nomeAssinado)} (${esc(p.termo.forma || 'aceite no app')}), versão ${esc(p.termo.versao)}, ao escolher o ${esc(nomeProg(p.termo.programa))}.</p>` : '<p class="mut">Ainda não assinado.</p>'}<button class="btn sec" data-act="ver-termo">Ver texto do termo</button></section>
+    <section class="card"><h2>Acesso ao app</h2><p style="margin:0">Login: <b>${esc(primeiro(p.nome))}</b> · Senha inicial: 6 primeiros números do CPF · ${p.senhaTrocada ? '<span class="chip">senha já trocada pelo paciente</span>' : '<span class="chip warn">ainda usa a senha inicial</span>'}</p></section>
+    <form class="card" data-form="adados"><h2>Dados do paciente</h2><div class="grid2">
+      <div><label for="dn">Nome completo</label><input id="dn" name="nomeC" value="${esc(p.nome)}" required></div>
+      <div><label for="dt">Telefone (WhatsApp, com DDD)</label><input id="dt" name="tel" inputmode="tel" value="${esc(p.telefone)}"></div>
+      <div><label for="de">E-mail</label><input id="de" name="email" type="email" value="${esc(p.email)}"></div>
+      <div><label for="dnas">Nascimento</label><input id="dnas" name="nasc" type="date" value="${esc(p.nascimento)}"></div></div>
+      <p class="sm mut">O login do paciente é o primeiro nome. Se mudar o primeiro nome aqui, o login muda junto. O CPF não pode ser alterado aqui.</p><button class="btn">Salvar dados</button></form>`;
+}
+
+function novoPacModal(){
+  modal(`<form data-form="novo"><h2>Novo paciente</h2><p class="sm mut">O acesso é criado na hora: login = primeiro nome; senha = 6 primeiros números do CPF. No primeiro acesso o app recomenda trocar a senha.</p>
+    <label for="nn">Nome completo</label><input id="nn" name="nomeC" required>
+    <div class="grid2"><div><label for="nc">CPF</label><input id="nc" name="cpf" inputmode="numeric" required></div>
+      <div><label for="nt">Telefone (WhatsApp, com DDD)</label><input id="nt" name="tel" inputmode="tel"></div>
+      <div><label for="nb">Nascimento</label><input id="nb" name="nasc" type="date"></div>
+      <div><label for="n1">Data da primeira consulta</label><input id="n1" name="prim" type="date" value="${hoje()}"></div>
+      <div><label for="ncid">CID-10 (opcional)</label><input id="ncid" name="cids" placeholder="Ex.: M79.7, G47.0"></div>
+      <div><label for="ncd">Descrição (opcional; separe por ;)</label><input id="ncd" name="cidDesc" placeholder="Em branco = preenchida pelo código"></div></div>
+    <p class="err" id="nv-err"></p>
+    <div class="row" style="margin-top:8px"><button class="btn">Criar acesso</button><button type="button" class="btn ghost" data-act="fechar">Cancelar</button></div></form>`);
+}
+
+
+/* ---------- Configurações (administração) ---------- */
+function aConfig(){
+  const t = S.admin.ctab || 'prog';
+  const tabs = [['prog','Programas'],['textos','Textos da adesão'],['tcle','Termo (TCLE)'],['clinica','Clínica'],['prod','Produtos salvos'],['mod','Prescrições salvas']];
+  let corpo = '';
+  if (t === 'prog') corpo = CFG.programas.map((p, i) => `<form class="card" data-form="cfg-prog" data-i="${i}"><div class="row"><h2 style="margin:0">${esc(p.nome)}</h2>${p.ativo === false ? '<span class="chip warn">oculto</span>' : ''}<span class="sp"></span>
+      <button type="button" class="btn ghost sm" data-act="cfg-mover" data-i="${i}" data-d="-1" ${i ? '' : 'disabled'} aria-label="Subir">↑</button><button type="button" class="btn ghost sm" data-act="cfg-mover" data-i="${i}" data-d="1" ${i < CFG.programas.length - 1 ? '' : 'disabled'} aria-label="Descer">↓</button></div>
+      <div class="grid2"><div><label>Nome</label><input name="nome" value="${esc(p.nome)}" required></div>
+        <div><label>Preço (R$)</label><input name="preco" inputmode="decimal" value="${fv(p.mensal)}" required></div>
+        <div><label>Preço é cobrado</label><select name="unid"><option value="por mês" ${p.unid ? '' : 'selected'}>por mês</option><option value="por consulta" ${p.unid === 'por consulta' ? 'selected' : ''}>por consulta</option></select></div>
+        <div><label>Pacotes no Pix (meses:desconto%)</label><input name="pix" value="${esc((p.pix || []).map(x => `${x.meses}:${x.desc}`).join(', '))}" placeholder="Ex.: 6:10, 12:10"></div></div>
+      <label>Resumo</label><input name="resumo" value="${esc(p.resumo)}">
+      <label>Itens com check (um por linha)</label><textarea name="itens">${esc((p.itens || []).join('\n'))}</textarea>
+      <label>Texto de pagamento, quando não há pacote no Pix</label><input name="pacote" value="${esc(p.pacote || '')}">
+      <div class="sint" style="margin-top:12px"><label><input type="checkbox" name="destaque" ${p.destaque ? 'checked' : ''}>Destacar como "Mais completo"</label><label><input type="checkbox" name="ativo" ${p.ativo === false ? '' : 'checked'}>Mostrar aos pacientes</label></div>
+      <button class="btn" style="margin-top:14px">Salvar programa</button></form>`).join('') + `<button class="btn sec" data-act="cfg-novo-prog">+ Novo programa</button>`;
+  if (t === 'textos') corpo = `<form class="card" data-form="cfg-textos"><h2>Bom saber</h2>
+      <label>Pagamento</label><textarea name="infoPagamento">${esc(CFG.infoPagamento)}</textarea>
+      <label>Cancelamento</label><textarea name="infoCancelamento">${esc(CFG.infoCancelamento)}</textarea>
+      <label>Frase final, em destaque</label><textarea name="infoInicio">${esc(CFG.infoInicio)}</textarea>
+      <button class="btn" style="margin-top:14px">Salvar textos</button></form>`;
+  if (t === 'tcle') corpo = `<form class="card" data-form="cfg-tcle"><h2>Termo de Consentimento Livre e Esclarecido</h2>
+      <p class="sm mut">Versão atual: <b>${esc(CFG.tcleVersao)}</b>. Comece a linha com # para virar título. Ao salvar uma mudança, a versão muda; quem já aceitou continua com o registro da versão que aceitou.</p>
+      <textarea name="tcle" style="min-height:420px;font-size:15px">${esc(CFG.tcle)}</textarea>
+      <div class="row" style="margin-top:14px"><button class="btn">Salvar termo</button><button type="button" class="btn ghost" data-act="ver-termo">Ver como o paciente vê</button></div></form>`;
+  if (t === 'clinica') corpo = `<form class="card" data-form="cfg-clinica"><h2>Clínica</h2><div class="grid2">
+      <div><label>Nome do médico nas mensagens</label><input name="medico" value="${esc(CFG.medico)}"></div>
+      <div><label>WhatsApp da clínica (com 55 e DDD)</label><input name="whatsapp" inputmode="tel" value="${esc(CFG.whatsapp)}"></div>
+      <div><label>Gotas por mL, produto importado</label><input name="gotasImportado" inputmode="numeric" value="${esc(CFG.gotasImportado)}"></div>
+      <div><label>Gotas por mL, produto nacional</label><input name="gotasNacional" inputmode="numeric" value="${esc(CFG.gotasNacional)}"></div></div>
+      <button class="btn" style="margin-top:14px">Salvar</button></form>`;
+  if (t === 'prod') corpo = `<section class="card"><div class="row"><h2 style="margin:0">Produtos salvos</h2><span class="sp"></span><button class="btn sec sm" data-act="cfg-prod" data-id="">+ Novo produto</button></div>
+      <p class="sm mut">Entram aqui sozinhos quando você salva uma prescrição. Ao digitar ou ditar o nome, o app completa concentração, gotas por mL e frasco.</p>
+      ${S.banco.produtos.length ? `<div class="scroll"><table><thead><tr><th>Produto</th><th>Concentração</th><th>Unidade</th><th class="n">Gotas/mL</th><th class="n">Frasco</th><th class="n">Usos</th><th></th></tr></thead><tbody>${S.banco.produtos.map(x => `<tr><td><b>${esc(x.produto)}</b></td><td>${esc(x.concentracao)}</td><td>${esc(x.unidade)}</td><td class="n">${esc(x.gotasPorMl || '')}</td><td class="n">${x.frascoMl ? fmtN(x.frascoMl) + ' mL' : ''}</td><td class="n">${x.usos || 0}</td><td class="n"><button class="btn ghost sm" data-act="cfg-prod" data-id="${esc(x.id)}">Editar</button> <button class="btn ghost sm" data-act="cfg-del" data-t="produtos" data-id="${esc(x.id)}">Excluir</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="mut">Nenhum produto ainda.</p>'}</section>`;
+  if (t === 'mod') corpo = `<section class="card"><h2>Prescrições salvas</h2><p class="sm mut">Cada prescrição diferente que você salva fica aqui. Você pode renomear para achar mais fácil, ou excluir.</p>
+      ${S.banco.modelos.length ? S.banco.modelos.map(m => `<form class="alerta" data-form="cfg-mod" data-id="${esc(m.id)}"><div class="sp"><input name="nome" value="${esc(m.nome)}" aria-label="Nome da prescrição salva"><div class="sm mut" style="margin-top:4px">${esc(m.concentracao || '')} · usada ${m.usos || 0}×${m.orientacoes ? ' · ' + esc(m.orientacoes) : ''}</div></div><button class="btn sec sm">Renomear</button><button type="button" class="btn ghost sm" data-act="cfg-del" data-t="modelos" data-id="${esc(m.id)}">Excluir</button></form>`).join('') : '<p class="mut">Nenhuma prescrição salva ainda.</p>'}</section>`;
+  return `<h1 style="margin:6px 0 14px">Configurações</h1><div class="seg" role="group">${tabs.map(([k,l]) => `<button data-act="cfg-tab" data-t="${k}" aria-pressed="${t === k}">${l}</button>`).join('')}</div>${corpo}`;
+}
+function prodModal(x){
+  x = x || {produto:'', concentracao:'', unidade:'gotas', origem:'nacional', gotasPorMl:GOTAS_ML.nacional, mgPorMl:'', mgUnidade:'', frascoMl:''};
+  modal(`<form data-form="cfg-prod" data-id="${esc(x.id || '')}"><h2>${x.id ? 'Editar produto' : 'Novo produto'}</h2>
+    <label>Nome do produto</label><input name="produto" value="${esc(x.produto)}" required>
+    <div class="grid2"><div><label>Concentração (texto)</label><input name="concentracao" value="${esc(x.concentracao)}"></div>
+      <div><label>Unidade</label><select name="unidade">${Object.keys(UNIDADES).map(u => `<option ${x.unidade === u ? 'selected' : ''}>${u}</option>`).join('')}</select></div>
+      <div><label>Origem</label><select name="origem"><option value="nacional" ${x.origem !== 'importado' ? 'selected' : ''}>Nacional</option><option value="importado" ${x.origem === 'importado' ? 'selected' : ''}>Importado</option></select></div>
+      <div><label>Gotas por mL</label><input name="gml" inputmode="numeric" value="${esc(x.gotasPorMl || '')}"></div>
+      <div><label>mg/mL</label><input name="mgml" inputmode="decimal" value="${fv(x.mgPorMl)}"></div>
+      <div><label>mg por cápsula/goma</label><input name="mgun" inputmode="decimal" value="${fv(x.mgUnidade)}"></div>
+      <div><label>Frasco (mL)</label><input name="frasco" inputmode="decimal" value="${fv(x.frascoMl)}"></div></div>
+    <div class="row" style="margin-top:14px"><button class="btn">Salvar produto</button><button type="button" class="btn ghost" data-act="fechar">Cancelar</button></div></form>`);
+}
+async function salvarCfg(patch, msg){ aplicarConfig({...CFG, ...patch}); await store.saveConfig(clone(CFG)); render(); toast(msg || 'Configuração salva.'); }
+
+/* ================= LEMBRETES ================= */
+function iniciarLembretes(){ clearInterval(S.timer); S.timer = setInterval(checarDose, 30000); }
+function checarDose(){
+  const p = S.pac; if (!p || !p.prescricao || p.status !== 'ativo') return;
+  const now = new Date(), hm = pad(now.getHours()) + ':' + pad(now.getMinutes()), d = hoje(), pr = p.prescricao;
+  tomadas(pr).forEach(({h}) => {
+    if (h !== hm || S.avisados.has(d + h) || S.regs.some(r => r.tipo === 'dose' && r.data === d && r.horario === h)) return;
+    S.avisados.add(d + h); const dose = doseNoDia(pr, d, h); if (dose == null) return;
+    const txt = `${fmtN(dose)} ${un(dose, pr.unidade)} de ${pr.produto}`;
+    try { if ('Notification' in window && Notification.permission === 'granted') new Notification('Hora da sua dose', {body:txt}); } catch(e){}
+    toast('Hora da sua dose: ' + txt);
+  });
+}
+function gerarICS(p){
+  const pr = p.prescricao, d = hoje(), e1 = s => String(s).replace(/([,;\\])/g, '\\$1');
+  const st = new Date(), stamp = `${st.getUTCFullYear()}${pad(st.getUTCMonth()+1)}${pad(st.getUTCDate())}T${pad(st.getUTCHours())}${pad(st.getUTCMinutes())}00Z`;
+  const L = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//IMO//App do paciente//PT','CALSCALE:GREGORIAN','X-WR-CALNAME:Doses IMO'];
+  etapas(pr).forEach((e, i) => {
+    if (e.fim && e.fim < d) return;
+    const ini = e.ini < d ? d : e.ini;
+    tomadas(pr).forEach(({h}, ti) => {
+      L.push('BEGIN:VEVENT', `UID:${p.id}-${i}-${h.replace(':','')}@imo-app`, `DTSTAMP:${stamp}`, `DTSTART:${ini.replace(/-/g,'')}T${h.replace(':','')}00`, 'DURATION:PT10M',
+        e.fim ? `RRULE:FREQ=DAILY;UNTIL=${e.fim.replace(/-/g,'')}T235959` : 'RRULE:FREQ=DAILY',
+        `SUMMARY:${e1(`Tomar ${fmtN(e.doses[ti])} ${un(e.doses[ti], pr.unidade)} — ${pr.produto}`)}`, `DESCRIPTION:${e1('Marque no app do IMO depois de tomar.')}`,
+        'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${e1('Hora da dose')}`,'TRIGGER:PT0M','END:VALARM','END:VEVENT');
+    });
+  });
+  L.push('END:VCALENDAR'); return L.join('\r\n');
+}
+
+/* ================= VOZ E DOCUMENTO → CAMPOS ================= */
+const MIC = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+const NUM_PAL = {um:1, uma:1, dois:2, duas:2, 'três':3, tres:3, quatro:4, cinco:5, seis:6, sete:7, oito:8, nove:9, dez:10, onze:11, doze:12, treze:13, quatorze:14, catorze:14, quinze:15, dezesseis:16, dezessete:17, dezoito:18, dezenove:19, vinte:20, trinta:30, quarenta:40, cinquenta:50, sessenta:60, cem:100};
+const semAcento = t => Array.from(t).map(c => c.normalize('NFD').replace(/[̀-ͯ]/g, '')[0] || c).join('');
+const UNRE = '(gotas?|ml|mls|capsulas?|gomas?|puffs?)';
+const unidadeDe = w => /^got/.test(w) ? 'gotas' : /^ml/.test(w) ? 'mL' : /^cap/.test(w) ? 'cápsulas' : /^gom/.test(w) ? 'gomas' : /^puf/.test(w) ? 'puffs' : null;
+const SINONIMOS = {
+  bem:['bem-estar','bem estar','bem estar geral'], sono:['qualidade do sono','sono'], humor:['humor'],
+  dor_media:['dor media','nivel de dor','intensidade da dor','dor'], dor_pior:['pior dor','dor maxima','pico de dor'], dor_ativ:['limitacao','interferencia','funcionalidade'],
+  cef_dias:['dias com dor de cabeca','dias de dor de cabeca','dias com cefaleia','dias de crise'], cef_int:['intensidade das crises','intensidade da enxaqueca','intensidade da cefaleia'], cef_resg:['dias com remedio','dias de resgate','resgate'],
+  epi_crises:['numero de crises','crises convulsivas','convulsoes','crises'], epi_grav:['gravidade das crises','gravidade'], epi_pos:['pos-crise','pos crise','confusao apos as crises'],
+  tea_irrit:['irritabilidade','agressividade'], tea_crises:['desregulacao','birras','crises de choro'], tea_social:['interacao social','interacao','comunicacao'], tea_rep:['comportamentos repetitivos','repetitivos','estereotipias'],
+  ans_nivel:['ansiedade'], ans_preoc:['preocupacao'], ans_panico:['crises de panico','panico'],
+  dep_triste:['tristeza','desanimo'], dep_prazer:['interesse','prazer','anedonia'], dep_energia:['energia','disposicao'],
+  ins_lat:['dificuldade para dormir','latencia do sono','dificuldade para pegar no sono'], ins_desp:['despertares','acorda'], ins_desc:['descanso','sono reparador'],
+  pk_tremor:['tremor'], pk_rigidez:['rigidez','bradicinesia','lentidao'], pk_marcha:['marcha','equilibrio'],
+  dem_agit:['agitacao'], dem_conf:['confusao','desorientacao'], dem_noite:['noites agitadas','inversao do sono'], dem_carga:['sobrecarga do cuidador','sobrecarga'],
+  esp_rig:['espasticidade','espasmos'], esp_dor:['dor dos espasmos','dor espastica'], esp_fad:['fadiga','cansaco'],
+  onc_nausea:['nausea','vomitos','enjoo'], onc_apet:['apetite'], onc_fad:['fadiga','cansaco'], onc_dor:['dor oncologica','dor'],
+  tdah_aten:['atencao','desatencao'], tdah_agit:['hiperatividade','agitacao','inquietude'], tdah_imp:['impulsividade'],
+  int_dor:['dor abdominal','colica'], int_evac:['evacuacoes','evacuacao'], int_urg:['urgencia']
+};
+function interpretar(texto, pac){
+  let t = String(texto || '').toLowerCase().replace(/\btr[eê]s quartos\b/g, '0,75').replace(/\bum quarto\b/g, '0,25').replace(/\b(meio|meia)\s+(ml|mililitro)/g, '0,5 $2').replace(/mililitros?/g, 'ml').replace(/\b(um|uma|dois|duas|tr[eê]s|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|treze|quatorze|catorze|quinze|dezesseis|dezessete|dezoito|dezenove|vinte|trinta|quarenta|cinquenta|sessenta|cem)\b/g, w => NUM_PAL[w] ?? NUM_PAL[semAcento(w)] ?? w);
+  t = t.replace(/\b(20|30|40|50|60)\s+e\s+([1-9])\b/g, (x, a, b) => String(+a + +b));
+  const n = semAcento(t), N = '(\\d+(?:[.,]\\d+)?)', P = {}, achou = {};
+  const nv = x => num(x);
+  // unidade e dose inicial
+  let m = n.match(new RegExp(`(?:comec\\w*|inici\\w*|toma\\w*|usa\\w*|usar|dose inicial(?: de)?|prescrevo|prescrito)\\s+(?:com\\s+|de\\s+|a\\s+|o\\s+)?${N}\\s*${UNRE}`));
+  if (!m){ const re = new RegExp(`${N}\\s*${UNRE}`, 'g'); let x; while ((x = re.exec(n))){ const antes = n.slice(Math.max(0, x.index - 22), x.index), depois = n.slice(x.index + x[0].length, x.index + x[0].length + 14);
+    if (/aument|sob[ea]|sub[ia]|acrescent|ate |maxim|alvo|limite|frasco|mg\s*(?:em|de|para|no)\s*$/.test(antes) || /^\s*(?:por|\/|em|=|equivale|e)\s*(?:1|um)?\s*ml/.test(depois)) continue; m = x; break; } }
+  if (m){ P.doseInicial = nv(m[1]); P.unidade = unidadeDe(m[2]); }
+  if (!P.unidade && /gota/.test(n)) P.unidade = 'gotas';
+  // aumento e intervalo
+  const va = n.search(/(?:aument|sob[ea]|sub[ia]|acrescent|increment|titul)\w*/);
+  if (va >= 0){
+    const jan = n.slice(va, va + 70);
+    let x = jan.match(new RegExp(`de\\s+${N}\\s+em\\s+\\d+`)) || jan.match(new RegExp(`${N}\\s*(?:em\\s+\\d+\\s*)?${UNRE}`)) || jan.match(new RegExp(`\\w+\\s+${N}\\b(?!\\s*(?:dias?|semanas?|horas?))`));
+    if (x) P.incremento = nv(x[1]);
+    const jan2 = n.slice(Math.max(0, va - 45), va + 80);
+    const iv = jan2.match(/(?:a cada|cada|toda|todo|por|de)\s+(\d+)?\s*(dias?|semanas?|quinzenas?|mes(?:es)?)\b/) || jan2.match(/(semanalmente|diariamente|quinzenalmente)/);
+    if (iv){ const w = iv[2] || iv[1], q = iv[2] ? (+iv[1] || 1) : 1; P.intervaloDias = q * (/seman/.test(w) ? 7 : /quinz/.test(w) ? 15 : /mes/.test(w) ? 30 : 1); }
+  }
+  // dose máxima
+  m = n.match(new RegExp(`(?:ate(?: chegar)?(?: a| em| no maximo)?|maximo(?: de)?|dose maxima(?: de)?|alvo(?: de)?|limite(?: de)?|no maximo)\\s+${N}\\s*${UNRE}?`));
+  if (m) P.doseMax = nv(m[1]);
+  // horários
+  let hs = []; const reH = /(?:\bas?\s+(\d{1,2})(?:[:h](\d{2}))?\b(?!\s*(?:gotas?|ml|mg|dias?|semanas?|vezes|x\b))|(\d{1,2})(?:[:h](\d{2})|\s*(?:h|hs|horas)\b))/g; let x;
+  while ((x = reH.exec(n))){ const antes = n.slice(Math.max(0, x.index - 8), x.index); if (/(cada|em|de)\s*$/.test(antes) && !x[1]) continue; if (/(?:de|em)\s+\d+\s+em\s+$/.test(n.slice(Math.max(0, x.index - 14), x.index))) continue;
+    const h = +(x[1] || x[3]), mi = +(x[2] || x[4] || 0); if (h <= 23 && mi <= 59 && !(n.slice(x.index, x.index + 12).match(/\d+\s*(?:em|horas? por)/) && false)) hs.push(`${pad(h)}:${pad(mi)}`); }
+  m = n.match(/(\d{1,2})\s+e\s+(\d{1,2})\s*(?:h|hs|horas)\b/); if (m) hs.push(pad(+m[1]) + ':00', pad(+m[2]) + ':00');
+  hs = [...new Set(hs.filter(h => +h.slice(0,2) <= 23))].sort();
+  if (!hs.length){
+    const per = [[/(?:pela|de|na|a)\s+manha|\bmanha\b|ao acordar|cafe da manha/, '08:00'], [/almoco/, '12:00'], [/(?:pela|de|na|a)\s+tarde/, '15:00'], [/(?:pela|de|na|a)\s+noite|jantar/, '20:00'], [/ao deitar|antes de dormir|hora de dormir/, '22:00']];
+    per.forEach(([re, h]) => { if (re.test(n)) hs.push(h); });
+    if (!hs.length){ const vz = n.match(/(\d)\s*(?:x|vezes)\s*(?:ao|por|no)\s*dia/) || n.match(/de\s+(\d{1,2})\s+em\s+\1\s+horas/); if (vz){ const q = vz[0].includes('horas') ? Math.round(24 / +vz[1]) : +vz[1]; hs = ({1:['08:00'], 2:['08:00','20:00'], 3:['08:00','14:00','20:00'], 4:['06:00','12:00','18:00','22:00']})[q] || []; } }
+  }
+  if (hs.length) P.horarios = hs;
+  // doses diferentes por horário ("5 gotas de manhã e 10 à noite", "às 8h 0,5 ml e às 22h 1 ml")
+  let anc = []; { const reA = new RegExp(reH.source, 'g'); let y; while ((y = reA.exec(n))){ const antes = n.slice(Math.max(0, y.index - 8), y.index); if (/(cada|em|de)\s*$/.test(antes) && !y[1]) continue; if (/(?:de|em)\s+\d+\s+em\s+$/.test(n.slice(Math.max(0, y.index - 14), y.index))) continue; const h = +(y[1] || y[3]), mi = +(y[2] || y[4] || 0); if (h <= 23 && mi <= 59) anc.push({pos:y.index, fim:y.index + y[0].length, h:`${pad(h)}:${pad(mi)}`}); } }
+  if (!anc.length) [[/(?:pela|de|na|a)\s+manha|ao acordar|cafe da manha|\bmanha\b/g, '08:00'], [/almoco/g, '12:00'], [/(?:pela|de|na|a)\s+tarde/g, '15:00'], [/(?:pela|de|na|a)\s+noite|jantar|\bnoite\b/g, '20:00'], [/ao deitar|antes de dormir|hora de dormir/g, '22:00']]
+    .forEach(([re, h]) => { let y; while ((y = re.exec(n))) if (!anc.some(a => y.index < a.fim && y.index + y[0].length > a.pos)) anc.push({pos:y.index, fim:y.index + y[0].length, h}); });
+  const tipoDe = antes => /(?:aument|sob[ea]|sub[ia]|acrescent|increment)\w*(?:\s+\S+){0,3}\s*$/.test(antes) ? 'inc' : /(?:ate(?: chegar)?(?: a| em)?|maxim\w*(?: de)?|alvo(?: de)?|limite(?: de)?)\s*$/.test(antes) ? 'max' : 'ini';
+  const dl = []; { const re = new RegExp(`${N}\\s*${UNRE}`, 'g'); let y; while ((y = re.exec(n))){ const antes = n.slice(Math.max(0, y.index - 25), y.index), depois = n.slice(y.index + y[0].length, y.index + y[0].length + 14);
+    if (/frasco|mg\s*(?:em|de|para|no)\s*$|(?:1|um)\s*ml\s*(?:tem|=|equivale a|da|dao|e|sao)\s*$/.test(antes) || /^\s*(?:por|\/|em|=|equivale|e)\s*(?:1|um)?\s*ml/.test(depois)) continue;
+    dl.push({pos:y.index, fim:y.index + y[0].length, v:nv(y[1]), u:unidadeDe(y[2]), tipo:tipoDe(antes)}); } }
+  anc.forEach(a => { const dep = n.slice(a.fim, a.fim + 14).match(/^\s*[,:]?\s*(\d+(?:[.,]\d+)?)\b(?!\s*(?:h\b|hs\b|horas|dias?|semanas?|mg|%|:|gotas?|ml|capsulas?|gomas?|puffs?|vezes|x\b))/);
+    if (dep){ const pos = a.fim + dep.index + dep[0].length - dep[1].length; if (!dl.some(d => d.pos === pos)) dl.push({pos, fim:pos + dep[1].length, v:nv(dep[1]), u:null, tipo:tipoDe(n.slice(Math.max(0, pos - 25), pos))}); }
+    const ant = n.slice(Math.max(0, a.pos - 10), a.pos).match(/(\d+(?:[.,]\d+)?)\s*$/);
+    if (ant && !/(?:as?|de|em|cada)\s+\d+(?:[.,]\d+)?\s*$/.test(n.slice(Math.max(0, a.pos - 14), a.pos))){ const pos = a.pos - ant[0].length; if (!dl.some(d => pos >= d.pos && pos < d.fim)) dl.push({pos, fim:pos + ant[1].length, v:nv(ant[1]), u:null, tipo:tipoDe(n.slice(Math.max(0, pos - 25), pos))}); } });
+  dl.sort((a, b) => a.pos - b.pos);
+  const parDe = (d, soDepois) => { let best = null, bd = soDepois ? 16 : 31; anc.forEach(a => { if (soDepois && a.pos < d.fim) return; const dist = a.pos >= d.fim ? a.pos - d.fim : d.pos >= a.fim ? d.pos - a.fim : 0; const ini = Math.min(d.fim, a.fim), fim = Math.max(d.pos, a.pos);
+      if (dist < bd && !dl.some(o => o !== d && o.pos >= ini && o.fim <= fim)){ bd = dist; best = a; } }); return best; };
+  const hm = h => +h.slice(0, 2) * 60 + +h.slice(3);
+  const inis = dl.filter(d => d.tipo === 'ini').map(d => ({...d, a:parDe(d)})).filter(d => d.a);
+  if (new Set(inis.map(d => d.a.h)).size >= 2){
+    const T = {}; inis.forEach(d => { if (!T[d.a.h]) T[d.a.h] = {h:d.a.h, ini:d.v, inc:null, max:null}; });
+    let gInc = null, gMax = null;
+    dl.filter(d => d.tipo !== 'ini').forEach(d => { const a = parDe(d, true), k = d.tipo; let alvo = a && (T[a.h] ? a.h : Object.keys(T).sort((x, y) => Math.abs(hm(x) - hm(a.h)) - Math.abs(hm(y) - hm(a.h))).find(x => Math.abs(hm(x) - hm(a.h)) <= 180));
+      if (alvo) T[alvo][k] = d.v; else if (k === 'inc') gInc = d.v; else gMax = d.v; });
+    const algumInc = dl.some(d => d.tipo === 'inc');
+    if (gInc == null && !algumInc && P.incremento != null) gInc = P.incremento;
+    P.tomadas = Object.values(T).sort((a, b) => a.h.localeCompare(b.h)).map(t => { const inc = t.inc ?? gInc ?? 0, mx = t.max ?? gMax; return {h:t.h, ini:t.ini, inc, max:inc > 0 ? Math.max(mx ?? t.ini, t.ini) : t.ini}; });
+    P.horarios = P.tomadas.map(t => t.h); P.doseInicial = P.tomadas[0].ini; P.incremento = P.tomadas[0].inc; P.doseMax = P.tomadas[0].max;
+    if (!P.unidade){ const u = dl.find(d => d.u); if (u) P.unidade = u.u; }
+  }
+  // concentração e conta-gotas
+  m = n.match(new RegExp(`${N}\\s*mg\\s*(?:\\/|por|em cada|por cada)\\s*ml`)); if (m) P.mgPorMl = nv(m[1]);
+  m = n.match(new RegExp(`${N}\\s*mg\\s*(?:em|de|no frasco de|num frasco de|para)\\s*${N}\\s*ml`)); if (m && !P.mgPorMl){ P.mgPorMl = Math.round(nv(m[1]) / nv(m[2]) * 100) / 100; P.frascoMl = nv(m[2]); }
+  m = n.match(new RegExp(`(?:cbd|thc|cbg|cbn|oleo|extrato)[^.]{0,15}?${N}\\s*%|${N}\\s*%[^.]{0,15}?(?:cbd|thc|cbg|cbn)`)); if (m && !P.mgPorMl) P.mgPorMl = nv(m[1] || m[2]) * 10;
+  if (/importad/.test(n)){ P.origem = 'importado'; P.gotasPorMl = 40; } else if (/\bnacional|farmacia|manipulad|associacao/.test(n)){ P.origem = 'nacional'; P.gotasPorMl = 20; }
+  m = n.match(/(\d+)\s*gotas?\s*(?:por|\/|em|=|equivale(?:m)? a|da|dao|e)\s*(?:1|um)?\s*ml/) || n.match(/(?:1|um)\s*ml\s*(?:tem|=|equivale a|da|dao|e|sao)\s*(\d+)\s*gotas/); if (m){ P.gotasPorMl = +m[1]; if (!P.origem) P.origem = +m[1] >= 30 ? 'importado' : 'nacional'; }
+  m = n.match(/frasco\s+(?:de\s+)?(\d+(?:[.,]\d+)?)\s*ml/); if (m) P.frascoMl = nv(m[1]);
+  const can = n.match(/\b(cbd|thc|cbg|cbn)\b/g); if (P.mgPorMl) P.concentracao = `${can ? [...new Set(can)].join(':').toUpperCase() + ' ' : ''}${fmtN(P.mgPorMl)} mg/mL`;
+  // produto
+  m = n.match(/\b(oleo|extrato|tintura|gomas?|capsulas?|spray)\b/);
+  if (m){ const STOP = /^(com|que|para|tomar|toma|tomando|comeca|comecar|comecando|inicia|iniciar|dose|aument\w*|ate|na|no|pela|pelo|as|a|o|sendo|usar|usando|em|por|e|duas|vezes|todo|toda|cada|frasco)$/;
+    const ws = t.slice(m.index).split(/\s+/), out = [];
+    for (const w of ws){ const wn = semAcento(w).replace(/[,.;]$/, ''); if (out.length && (STOP.test(wn) || (/^\d/.test(wn) && !/^\d+:\d+$/.test(wn)))) break; out.push(w.replace(/[,.;]$/, '')); if (out.length >= 6 || /[,.;]$/.test(w)) break; }
+    let pr = out.join(' ').replace(/\b(cbd|thc|cbg|cbn)\b/gi, c => c.toUpperCase()); P.produto = pr.charAt(0).toUpperCase() + pr.slice(1);
+  }
+  // início
+  if (/amanha/.test(n)) P.inicio = addDias(hoje(), 1); else if (/hoje|a partir de agora/.test(n)) P.inicio = hoje();
+  m = n.match(/a partir do dia\s+(\d{1,2})(?:\s*(?:\/|de)\s*(\d{1,2}))?/); if (m){ const d = new Date(); const ms = m[2] ? +m[2] - 1 : d.getMonth(); const dt = new Date(d.getFullYear(), ms, +m[1]); if (dt < d && !m[2]) dt.setMonth(dt.getMonth() + 1); P.inicio = dstr(dt); }
+  if (P.doseInicial != null && !P.inicio) P.inicio = hoje();
+  // questionário (só itens da parte geral e dos questionários do paciente)
+  const Q = {}, usados = [];
+  const mods = ['geral', ...((pac && pac.modulos) || [])];
+  const cands = [];
+  mods.forEach(md => QUEST[md] && QUEST[md].itens.forEach(it => (SINONIMOS[it.id] || [semAcento(it.c.toLowerCase())]).forEach(sy => cands.push([sy, it]))));
+  cands.sort((a,b) => b[0].length - a[0].length).forEach(([sy, it]) => {
+    if (Q[it.id] != null) return;
+    const re = new RegExp(`\\b${sy.replace(/[-]/g, '[- ]?')}\\b\\s*(?:de|em|:|=|esta|estava|ficou|foi|nota|com|igual a|grau|e|era)?\\s*(?:nota\\s*|de\\s*)?(\\d{1,3})(?:\\s*(?:\\/|de|em)\\s*10)?`, 'g');
+    let y; while ((y = re.exec(n))){ const a = y.index, b = a + y[0].length; if (usados.some(([u,v]) => a < v && b > u)) continue;
+      const v = +y[1]; if (it.tipo === 'n' ? v > it.max : v > 10) continue; Q[it.id] = v; usados.push([a, b]); break; }
+  });
+  return {presc:P, quest:Q, cids:cidsNoTexto(texto), texto:String(texto || '').trim()};
+}
+const ROTULO_P = {tomadas:'Doses por horário', produto:'Produto', concentracao:'Concentração', unidade:'Unidade', origem:'Origem', gotasPorMl:'Gotas por mL', mgPorMl:'mg/mL', frascoMl:'Frasco (mL)', doseInicial:'Dose inicial', incremento:'Aumentar', intervaloDias:'A cada (dias)', doseMax:'Dose máxima', horarios:'Horários', inicio:'Início'};
+
+let DICT = null, REC = null, gravando = false;
+try { if (window.claude && window.claude.use) window.claude.use('dictation').then(d => { DICT = d; if (!d) return;
+  d.onFinal(({text}) => anexarDitado(text)); d.onPartial(({text}) => { const p = $('#vz-parcial'); if (p) p.textContent = text; });
+  d.onState(({state}) => { gravando = state === 'listening'; botaoMic(); }); }).catch(() => {}); } catch(e){}
+function anexarDitado(txt){ const ta = $('#vz-txt'); if (!ta || !txt) return; ta.value = (ta.value ? ta.value.replace(/\s*$/, ' ') : '') + txt.trim(); const p = $('#vz-parcial'); if (p) p.textContent = ''; }
+function botaoMic(){ const b = $('#vz-mic'); if (b) b.innerHTML = gravando ? '■ Parar gravação' : `${MIC} Gravar voz`; if (b) b.classList.toggle('acc', gravando); }
+function micToggle(){
+  if (gravando){ if (DICT) DICT.stop().catch(() => {}); if (REC) REC.stop(); gravando = false; botaoMic(); return; }
+  if (DICT){ DICT.start().catch(e => toast(e && e.message === 'not_granted' ? 'O microfone não foi liberado.' : 'Não foi possível iniciar o ditado.')); gravando = true; botaoMic(); return; }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR){ toast('Este navegador não tem ditado. Use o Chrome, ou o microfone do teclado do celular no campo de texto.'); return; }
+  REC = new SR(); REC.lang = 'pt-BR'; REC.continuous = true; REC.interimResults = true;
+  REC.onresult = e => { let fin = '', par = ''; for (let i = e.resultIndex; i < e.results.length; i++){ const r = e.results[i]; if (r.isFinal) fin += r[0].transcript; else par += r[0].transcript; } if (fin) anexarDitado(fin); const p = $('#vz-parcial'); if (p) p.textContent = par; };
+  REC.onerror = e => toast(e.error === 'not-allowed' ? 'O navegador não liberou o microfone.' : 'Ditado interrompido: ' + e.error);
+  REC.onend = () => { REC = null; gravando = false; botaoMic(); };
+  try { REC.start(); gravando = true; botaoMic(); } catch(e){ toast('Não foi possível iniciar o microfone.'); }
+}
+const PDF_V = '3.11.174';
+async function lerArquivo(inp){
+  const f = inp.files && inp.files[0]; if (!f) return; const st = $('#vz-st'); st.textContent = 'Lendo ' + f.name + '…';
+  try {
+    const ext = f.name.split('.').pop().toLowerCase(); let txt;
+    if (ext === 'txt' || ext === 'md') txt = await f.text();
+    else if (ext === 'pdf'){
+      if (!window.pdfjsLib){ await loadScript(`https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDF_V}/pdf.worker.min.js`); await loadScript(`https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDF_V}/pdf.min.js`); }
+      const pdf = await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise; txt = '';
+      for (let i = 1; i <= pdf.numPages; i++){ const c = await (await pdf.getPage(i)).getTextContent(); txt += c.items.map(x => x.str + (x.hasEOL ? '\n' : ' ')).join('') + '\n'; }
+      if (!txt.trim()) throw new Error('Este PDF parece ser uma imagem escaneada, sem texto para ler.');
+    } else if (ext === 'docx'){
+      if (!window.mammoth) await loadScript('https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js');
+      txt = (await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value;
+    } else throw new Error('Formato não suportado. Use PDF com texto, Word (.docx) ou .txt.');
+    const ta = $('#vz-txt'); ta.value = (ta.value ? ta.value + '\n' : '') + txt.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+    st.textContent = f.name + ' lido. Confira o texto e toque em Interpretar.';
+  } catch(e){ st.textContent = e.message || 'Não foi possível ler o arquivo.'; }
+  inp.value = '';
+}
+function painelVoz(){
+  const p = S.admin.pac;
+  modal(`<h2>Preencher por voz ou documento</h2>
+    <p class="sm mut">Fale, cole um texto ou envie um documento (PDF com texto, Word ou .txt). O app identifica a prescrição e a titulação, as notas do questionário e o texto da evolução. Nada é salvo antes da sua conferência.</p>
+    <div class="grid2"><button type="button" class="btn" id="vz-mic" data-act="mic">${MIC} Gravar voz</button>
+      <label class="btn sec" style="margin:0">Enviar documento<input type="file" id="vz-file" accept=".pdf,.docx,.txt,.md" style="display:none"></label></div>
+    <p class="sm mut" id="vz-st" style="min-height:1em;margin:8px 0 0"></p>
+    <label for="vz-txt">Texto</label><textarea id="vz-txt" style="min-height:140px" placeholder="Ex.: Óleo importado CBD 100 mg por ml, começa com 5 gotas às 8 e às 20 horas, aumenta 2 gotas toda semana até 15 gotas. Dor 6, sono 7, ansiedade 4. Paciente refere melhora do sono…"></textarea>
+    <p class="sm mut" id="vz-parcial" style="min-height:1em;font-style:italic"></p>
+    <div class="row"><button type="button" class="btn" data-act="vz-ler">Interpretar</button><button type="button" class="btn ghost" data-act="fechar">Fechar</button></div>
+    <div id="vz-res"></div>`);
+  botaoMic();
+}
+function mostrarResultado(){
+  const R = S.vz, p = S.admin.pac, P = R.presc, Q = R.quest;
+  const fmtV = (k, v) => k === 'tomadas' ? v.map(t => `${t.h}: ${fmtN(t.ini)}${t.inc > 0 ? ` (+${fmtN(t.inc)} até ${fmtN(t.max)})` : ''}`).join(' · ') : k === 'horarios' ? v.join(', ') : k === 'inicio' ? fmtD(v) : k === 'origem' ? (v === 'importado' ? 'Importado' : 'Nacional') : typeof v === 'number' ? fmtN(v) : v;
+  const kP = Object.keys(ROTULO_P).filter(k => P[k] != null && P[k] !== '' && !(P.tomadas && ['doseInicial','incremento','doseMax','horarios'].includes(k))), kQ = Object.keys(Q);
+  $('#vz-res').innerHTML = `
+    <section class="card" style="margin-top:16px"><h3>Prescrição e titulação</h3>${R.doBanco ? `<p class="sm" style="color:var(--pri)">Completado com o produto salvo “${esc(R.doBanco)}”.</p>` : ''}${kP.length ? `<table><tbody>${kP.map(k => `<tr><td class="sm mut">${ROTULO_P[k]}</td><td><b>${esc(fmtV(k, P[k]))}</b></td></tr>`).join('')}</tbody></table>
+      <button type="button" class="btn full" data-act="vz-presc" style="margin-top:10px">Levar para a prescrição e conferir</button>` : '<p class="sm mut" style="margin:0">Nada de prescrição identificado.</p>'}</section>
+    <section class="card"><h3>Diagnósticos (CID-10)</h3>${R.cids.length ? `<div class="sint">${R.cids.map((c, i) => `<label><input type="checkbox" class="vz-cid" data-i="${i}" ${c.fonte === 'código' ? 'checked' : ''}><b>${esc(c.cid)}</b>&nbsp;${esc(c.desc || '')}${c.fonte === 'nome' ? ' <span class="chip warn" style="font-size:11px">pelo nome</span>' : ''}</label>`).join('')}</div>
+      <p class="sm mut">Códigos escritos no texto vêm marcados. Os reconhecidos pelo nome da doença vêm desmarcados para você confirmar o código.</p>
+      <button type="button" class="btn full" data-act="vz-cid">Adicionar ao diagnóstico do paciente</button>` : '<p class="sm mut" style="margin:0">Nenhum CID identificado.</p>'}</section>
+    <section class="card"><h3>Questionário</h3>${kQ.length ? `<table><tbody>${kQ.map(k => `<tr><td class="sm mut">${esc(QUEST[ITENS[k].mod].nome)}</td><td>${esc(ITENS[k].l)}</td><td class="n"><b>${Q[k]}</b></td></tr>`).join('')}</tbody></table>
+      <label for="vz-resp">Informado por</label><select id="vz-resp">${Object.entries(RESP_CURTO).reverse().map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select>
+      <button type="button" class="btn full" data-act="vz-quest" style="margin-top:10px">Registrar questionário</button>` : `<p class="sm mut" style="margin:0">Nenhuma nota identificada. Diga o nome do item e a nota, por exemplo "dor 6, sono 7".${(p.modulos || []).length ? '' : ' Este paciente ainda não tem questionários por CID, então só a parte geral é reconhecida.'}</p>`}</section>
+    <section class="card"><h3>Evolução clínica</h3><textarea id="vz-evol" style="min-height:110px">${esc(R.texto)}</textarea>
+      <button type="button" class="btn full" data-act="vz-evol" style="margin-top:10px">Salvar como evolução</button></section>`;
+}
+
+
+/* ================= INSTALAR NO CELULAR (PWA) ================= */
+const instalado = () => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch(e){ return false; } };
+const ehIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); S.prompt = e; if (!S.sess) render(); });
+window.addEventListener('appinstalled', () => { S.prompt = null; toast('App instalado na tela inicial.'); });
+try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost') && !/claude|anthropic|usercontent/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch(e){}
+function comoInstalar(){
+  const ios = `<h3>iPhone (Safari)</h3><ol style="padding-left:20px;margin-top:4px"><li>Abra este endereço no <b>Safari</b>.</li><li>Toque no botão <b>Compartilhar</b> (quadrado com seta para cima).</li><li>Escolha <b>Adicionar à Tela de Início</b> e toque em <b>Adicionar</b>.</li></ol>`;
+  const and = `<h3>Android (Chrome)</h3><ol style="padding-left:20px;margin-top:4px"><li>Abra este endereço no <b>Chrome</b>.</li><li>Toque no menu <b>⋮</b> no canto de cima.</li><li>Escolha <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>).</li></ol>`;
+  modal(`<h2>Instalar no celular</h2><p class="sm mut">É gratuito e não precisa de loja de aplicativos. Depois é só abrir pelo ícone do IMO.</p>${ehIOS() ? ios + and : and + ios}<button class="btn full" data-act="fechar" style="margin-top:8px">Entendi</button>`);
+}
+
+/* ================= AÇÕES ================= */
+async function salvarPac(patch){ await store.updatePatient(S.pac.id, patch); Object.assign(S.pac, patch); }
+async function salvarAdm(patch){ await store.updatePatient(S.admin.pac.id, patch); await carregarAdmin(); }
+async function registrar(rec, extra){
+  await store.addRecord(S.pac.id, rec);
+  await salvarPac({ultimoRegistro:new Date().toISOString(), ...(extra || {})});
+  S.regs = await store.listRecords(S.pac.id);
+}
+
+const ACT = {
+  'tab': b => { S.view = b.dataset.v; render(); scrollTo(0,0); },
+  'sub': b => { S.sub = b.dataset.s; render(); },
+  'ir-reg': b => { S.view = 'registrar'; S.sub = b.dataset.s; render(); scrollTo(0,0); },
+  'sair': async () => { await store.logout(); store.remember(null); clearInterval(S.timer); Object.assign(S, {sess:null, pac:null, regs:[], onb:null, view:'inicio', adiouSenha:false}); S.admin.sel = null; S.admin.view = 'lista'; fecharModal(); render(); },
+  'demo': async b => { S.sess = await store.login(b.dataset.u, b.dataset.s); store.remember(S.sess); await entrar(); },
+  'reset-demo': async () => { Demo.reset(); await entrar(); toast('Exemplos restaurados.'); },
+  'escolher': b => { S.onb = {passo:'programas', prog:b.dataset.p}; render(); const t = $('#tcle'); if (t) t.scrollIntoView({behavior:'smooth', block:'start'}); },
+  'tcle-nao': () => { fecharModal(); const c = $('#tcle-ok'); if (c) c.checked = false; },
+  'tcle-sim': async b => {
+    b.disabled = true; const agora = new Date().toISOString(), prog = S.onb.prog;
+    await salvarPac({programa:prog, status:'ativo', aguardandoReceita:true, termo:{versao:CFG.tcleVersao, aceitoEm:agora, nomeAssinado:S.pac.nome, forma:'Aceite no app com confirmação', programa:prog},
+      historicoProgramas:[...(S.pac.historicoProgramas || []), {programa:prog, em:agora, motivo:'Adesão'}]});
+    fecharModal(); S.onb = {passo:'ok'}; render(); scrollTo(0,0);
+  },
+  'onb-fim': () => { S.onb = null; S.view = 'inicio'; render(); scrollTo(0,0); },
+  'tomei': async b => {
+    const pr = S.pac.prescricao, d = hoje();
+    if (S.regs.some(r => r.tipo === 'dose' && r.data === d && r.horario === b.dataset.h)) return;
+    b.disabled = true;
+    await registrar({tipo:'dose', data:d, horario:b.dataset.h, dose:doseNoDia(pr, d, b.dataset.h), unidade:pr.unidade});
+    render(); toast('Dose registrada.');
+  },
+  'ver-termo': () => modal(`<div class="termo" style="max-height:65vh;border:0;padding:0">${tcleHtml()}</div><button class="btn full" data-act="fechar" style="margin-top:14px">Fechar</button>`),
+  'trocar': async b => {
+    const novo = b.dataset.p, p = S.pac;
+    await salvarPac({pedidoTroca:{programa:novo, em:new Date().toISOString()}});
+    render();
+    modal(`<h2>Pedido registrado</h2><p>Envie a mensagem para a clínica confirmar a troca do ${esc(nomeProg(p.programa))} para o <b>${esc(nomeProg(novo))}</b>.</p>
+      <a class="btn acc full" href="${esc(wa(`Olá! Sou ${p.nome}, paciente do IMO. Gostaria de trocar do ${nomeProg(p.programa)} para o ${nomeProg(novo)}.`))}" target="_blank" rel="noopener">Enviar no WhatsApp</a>
+      <button class="btn ghost full" data-act="fechar" style="margin-top:10px">Fechar</button>`);
+  },
+  'ics': () => {
+    try { const url = URL.createObjectURL(new Blob([gerarICS(S.pac)], {type:'text/calendar'})); const a = document.createElement('a'); a.href = url; a.download = 'lembretes-doses-imo.ics'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
+      toast('Abra o arquivo baixado para adicionar ao calendário.'); } catch(e){ toast('Não foi possível gerar o arquivo neste navegador.'); }
+  },
+  'notif': async () => {
+    try { if (!('Notification' in window)) throw 0; const r = await Notification.requestPermission(); toast(r === 'granted' ? 'Avisos ativados enquanto o app estiver aberto.' : 'O navegador não permitiu avisos. Use o calendário.'); }
+    catch(e){ toast('Este navegador não permite avisos. Use o calendário.'); }
+  },
+  'voz': () => { S.vz = null; painelVoz(); },
+  'mic': () => micToggle(),
+  'vz-ler': () => { const t = $('#vz-txt').value; if (!t.trim()){ toast('Grave, cole ou envie um texto primeiro.'); return; } S.vz = interpretar(t, S.admin.pac); S.vz.doBanco = completarComBanco(S.vz.presc); mostrarResultado(); $('#vz-res').scrollIntoView({behavior:'smooth', block:'start'}); },
+  'vz-presc': () => { if (gravando) micToggle(); S.admin.draft = {...S.vz.presc}; S.admin.draftOrigem = S.vz.doBanco ? `Preenchido pelo ditado/documento e completado com o produto salvo “${S.vz.doBanco}”.` : 'Preenchido pelo ditado ou documento.'; fecharModal(); S.admin.tab = 'presc'; render(); scrollTo(0,0); toast('Confira os campos e clique em Salvar prescrição.'); },
+  'vz-quest': async b => { b.disabled = true; const p = S.admin.pac, resp = $('#vz-resp').value;
+    await store.addRecord(p.id, {tipo:'questionario', respondente:resp, respNome:'', modulos:['geral', ...(p.modulos || [])], r:{...S.vz.quest}, obs:'Registrado pelo médico'});
+    await carregarAdmin(); render(); b.textContent = 'Questionário registrado ✓'; toast('Questionário registrado.'); },
+  'vz-evol': async b => { const t = $('#vz-evol').value.trim(); if (!t) return; b.disabled = true; await store.addPrivate(S.admin.pac.id, {tipo:'evolucao', texto:t}); await carregarAdmin(); render(); b.textContent = 'Evolução salva ✓'; toast('Evolução salva.'); },
+  'a-view': async b => { S.admin.view = b.dataset.v; if (b.dataset.v === 'config') await carregarBanco(); else await carregarAdmin(); render(); scrollTo(0,0); },
+  'cfg-tab': b => { S.admin.ctab = b.dataset.t; render(); },
+  'cfg-mover': async b => { const i = +b.dataset.i, j = i + +b.dataset.d, P = clone(CFG.programas); [P[i], P[j]] = [P[j], P[i]]; await salvarCfg({programas:P}, 'Ordem alterada.'); },
+  'cfg-novo-prog': async () => { const P = clone(CFG.programas); P.push({id:'p' + uid(), nome:'Novo programa', mensal:0, resumo:'', itens:[], pix:[], ativo:false}); await salvarCfg({programas:P}, 'Programa criado (oculto até você marcar "Mostrar aos pacientes").'); },
+  'cfg-prod': b => prodModal(b.dataset.id ? S.banco.produtos.find(x => x.id === b.dataset.id) : null),
+  'cfg-del': async b => { await store.delBanco(b.dataset.t, b.dataset.id); await carregarBanco(); render(); toast('Excluído.'); },
+  'fechar': () => { if (gravando) micToggle(); fecharModal(); },
+  'novo-pac': novoPacModal,
+  'a-abrir': async b => { S.admin.sel = b.dataset.id; S.admin.draft = null; S.admin.tab = 'evolucao'; await carregarAdmin(); S.admin.metric = metricaPadrao(S.admin.pac, S.admin.regs); render(); scrollTo(0,0); },
+  'a-voltar': async () => { S.admin.sel = null; S.admin.pac = null; S.admin.draft = null; await carregarAdmin(); render(); },
+  'a-tab': b => { S.admin.tab = b.dataset.t; render(); },
+  'a-ciente': async () => { await salvarAdm({alertaEfeito:{...S.admin.pac.alertaEfeito, visto:true}}); render(); toast('Alerta marcado como visto.'); },
+  'a-receita': async () => { await salvarAdm({aguardandoReceita:false}); render(); toast('Receita marcada como enviada.'); },
+  'a-troca-ok': async () => { const p = S.admin.pac, novo = p.pedidoTroca.programa;
+    await salvarAdm({programa:novo, pedidoTroca:null, historicoProgramas:[...(p.historicoProgramas || []), {programa:novo, em:new Date().toISOString(), motivo:'Troca'}]}); render(); toast('Troca confirmada.'); },
+  'a-troca-nao': async () => { await salvarAdm({pedidoTroca:null}); render(); toast('Pedido de troca recusado.'); },
+  'del-cons': async b => { const c = (S.admin.pac.consultas || []).slice(); c.splice(+b.dataset.i, 1); await salvarAdm({consultas:c}); render(); },
+  'usar-modelo': b => { const m = S.banco.modelos.find(x => x.id === b.dataset.id); if (!m) return; S.admin.draft = {...camposModelo(m), inicio:hoje()}; S.admin.draftOrigem = `Preenchido com a prescrição salva “${m.nome}”, começando hoje.`; render(); $('form[data-form=presc]').scrollIntoView({behavior:'smooth'}); },
+  'cid-add': () => { $('#cid-list').insertAdjacentHTML('beforeend', linhaCID({cid:'', desc:''})); const ins = $('#cid-list').querySelectorAll('.c-cod'); ins[ins.length - 1].focus(); },
+  'cid-del': b => { const l = $('#cid-list'); if (l.children.length > 1) b.closest('.cidrow').remove(); else { b.closest('.cidrow').querySelectorAll('input').forEach(i => i.value = ''); } },
+  'vz-cid': async b => { const sel = [...document.querySelectorAll('.vz-cid:checked')].map(c => S.vz.cids[+c.dataset.i]); if (!sel.length){ toast('Marque pelo menos um CID.'); return; }
+    b.disabled = true; const p = S.admin.pac, D = clone(diagsDe(p)); sel.forEach(c => { if (!D.some(d => d.cid === c.cid)) D.push({cid:c.cid, desc:c.desc}); });
+    const mods = [...new Set([...(p.modulos || []), ...modulosDoCID(D.map(d => d.cid).join(','))])];
+    await salvarAdm({diagnosticos:D, cids:D.map(d => d.cid).join(', '), cidDesc:D.map(d => d.desc).join('; '), modulos:mods}); render(); b.textContent = 'Adicionado ao diagnóstico ✓'; toast('CIDs adicionados e questionários atualizados.'); },
+  'como-instalar': () => comoInstalar(),
+  'instalar': async () => { const p = S.prompt; if (!p) return comoInstalar(); p.prompt(); try { await p.userChoice; } catch(e){} S.prompt = null; render(); },
+  'senha-modal': () => modalSenha(),
+  'senha-depois': () => { S.adiouSenha = true; fecharModal(); },
+  'tom-add': () => { $('#tom-list').insertAdjacentHTML('beforeend', linhaTomada({h:'', ini:'', inc:'', max:''})); },
+  'tom-del': b => { const l = $('#tom-list'); if (l.children.length > 1) b.closest('.tomrow').remove(); const f = $('form[data-form=presc]'); $('#presc-prev').innerHTML = tabelaEtapas(lerPresc(f)); },
+  'descartar': () => { S.admin.draft = null; render(); },
+};
+
+const FORM = {
+  login: async f => { const err = $('#lg-err'); err.textContent = '';
+    try { S.sess = await store.login(f.usuario.value, f.senha.value, f.cpf.value); store.remember(S.sess); S.view = 'inicio'; await entrar(); }
+    catch(e){ err.textContent = e.message; if (e.code === 'ambiguo'){ $('#lg-cpfbox').hidden = false; f.cpf.required = true; f.cpf.focus(); } } },
+  quest: async f => { const mods = ['geral', ...(S.pac.modulos || []).filter(m => QUEST[m] && m !== 'geral')], resp = f.querySelector('input[name=resp]:checked').value;
+    const r = {tipo:'questionario', respondente:resp, respNome: resp === 'paciente' ? '' : f.respNome.value.trim(), modulos:mods, r:{}, obs:f.obs.value.trim()};
+    mods.forEach(m => QUEST[m].itens.forEach(e => r.r[e.id] = Math.max(0, Math.round(num(f.elements[e.id].value)))));
+    await registrar(r); S.view = 'tempo'; render(); scrollTo(0,0); toast('Questionário salvo. Obrigado!'); },
+  efeito: async f => {
+    const s = [...f.querySelectorAll('input[name=s]:checked')].map(i => i.value); if (f.outro.value.trim()) s.push(f.outro.value.trim());
+    if (!s.length){ $('#e-err').textContent = 'Marque pelo menos um sintoma ou descreva em "Outro".'; return; }
+    const int = f.querySelector('input[name=int]:checked').value, agora = new Date().toISOString();
+    await registrar({tipo:'efeito', sintomas:s, intensidade:int, inicio:f.ini.value, obs:f.obs.value.trim()},
+      int === 'leve' ? null : {alertaEfeito:{em:agora, intensidade:int, sintomas:s, visto:false}});
+    S.view = 'tempo'; render(); scrollTo(0,0);
+    if (int === 'leve') toast('Registro enviado ao médico.');
+    else modal(`<h2>Registro enviado</h2><p>O médico foi alertado no painel. Como o efeito foi ${esc(int)}, avise também a clínica pelo WhatsApp e não aumente a dose até receber orientação.</p>
+      <p class="sm">Falta de ar, dor no peito, desmaio ou confusão intensa: procure um pronto-socorro ou ligue 192.</p>
+      <a class="btn acc full" href="${esc(wa(`Olá! Sou ${S.pac.nome}, paciente do IMO. Registrei no app um efeito colateral ${int}: ${s.join(', ')}.`))}" target="_blank" rel="noopener">Avisar no WhatsApp</a>
+      <button class="btn ghost full" data-act="fechar" style="margin-top:10px">Fechar</button>`);
+  },
+  nota: async f => { await registrar({tipo:'nota', texto:f.texto.value.trim()}); S.view = 'tempo'; render(); scrollTo(0,0); toast('Anotação salva.'); },
+  senha: async f => { const e = f.querySelector('.err'), a = f.s1.value.trim(), b = f.s2.value.trim();
+    if (!/^\d{6}$/.test(a)){ e.textContent = 'A senha deve ter exatamente 6 números.'; return; }
+    if (a !== b){ e.textContent = 'As senhas não são iguais.'; return; }
+    if (a === senhaInicial(S.pac.cpf)){ e.textContent = 'Escolha uma senha diferente dos 6 primeiros números do CPF.'; return; }
+    try { await store.changePassword(S.pac.id, a); await salvarPac({senhaTrocada:true}); fecharModal(); render(); toast('Senha alterada. Use a nova senha nos próximos acessos.'); }
+    catch(x){ e.textContent = 'Não foi possível trocar agora. Saia e entre de novo, depois tente outra vez.'; } },
+  presc: async f => {
+    const pr = lerPresc(f), e = $('#pr-err');
+    if (!pr.tomadas.length){ e.textContent = 'Informe pelo menos um horário.'; return; }
+    if (!pr.unidade){ e.textContent = 'Escolha a unidade da dose (gotas, mL, cápsulas…).'; return; }
+    const sem = pr.tomadas.find(t => !t.ini); if (sem){ e.textContent = `Informe a dose inicial das ${sem.h}.`; return; }
+    const mx = pr.tomadas.find(t => t.inc > 0 && t.max <= t.ini); if (mx){ e.textContent = `Às ${mx.h} há aumento de dose: a dose máxima precisa ser maior que a inicial.`; return; }
+    S.admin.draft = null; await salvarAdm({prescricao:pr}); await guardarNoBanco(pr);
+    await store.addRecord(S.admin.pac.id, {tipo:'prescricao', texto:nomeModelo(pr) + (pr.concentracao ? ` (${pr.concentracao})` : '') + '.'});
+    await carregarAdmin(); render(); toast('Prescrição salva e guardada para repetir depois.');
+  },
+  'cfg-prog': async f => { const i = +f.dataset.i, P = clone(CFG.programas);
+    const pix = String(f.pix.value).split(/[,;]+/).map(x => x.trim().match(/^(\d+)\s*[:x]\s*(\d+(?:[.,]\d+)?)%?$/)).filter(Boolean).map(m => ({meses:+m[1], desc:num(m[2])}));
+    P[i] = {...P[i], nome:f.nome.value.trim(), mensal:num(f.preco.value), unid:f.unid.value === 'por mês' ? undefined : f.unid.value, resumo:f.resumo.value.trim(), itens:f.itens.value.split('\n').map(x => x.trim()).filter(Boolean), pacote:f.pacote.value.trim(), pix, destaque:f.destaque.checked, ativo:f.ativo.checked};
+    await salvarCfg({programas:JSON.parse(JSON.stringify(P))}, 'Programa salvo. Os pacientes já veem a mudança.'); },
+  'cfg-textos': async f => salvarCfg({infoPagamento:f.infoPagamento.value.trim(), infoCancelamento:f.infoCancelamento.value.trim(), infoInicio:f.infoInicio.value.trim()}, 'Textos salvos.'),
+  'cfg-tcle': async f => { const tx = f.tcle.value.trim(); if (tx === CFG.tcle) return toast('Nada mudou no termo.'); const d = new Date(); await salvarCfg({tcle:tx, tcleVersao:`v${dstr(d)}-${pad(d.getHours())}${pad(d.getMinutes())}`}, 'Termo salvo com nova versão.'); },
+  'cfg-clinica': async f => salvarCfg({medico:f.medico.value.trim(), whatsapp:soDig(f.whatsapp.value), gotasImportado:Math.round(num(f.gotasImportado.value)) || 40, gotasNacional:Math.round(num(f.gotasNacional.value)) || 20}),
+  'cfg-prod': async f => { const nome = f.produto.value.trim(), id = f.dataset.id || hashId(semAcento(nome.toLowerCase())), ex = S.banco.produtos.find(x => x.id === id) || {};
+    await store.saveBanco('produtos', id, {produto:nome, concentracao:f.concentracao.value.trim(), unidade:f.unidade.value, origem:f.origem.value, gotasPorMl:Math.round(num(f.gml.value)) || GOTAS_ML[f.origem.value], mgPorMl:num(f.mgml.value), mgUnidade:num(f.mgun.value), frascoMl:num(f.frasco.value), usos:ex.usos || 0, ultimoUso:ex.ultimoUso || new Date().toISOString()});
+    fecharModal(); await carregarBanco(); render(); toast('Produto salvo.'); },
+  'cfg-mod': async f => { const m = S.banco.modelos.find(x => x.id === f.dataset.id); if (!m) return; const {id, ...rest} = m; await store.saveBanco('modelos', id, {...rest, nome:f.nome.value.trim() || m.nome}); await carregarBanco(); render(); toast('Nome alterado.'); },
+  evol: async f => { await store.addPrivate(S.admin.pac.id, {tipo:'evolucao', texto:f.texto.value.trim()}); await carregarAdmin(); render(); toast('Evolução salva.'); },
+  diag: async f => { const D = lerCIDs(f), mods = [...f.querySelectorAll('input[name=mod]:checked')].map(i => i.value);
+    await salvarAdm({diagnosticos:D, cids:D.map(d => d.cid).join(', '), cidDesc:D.map(d => d.desc).join('; '), modulos:mods}); render(); toast('Diagnóstico salvo. O questionário do paciente foi atualizado.'); },
+  cons: async f => { const c = [...(S.admin.pac.consultas || []), {data:f.data.value, tipo:f.tipo.value, obs:f.obs.value.trim()}]; await salvarAdm({consultas:c}); render(); toast('Consulta registrada.'); },
+  aprog: async f => { const p = S.admin.pac, novo = f.prog.value; if (novo === p.programa) return;
+    await salvarAdm({programa:novo, status:'ativo', historicoProgramas:[...(p.historicoProgramas || []), {programa:novo, em:new Date().toISOString(), motivo:'Alterado pelo médico'}]}); render(); toast('Programa alterado.'); },
+  adados: async f => { const p = S.admin.pac, novo = f.nomeC.value.trim(); if (chaveNome(novo) !== chaveNome(p.nome)) await store.moverAcesso(chaveNome(p.nome), chaveNome(novo), p.loginEmail);
+    await salvarAdm({nome:novo, telefone:soDig(f.tel.value), email:f.email.value.trim(), nascimento:f.nasc.value}); render(); toast('Dados salvos.'); },
+  novo: async f => {
+    const cpf = soDig(f.cpf.value), e = $('#nv-err');
+    if (cpf.length !== 11){ e.textContent = 'O CPF precisa ter 11 dígitos.'; return; }
+    const senha = senhaInicial(cpf), nomeC = f.nomeC.value.trim(); if (nomeC.split(/\s+/).length < 2){ e.textContent = 'Digite o nome completo.'; return; }
+    const xara = S.admin.lista.filter(x => chaveNome(x.nome) === chaveNome(nomeC)).length;
+    const data = {nome:nomeC, cpf, senhaTrocada:false, telefone:soDig(f.tel.value), email:'', nascimento:f.nasc.value, status:'novo', programa:null, prescricao:null, historicoProgramas:[], diagnosticos:parseCID(f.cids.value).map((c, i) => ({cid:c, desc:(f.cidDesc.value.split(/;\s*/)[i] || '').trim() || descCID(c)})), cids:parseCID(f.cids.value).join(', '), cidDesc:f.cidDesc.value.trim(), modulos:modulosDoCID(f.cids.value),
+      consultas: f.prim.value ? [{data:f.prim.value, tipo:'Primeira consulta', obs:''}] : []};
+    try { const id = await store.createPatient(data, senha); fecharModal(); S.admin.sel = id; S.admin.tab = 'presc'; await carregarAdmin(); render();
+      modal(`<h2>Acesso criado</h2><p>Envie ao paciente:</p><p><b>Login:</b> ${esc(primeiro(data.nome))}<br><b>Senha:</b> ${esc(senha)} (6 primeiros números do CPF)</p>${xara ? `<p class="sm mut">Já ${xara === 1 ? 'existe outro paciente' : `existem ${xara} pacientes`} com o primeiro nome ${esc(primeiro(data.nome))}. Não tem problema: cada um entra com a sua senha; se duas senhas coincidirem, o app pede o CPF.</p>` : ''}
+        ${data.telefone ? `<a class="btn acc full" href="${esc(`https://wa.me/55${data.telefone}?text=${encodeURIComponent(`Olá, ${primeiro(data.nome)}! Seu acesso ao app do IMO está pronto. Entre com o login ${primeiro(data.nome)} e a senha ${senha} (os 6 primeiros números do seu CPF). No primeiro acesso, troque a senha por outra de 6 números, escolha seu programa de acompanhamento e assine o termo para iniciarmos o tratamento.`)}`)}" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>` : ''}
+        <button class="btn ghost full" data-act="fechar" style="margin-top:10px">Fechar</button>`); }
+    catch(x){ e.textContent = x.message; }
+  }
+};
+
+/* ================= EVENTOS ================= */
+async function seguro(fn){ try { await fn(); } catch(e){ console.error(e); toast('Algo deu errado: ' + (e.message || 'tente novamente.')); } }
+document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b || b.disabled) return; const f = ACT[b.dataset.act]; if (f){ e.preventDefault(); seguro(() => f(b, e)); } });
+document.addEventListener('submit', e => { const f = e.target, h = FORM[f.dataset.form]; if (!h) return; e.preventDefault();
+  const btn = f.querySelector('button:not([type=button])'); if (btn) btn.disabled = true;
+  seguro(() => h(f)).finally(() => { if (btn && btn.isConnected) btn.disabled = false; }); });
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.out){ const o = document.getElementById(t.dataset.out); if (o) o.textContent = t.value; }
+  if (t.id === 'busca'){ S.admin.busca = t.value; $('#plist').innerHTML = listaPac(); }
+  if (t.classList && t.classList.contains('c-cod')){ const r = t.closest('.cidrow'), d = descCID(t.value.trim().replace(',', '.')), ds = r.querySelector('.c-desc'); if (d && (!ds.value || ds.dataset.auto)){ ds.value = d; ds.dataset.auto = '1'; }
+    const f = t.form, sug = modulosDoCID(lerCIDs(f).map(x => x.cid).join(',')); f.querySelectorAll('input[name=mod]').forEach(c => { if (sug.includes(c.value)) c.checked = true; }); f.querySelectorAll('.cidtag').forEach(c => c.style.display = sug.includes(c.dataset.m) ? '' : 'none'); }
+  if (t.id === 'mod-busca') $('#mod-list').innerHTML = listaModelos(t.value);
+  if (t.id === 'pp' && S.banco){ const x = S.banco.produtos.find(p => p.produto.toLowerCase() === t.value.trim().toLowerCase()); if (x){ const f = t.form;
+    if (x.concentracao) f.concentracao.value = x.concentracao; if (x.unidade) f.unidade.value = x.unidade; if (x.origem) f.origem.value = x.origem; if (x.gotasPorMl) f.gml.value = x.gotasPorMl;
+    f.mgml.value = fv(x.mgPorMl || ''); f.mgun.value = fv(x.mgUnidade || ''); f.frasco.value = fv(x.frascoMl || ''); toast('Dados do produto preenchidos.'); } }
+  const pf = t.closest('form[data-form=presc]'); if (pf) $('#presc-prev').innerHTML = tabelaEtapas(lerPresc(pf));
+});
+document.addEventListener('change', e => { if (e.target.id === 'pu'){ const f = e.target.form; $('#presc-prev').innerHTML = tabelaEtapas(lerPresc(f)); } if (e.target.id === 'po2'){ const f = e.target.form; f.gml.value = GOTAS_ML[e.target.value]; $('#presc-prev').innerHTML = tabelaEtapas(lerPresc(f)); } if (e.target.id === 'vz-file') lerArquivo(e.target); if (e.target.id === 'metric'){ S.admin.metric = e.target.value; render(); return; } if (e.target.id === 'tcle-ok' && e.target.checked) confirmarTCLE(); if (e.target.id === 'filtro'){ S.admin.filtro = e.target.value; $('#plist').innerHTML = listaPac(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#modal').innerHTML) ACT.fechar(); });
+
+(async () => {
+  try {
+    aplicarConfig(null);
+    if (CONFIG.firebase && CONFIG.firebase.apiKey){ await FB.init(); store = FB; } else { Demo.load(); store = Demo; }
+    S.sess = await store.restore();
+    await entrar();
+  } catch(e){ console.error(e); $('#app').innerHTML = `<main class="wrap"><div class="card"><h2>Não foi possível abrir o app</h2><p>${esc(e.message)}</p></div></main>`; }
+})();
+}
+</script>
+</body>
+</html>
