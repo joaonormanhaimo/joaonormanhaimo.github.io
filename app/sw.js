@@ -1,7 +1,7 @@
 /* Service worker do app do paciente IMO.
    Guarda só a "casca" do app (página, ícones) para abrir rápido e funcionar como app instalado.
    Dados de pacientes nunca são guardados aqui: Firebase e demais endereços externos passam direto. */
-const CACHE = 'imo-app-v1';
+const CACHE = 'imo-app-v2';
 const CASCA = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

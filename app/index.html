@@ -606,7 +606,7 @@ function telaLogin(){
       <form class="card" data-form="login">
         <h2>Entrar</h2>
         <label for="lg-u">Seu primeiro nome</label><input id="lg-u" name="usuario" autocomplete="username" autocapitalize="words" placeholder="Ex.: Maria" required>
-        <label for="lg-s">Senha</label><input id="lg-s" name="senha" type="password" autocomplete="current-password" inputmode="numeric" required>
+        <label for="lg-s">Senha</label><input id="lg-s" name="senha" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" required>
         <div id="lg-cpfbox" hidden><label for="lg-c">CPF</label><input id="lg-c" name="cpf" inputmode="numeric" placeholder="Somente números"></div>
         <p class="err" id="lg-err"></p>
         <button class="btn full">Entrar</button>
@@ -747,11 +747,11 @@ function vPrograma(){
     ${infoProgramas()}`;
 }
 
-const camposSenha = () => `<label for="ns1">Nova senha (6 números)</label><input id="ns1" name="s1" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" required>
-  <label for="ns2">Repita a nova senha</label><input id="ns2" name="s2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" required><p class="err"></p>`;
-function modalSenha(){ modal(`<form data-form="senha"><h2>Crie a sua senha</h2><p>Você entrou com a senha inicial (os 6 primeiros números do CPF). Recomendamos trocar agora por outra senha de 6 números, só sua.</p>${camposSenha()}
+const camposSenha = () => `<label for="ns1">Nova senha (mínimo 6 caracteres; letras e números)</label><input id="ns1" name="s1" type="password" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" minlength="6" required>
+  <label for="ns2">Repita a nova senha</label><input id="ns2" name="s2" type="password" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" minlength="6" required><p class="err"></p>`;
+function modalSenha(){ modal(`<form data-form="senha"><h2>Crie a sua senha</h2><p>Você entrou com a senha inicial (os 6 primeiros números do CPF). Recomendamos trocar agora por uma senha só sua, com pelo menos 6 caracteres (pode ter letras e números).</p>${camposSenha()}
   <div class="grid2" style="margin-top:6px"><button class="btn">Salvar nova senha</button><button type="button" class="btn ghost" data-act="senha-depois">Agora não</button></div></form>`); }
-const avisoSenha = () => S.pac && S.pac.senhaTrocada === false ? `<section class="card" style="background:var(--warns);border-color:transparent"><b>Você ainda usa a senha inicial.</b><p class="sm" style="margin:4px 0 10px">Por segurança, troque por uma senha de 6 números só sua.</p><button class="btn sm" data-act="senha-modal">Trocar senha agora</button></section>` : '';
+const avisoSenha = () => S.pac && S.pac.senhaTrocada === false ? `<section class="card" style="background:var(--warns);border-color:transparent"><b>Você ainda usa a senha inicial.</b><p class="sm" style="margin:4px 0 10px">Por segurança, troque por uma senha só sua, com pelo menos 6 caracteres.</p><button class="btn sm" data-act="senha-modal">Trocar senha agora</button></section>` : '';
 function vConta(){
   const p = S.pac;
   return `<h1 style="margin-top:10px">Minha conta</h1>
@@ -1401,7 +1401,7 @@ const FORM = {
   },
   nota: async f => { await registrar({tipo:'nota', texto:f.texto.value.trim()}); S.view = 'tempo'; render(); scrollTo(0,0); toast('Anotação salva.'); },
   senha: async f => { const e = f.querySelector('.err'), a = f.s1.value.trim(), b = f.s2.value.trim();
-    if (!/^\d{6}$/.test(a)){ e.textContent = 'A senha deve ter exatamente 6 números.'; return; }
+    if (a.length < 6){ e.textContent = 'A senha precisa ter pelo menos 6 caracteres (letras e/ou números).'; return; }
     if (a !== b){ e.textContent = 'As senhas não são iguais.'; return; }
     if (a === senhaInicial(S.pac.cpf)){ e.textContent = 'Escolha uma senha diferente dos 6 primeiros números do CPF.'; return; }
     try { await store.changePassword(S.pac.id, a); await salvarPac({senhaTrocada:true}); fecharModal(); render(); toast('Senha alterada. Use a nova senha nos próximos acessos.'); }
@@ -1446,7 +1446,7 @@ const FORM = {
       consultas: f.prim.value ? [{data:f.prim.value, tipo:'Primeira consulta', obs:''}] : []};
     try { const id = await store.createPatient(data, senha); fecharModal(); S.admin.sel = id; S.admin.tab = 'presc'; await carregarAdmin(); render();
       modal(`<h2>Acesso criado</h2><p>Envie ao paciente:</p><p><b>Login:</b> ${esc(primeiro(data.nome))}<br><b>Senha:</b> ${esc(senha)} (6 primeiros números do CPF)</p>${xara ? `<p class="sm mut">Já ${xara === 1 ? 'existe outro paciente' : `existem ${xara} pacientes`} com o primeiro nome ${esc(primeiro(data.nome))}. Não tem problema: cada um entra com a sua senha; se duas senhas coincidirem, o app pede o CPF.</p>` : ''}
-        ${data.telefone ? `<a class="btn acc full" href="${esc(`https://wa.me/55${data.telefone}?text=${encodeURIComponent(`Olá, ${primeiro(data.nome)}! Seu acesso ao app do IMO está pronto. Entre com o login ${primeiro(data.nome)} e a senha ${senha} (os 6 primeiros números do seu CPF). No primeiro acesso, troque a senha por outra de 6 números, escolha seu programa de acompanhamento e assine o termo para iniciarmos o tratamento.`)}`)}" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>` : ''}
+        ${data.telefone ? `<a class="btn acc full" href="${esc(`https://wa.me/55${data.telefone}?text=${encodeURIComponent(`Olá, ${primeiro(data.nome)}! Seu acesso ao app do IMO está pronto. Entre com o login ${primeiro(data.nome)} e a senha ${senha} (os 6 primeiros números do seu CPF). No primeiro acesso, troque a senha por uma só sua, escolha seu programa de acompanhamento e assine o termo para iniciarmos o tratamento.`)}`)}" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>` : ''}
         <button class="btn ghost full" data-act="fechar" style="margin-top:10px">Fechar</button>`); }
     catch(x){ e.textContent = x.message; }
   }
