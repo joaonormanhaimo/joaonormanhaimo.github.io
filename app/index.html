@@ -109,7 +109,10 @@ nav.tabs button[aria-current=true]{color:var(--pri)}nav.tabs svg{width:22px;heig
 .fig{position:relative;height:230px;color:var(--mut)}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:13px;color:var(--mut);font-weight:600}.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.scroll{overflow-x:auto}
-.pag td{padding:9px 4px;font-size:15px}.cidrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr) auto;gap:8px;align-items:end;padding:8px 0;border-bottom:1px solid var(--line)}.cidrow label{margin:0 0 4px;font-size:12px}.tomrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:8px;align-items:end;padding:8px 0;border-bottom:1px solid var(--line)}.tomrow label{margin:0 0 4px;font-size:12px}.tomrow input{padding:9px 8px}.pag .n{white-space:normal}.prog{border-width:2px}.prog.top{border-color:var(--pri)}.preco{font-size:30px;font-weight:800;white-space:nowrap}.preco small{font-size:15px;font-weight:600;color:var(--mut)}
+.pag td{padding:9px 4px;font-size:15px}.travado{position:relative;display:block;outline:none}.travado::before{content:"";position:absolute;inset:0;z-index:3;cursor:not-allowed}
+.travado::after{content:attr(data-tip);position:absolute;left:50%;top:10px;transform:translateX(-50%);width:max-content;max-width:min(320px,90%);background:var(--ink);color:var(--bg);font-size:13px;font-weight:600;line-height:1.35;padding:8px 12px;border-radius:10px;text-align:center;z-index:4;opacity:0;pointer-events:none;transition:opacity .15s}
+.travado:hover::after,.travado:focus-visible::after,.travado.mostra::after{opacity:1}.travado fieldset{border:0;padding:0;margin:0;min-width:0;opacity:.55}.travado.mini{display:inline-block}.travado.mini::after{top:auto;bottom:calc(100% + 6px);left:auto;right:0;transform:none}
+.cidrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr) auto;gap:8px;align-items:end;padding:8px 0;border-bottom:1px solid var(--line)}.cidrow label{margin:0 0 4px;font-size:12px}.tomrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:8px;align-items:end;padding:8px 0;border-bottom:1px solid var(--line)}.tomrow label{margin:0 0 4px;font-size:12px}.tomrow input{padding:9px 8px}.pag .n{white-space:normal}.prog{border-width:2px}.prog.top{border-color:var(--pri)}.preco{font-size:30px;font-weight:800;white-space:nowrap}.preco small{font-size:15px;font-weight:600;color:var(--mut)}
 ul.ck{list-style:none;padding:0;margin:8px 0 14px}ul.ck li{padding:4px 0 4px 26px;position:relative}
 ul.ck li::before{content:"";position:absolute;left:3px;top:10px;width:12px;height:6px;border-left:2.5px solid var(--pri);border-bottom:2.5px solid var(--pri);transform:rotate(-45deg)}
 input[type=range]{padding:0;min-height:34px;accent-color:var(--pri);border:0;background:none}
@@ -342,7 +345,11 @@ function formasPag(pr){
   return L;
 }
 const monitorado = p => !!p && p.programa === 'completo';
+const ehAvulso = p => !!p && p.programa === 'avulso';
+const TIP_TRAVA = 'Opção disponível apenas nos programas de monitoramento';
+const travar = html => `<div class="travado" data-act="travado" tabindex="0" role="note" aria-label="${TIP_TRAVA}" data-tip="${TIP_TRAVA}">${html}</div>`;
 function notaMonitor(){
+  if (ehAvulso(S.pac)) return `<div class="card" style="background:var(--warns);border-color:transparent"><p class="sm" style="margin:0 0 8px"><b>${TIP_TRAVA}.</b> No atendimento avulso, você pode ver como funcionam o questionário, o registro de efeitos e as anotações, mas não preencher. Seu histórico continua disponível na aba Histórico.</p><button class="btn sm" data-act="tab" data-v="programa">Conhecer os programas de monitoramento</button></div>`;
   if (monitorado(S.pac)) return `<p class="sm" style="background:var(--soft);color:var(--pri);padding:10px 12px;border-radius:10px;margin:0 0 14px">No Programa Completo, seus registros são acompanhados de perto pela equipe médica.</p>`;
   return `<div class="card" style="background:var(--soft);border-color:transparent"><p class="sm" style="margin:0 0 8px">Seus registros ficam no seu histórico e são revisados com você na próxima consulta. Quer acompanhamento de perto entre as consultas? No <b>Programa Completo</b>, a equipe médica monitora os seus registros e responde de forma individualizada.</p><button class="btn sec sm" data-act="tab" data-v="programa">Conhecer ou trocar de programa</button></div>`;
 }
@@ -685,7 +692,7 @@ function vInicio(){
     const prox = etapas(pr).find(e => e.ini > d), T = tomadas(pr);
     doses = `${T.map(tm => { const h = tm.h, dose = doseNoDia(pr, d, h), t = S.regs.find(r => r.tipo === 'dose' && r.data === d && r.horario === h);
         return `<div class="dose"><span class="hr">${h}</span><div><b>${fmtN(dose)} ${un(dose, pr.unidade)}</b><span class="mut sm">${mgTxt(pr, dose)}</span><div class="sm mut">${esc(pr.produto)}</div></div>
-        ${t ? `<span class="chip">Tomada ${hora(t.criadoEm)}</span>` : `<button class="btn" data-act="tomei" data-h="${h}">Tomei</button>`}</div>`; }).join('')}
+        ${t ? `<span class="chip">Tomada ${hora(t.criadoEm)}</span>` : ehAvulso(p) ? `<span class="travado mini" data-act="travado" tabindex="0" data-tip="${TIP_TRAVA}"><button class="btn" disabled>Tomei</button></span>` : `<button class="btn" data-act="tomei" data-h="${h}">Tomei</button>`}</div>`; }).join('')}
       <p class="sm mut" style="margin:10px 0 0">${prox ? `A partir de ${fmtD(prox.ini)}: ${igualTodas(T) ? `${fmtN(prox.doses[0])} ${un(prox.doses[0], pr.unidade)} por tomada` : T.map((tm, i) => `${fmtN(prox.doses[i])} ${un(prox.doses[i], pr.unidade)} às ${tm.h}`).join(', ')}.` : 'Você está na dose de manutenção.'}</p>
       ${pr.orientacoes ? `<p class="sm" style="margin:8px 0 0">${esc(pr.orientacoes)}</p>` : ''}`;
   } else if (pr) doses = `<p>Seu tratamento começa em <b>${fmtD(pr.inicio)}</b>.</p>`;
@@ -707,6 +714,14 @@ function vInicio(){
 }
 
 function vRegistrar(){
+  const h = vRegistrarBase();
+  if (!ehAvulso(S.pac)) return h;
+  const a = h.indexOf('<form class="card"'), z = h.lastIndexOf('</form>') + 7;
+  if (a < 0 || z < 7) return h;
+  const form = h.slice(a, z).replace(/^<form class="card" data-form="[a-z]+"/, '<form class="card" data-form="bloqueado"').replace(/^(<form[^>]*>)/, '$1<fieldset disabled>').replace(/<\/form>$/, '</fieldset></form>');
+  return h.slice(0, a) + travar(form) + h.slice(z);
+}
+function vRegistrarBase(){
   const s = S.sub;
   const seg = `<div class="seg" role="group">${[['q','Questionário'],['e','Efeito colateral'],['n','Anotação']].map(([k,l]) => `<button data-act="sub" data-s="${k}" aria-pressed="${s === k}">${l}</button>`).join('')}</div>`;
   if (s === 'q'){
@@ -1318,7 +1333,9 @@ const ACT = {
     fecharModal(); S.onb = {passo:'ok'}; render(); scrollTo(0,0);
   },
   'onb-fim': () => { S.onb = null; S.view = 'inicio'; render(); scrollTo(0,0); },
+  'travado': b => { b.classList.add('mostra'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('mostra'), 2500); toast(TIP_TRAVA + '.'); },
   'tomei': async b => {
+    if (ehAvulso(S.pac)) return toast(TIP_TRAVA + '.');
     const pr = S.pac.prescricao, d = hoje();
     if (S.regs.some(r => r.tipo === 'dose' && r.data === d && r.horario === b.dataset.h)) return;
     b.disabled = true;
@@ -1387,11 +1404,12 @@ const FORM = {
   login: async f => { const err = $('#lg-err'); err.textContent = '';
     try { S.sess = await store.login(f.usuario.value, f.senha.value, f.cpf.value); store.remember(S.sess); S.view = 'inicio'; await entrar(); }
     catch(e){ err.textContent = e.message; if (e.code === 'ambiguo'){ $('#lg-cpfbox').hidden = false; f.cpf.required = true; f.cpf.focus(); } } },
-  quest: async f => { const mods = ['geral', ...(S.pac.modulos || []).filter(m => QUEST[m] && m !== 'geral')], resp = f.querySelector('input[name=resp]:checked').value;
+  bloqueado: async () => toast(TIP_TRAVA + '.'),
+  quest: async f => { if (ehAvulso(S.pac)) return toast(TIP_TRAVA + '.'); const mods = ['geral', ...(S.pac.modulos || []).filter(m => QUEST[m] && m !== 'geral')], resp = f.querySelector('input[name=resp]:checked').value;
     const r = {tipo:'questionario', respondente:resp, respNome: resp === 'paciente' ? '' : f.respNome.value.trim(), modulos:mods, r:{}, obs:f.obs.value.trim()};
     mods.forEach(m => QUEST[m].itens.forEach(e => r.r[e.id] = Math.max(0, Math.round(num(f.elements[e.id].value)))));
     await registrar(r); S.view = 'tempo'; render(); scrollTo(0,0); toast('Questionário salvo. Obrigado!'); },
-  efeito: async f => {
+  efeito: async f => { if (ehAvulso(S.pac)) return toast(TIP_TRAVA + '.');
     const s = [...f.querySelectorAll('input[name=s]:checked')].map(i => i.value); if (f.outro.value.trim()) s.push(f.outro.value.trim());
     if (!s.length){ $('#e-err').textContent = 'Marque pelo menos um sintoma ou descreva em "Outro".'; return; }
     const int = f.querySelector('input[name=int]:checked').value, agora = new Date().toISOString();
@@ -1404,7 +1422,7 @@ const FORM = {
       <p class="sm">Falta de ar, dor no peito, desmaio ou confusão intensa: procure um pronto-socorro ou ligue 192.</p>
       <button class="btn full" data-act="fechar">Entendi</button>`);
   },
-  nota: async f => { await registrar({tipo:'nota', texto:f.texto.value.trim()}); S.view = 'tempo'; render(); scrollTo(0,0); toast('Anotação salva.'); },
+  nota: async f => { if (ehAvulso(S.pac)) return toast(TIP_TRAVA + '.'); await registrar({tipo:'nota', texto:f.texto.value.trim()}); S.view = 'tempo'; render(); scrollTo(0,0); toast('Anotação salva.'); },
   senha: async f => { const e = f.querySelector('.err'), a = f.s1.value.trim(), b = f.s2.value.trim();
     if (a.length < 6){ e.textContent = 'A senha precisa ter pelo menos 6 caracteres (letras e/ou números).'; return; }
     if (a !== b){ e.textContent = 'As senhas não são iguais.'; return; }
