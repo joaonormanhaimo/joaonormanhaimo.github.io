@@ -534,7 +534,7 @@ const FB = {
 
 /* ================= ESTADO ================= */
 let store;
-const S = {sess:null, pac:null, regs:[], view:'inicio', sub:'q', onb:null, timer:null, avisados:new Set(),
+const S = {alvo:'vz', sess:null, pac:null, regs:[], view:'inicio', sub:'q', onb:null, timer:null, avisados:new Set(),
   admin:{lista:[], sel:null, pac:null, regs:[], tab:'evolucao', metric:'dor', busca:'', filtro:''}};
 
 async function carregarPac(){ S.pac = await store.getPatient(S.sess.uid); S.regs = S.pac ? await store.listRecords(S.sess.uid) : []; }
@@ -857,8 +857,14 @@ function aEvolucao(){
   if (fr) ades += `<div class="tile"><b>${fmtD(fr.data)}</b><span class="sm mut">fim estimado do frasco de ${fmtN(pr.frascoMl)} mL (${fr.dias} dias desde o início)</span></div>`;
   return `${ades ? `<div class="tiles" style="margin-bottom:14px">${ades}</div>` : ''}
     <section class="card"><div class="row"><h2 style="margin:0">Evolução clínica</h2><span class="chip">só você vê</span></div>
-      <form data-form="evol" style="margin-top:10px"><label for="ev-t" style="margin-top:0">Nova anotação de evolução</label><textarea id="ev-t" name="texto" required placeholder="Digite, ou use o botão Preencher por voz ou documento"></textarea>
-      <button class="btn" style="margin-top:10px">Salvar evolução</button></form>
+      <form data-form="evol" style="margin-top:10px"><label for="ev-txt" style="margin-top:0">Nova evolução</label>
+      <p class="sm mut" style="margin:0 0 8px">Digite, dite ou anexe o prontuário da consulta (PDF com texto, Word ou .txt). Com "Interpretar e preencher", o app lê só o que está neste campo e preenche o que for possível: evolução, prescrição e doses, CIDs e notas de questionário. Você confere antes de salvar.</p>
+      <div class="grid2" style="margin-bottom:8px"><button type="button" class="btn sec" id="ev-mic" data-act="mic" data-alvo="ev">${MIC} Gravar voz</button>
+        <label class="btn sec" style="margin:0">Anexar prontuário<input type="file" class="arq" data-alvo="ev" accept=".pdf,.docx,.txt,.md" style="display:none"></label></div>
+      <p class="sm mut" id="ev-st" style="min-height:1em;margin:0"></p>
+      <textarea id="ev-txt" name="texto" required style="min-height:170px" placeholder="Ex.: Retorno. Dor lombar caiu de 7 para 4, dormindo melhor. CID M54.5. Óleo importado CBD 50 mg/ml: 5 gotas de manhã e 10 à noite, aumentar 2 gotas por semana até 20. Dor 4, sono 7."></textarea>
+      <p class="sm mut" id="ev-par" style="min-height:1em;font-style:italic;margin:4px 0"></p>
+      <div class="row"><button type="button" class="btn acc" data-act="ev-ler">Interpretar e preencher</button><button class="btn ghost">Salvar só como evolução</button></div></form>
       ${ev.length ? ev.slice(0,4).map(r => `<div class="alerta"><div class="sp"><div class="sm mut">${fmtDT(r.criadoEm)}</div><div style="white-space:pre-wrap">${esc(r.texto)}</div></div></div>`).join('') + (ev.length > 4 ? `<p class="sm mut">Mais ${ev.length - 4} na linha do tempo.</p>` : '') : ''}</section>
     <section class="card"><div class="row"><h2 style="margin:0">Questionários</h2><span class="sp"></span><span class="sm mut">${qs.length} ${qs.length === 1 ? 'resposta' : 'respostas'}</span></div>
       ${(() => { const ids = itensRespondidos(R); if (!ids.length) return '<p class="mut">Nenhum questionário respondido ainda.</p>';
@@ -1169,6 +1175,7 @@ function interpretar(texto, pac){
     if (!hs.length){ const vz = n.match(/(\d)\s*(?:x|vezes)\s*(?:ao|por|no)\s*dia/) || n.match(/de\s+(\d{1,2})\s+em\s+\1\s+horas/); if (vz){ const q = vz[0].includes('horas') ? Math.round(24 / +vz[1]) : +vz[1]; hs = ({1:['08:00'], 2:['08:00','20:00'], 3:['08:00','14:00','20:00'], 4:['06:00','12:00','18:00','22:00']})[q] || []; } }
   }
   if (hs.length) P.horarios = hs;
+  const maxGlobal = P.doseMax;
   // doses diferentes por horário ("5 gotas de manhã e 10 à noite", "às 8h 0,5 ml e às 22h 1 ml")
   let anc = []; { const reA = new RegExp(reH.source, 'g'); let y; while ((y = reA.exec(n))){ const antes = n.slice(Math.max(0, y.index - 8), y.index); if (/(cada|em|de)\s*$/.test(antes) && !y[1]) continue; if (/(?:de|em)\s+\d+\s+em\s+$/.test(n.slice(Math.max(0, y.index - 14), y.index))) continue; const h = +(y[1] || y[3]), mi = +(y[2] || y[4] || 0); if (h <= 23 && mi <= 59) anc.push({pos:y.index, fim:y.index + y[0].length, h:`${pad(h)}:${pad(mi)}`}); } }
   if (!anc.length) [[/(?:pela|de|na|a)\s+manha|ao acordar|cafe da manha|\bmanha\b/g, '08:00'], [/almoco/g, '12:00'], [/(?:pela|de|na|a)\s+tarde/g, '15:00'], [/(?:pela|de|na|a)\s+noite|jantar|\bnoite\b/g, '20:00'], [/ao deitar|antes de dormir|hora de dormir/g, '22:00']]
@@ -1191,6 +1198,7 @@ function interpretar(texto, pac){
     let gInc = null, gMax = null;
     dl.filter(d => d.tipo !== 'ini').forEach(d => { const a = parDe(d, true), k = d.tipo; let alvo = a && (T[a.h] ? a.h : Object.keys(T).sort((x, y) => Math.abs(hm(x) - hm(a.h)) - Math.abs(hm(y) - hm(a.h))).find(x => Math.abs(hm(x) - hm(a.h)) <= 180));
       if (alvo) T[alvo][k] = d.v; else if (k === 'inc') gInc = d.v; else gMax = d.v; });
+    if (gMax == null && maxGlobal != null) gMax = maxGlobal;
     const algumInc = dl.some(d => d.tipo === 'inc');
     if (gInc == null && !algumInc && P.incremento != null) gInc = P.incremento;
     P.tomadas = Object.values(T).sort((a, b) => a.h.localeCompare(b.h)).map(t => { const inc = t.inc ?? gInc ?? 0, mx = t.max ?? gMax; return {h:t.h, ini:t.ini, inc, max:inc > 0 ? Math.max(mx ?? t.ini, t.ini) : t.ini}; });
@@ -1233,24 +1241,24 @@ const ROTULO_P = {tomadas:'Doses por horário', produto:'Produto', concentracao:
 
 let DICT = null, REC = null, gravando = false;
 try { if (window.claude && window.claude.use) window.claude.use('dictation').then(d => { DICT = d; if (!d) return;
-  d.onFinal(({text}) => anexarDitado(text)); d.onPartial(({text}) => { const p = $('#vz-parcial'); if (p) p.textContent = text; });
+  d.onFinal(({text}) => anexarDitado(text)); d.onPartial(({text}) => { const p = $('#' + S.alvo + '-par'); if (p) p.textContent = text; });
   d.onState(({state}) => { gravando = state === 'listening'; botaoMic(); }); }).catch(() => {}); } catch(e){}
-function anexarDitado(txt){ const ta = $('#vz-txt'); if (!ta || !txt) return; ta.value = (ta.value ? ta.value.replace(/\s*$/, ' ') : '') + txt.trim(); const p = $('#vz-parcial'); if (p) p.textContent = ''; }
-function botaoMic(){ const b = $('#vz-mic'); if (b) b.innerHTML = gravando ? '■ Parar gravação' : `${MIC} Gravar voz`; if (b) b.classList.toggle('acc', gravando); }
+function anexarDitado(txt){ const ta = $('#' + S.alvo + '-txt'); if (!ta || !txt) return; ta.value = (ta.value ? ta.value.replace(/\s*$/, ' ') : '') + txt.trim(); const p = $('#' + S.alvo + '-par'); if (p) p.textContent = ''; }
+function botaoMic(){ document.querySelectorAll('[data-act=mic]').forEach(x => { if (x.id !== S.alvo + '-mic'){ x.innerHTML = `${MIC} Gravar voz`; x.classList.remove('acc'); } }); const b = $('#' + S.alvo + '-mic'); if (b) b.innerHTML = gravando ? '■ Parar gravação' : `${MIC} Gravar voz`; if (b) b.classList.toggle('acc', gravando); }
 function micToggle(){
   if (gravando){ if (DICT) DICT.stop().catch(() => {}); if (REC) REC.stop(); gravando = false; botaoMic(); return; }
   if (DICT){ DICT.start().catch(e => toast(e && e.message === 'not_granted' ? 'O microfone não foi liberado.' : 'Não foi possível iniciar o ditado.')); gravando = true; botaoMic(); return; }
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR){ toast('Este navegador não tem ditado. Use o Chrome, ou o microfone do teclado do celular no campo de texto.'); return; }
   REC = new SR(); REC.lang = 'pt-BR'; REC.continuous = true; REC.interimResults = true;
-  REC.onresult = e => { let fin = '', par = ''; for (let i = e.resultIndex; i < e.results.length; i++){ const r = e.results[i]; if (r.isFinal) fin += r[0].transcript; else par += r[0].transcript; } if (fin) anexarDitado(fin); const p = $('#vz-parcial'); if (p) p.textContent = par; };
+  REC.onresult = e => { let fin = '', par = ''; for (let i = e.resultIndex; i < e.results.length; i++){ const r = e.results[i]; if (r.isFinal) fin += r[0].transcript; else par += r[0].transcript; } if (fin) anexarDitado(fin); const p = $('#' + S.alvo + '-par'); if (p) p.textContent = par; };
   REC.onerror = e => toast(e.error === 'not-allowed' ? 'O navegador não liberou o microfone.' : 'Ditado interrompido: ' + e.error);
   REC.onend = () => { REC = null; gravando = false; botaoMic(); };
   try { REC.start(); gravando = true; botaoMic(); } catch(e){ toast('Não foi possível iniciar o microfone.'); }
 }
 const PDF_V = '3.11.174';
 async function lerArquivo(inp){
-  const f = inp.files && inp.files[0]; if (!f) return; const st = $('#vz-st'); st.textContent = 'Lendo ' + f.name + '…';
+  S.alvo = inp.dataset.alvo || 'vz'; const f = inp.files && inp.files[0]; if (!f) return; const st = $('#' + S.alvo + '-st'); st.textContent = 'Lendo ' + f.name + '…';
   try {
     const ext = f.name.split('.').pop().toLowerCase(); let txt;
     if (ext === 'txt' || ext === 'md') txt = await f.text();
@@ -1263,8 +1271,8 @@ async function lerArquivo(inp){
       if (!window.mammoth) await loadScript('https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js');
       txt = (await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value;
     } else throw new Error('Formato não suportado. Use PDF com texto, Word (.docx) ou .txt.');
-    const ta = $('#vz-txt'); ta.value = (ta.value ? ta.value + '\n' : '') + txt.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
-    st.textContent = f.name + ' lido. Confira o texto e toque em Interpretar.';
+    const ta = $('#' + S.alvo + '-txt'); ta.value = (ta.value ? ta.value + '\n' : '') + txt.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+    st.textContent = f.name + ' lido. Confira o texto e toque em ' + (S.alvo === 'ev' ? '"Interpretar e preencher".' : 'Interpretar.');
   } catch(e){ st.textContent = e.message || 'Não foi possível ler o arquivo.'; }
   inp.value = '';
 }
@@ -1272,20 +1280,41 @@ function painelVoz(){
   const p = S.admin.pac;
   modal(`<h2>Preencher por voz ou documento</h2>
     <p class="sm mut">Fale, cole um texto ou envie um documento (PDF com texto, Word ou .txt). O app identifica a prescrição e a titulação, as notas do questionário e o texto da evolução. Nada é salvo antes da sua conferência.</p>
-    <div class="grid2"><button type="button" class="btn" id="vz-mic" data-act="mic">${MIC} Gravar voz</button>
-      <label class="btn sec" style="margin:0">Enviar documento<input type="file" id="vz-file" accept=".pdf,.docx,.txt,.md" style="display:none"></label></div>
+    <div class="grid2"><button type="button" class="btn" id="vz-mic" data-act="mic" data-alvo="vz">${MIC} Gravar voz</button>
+      <label class="btn sec" style="margin:0">Enviar documento<input type="file" class="arq" data-alvo="vz" accept=".pdf,.docx,.txt,.md" style="display:none"></label></div>
     <p class="sm mut" id="vz-st" style="min-height:1em;margin:8px 0 0"></p>
     <label for="vz-txt">Texto</label><textarea id="vz-txt" style="min-height:140px" placeholder="Ex.: Óleo importado CBD 100 mg por ml, começa com 5 gotas às 8 e às 20 horas, aumenta 2 gotas toda semana até 15 gotas. Dor 6, sono 7, ansiedade 4. Paciente refere melhora do sono…"></textarea>
-    <p class="sm mut" id="vz-parcial" style="min-height:1em;font-style:italic"></p>
+    <p class="sm mut" id="vz-par" style="min-height:1em;font-style:italic"></p>
     <div class="row"><button type="button" class="btn" data-act="vz-ler">Interpretar</button><button type="button" class="btn ghost" data-act="fechar">Fechar</button></div>
     <div id="vz-res"></div>`);
   botaoMic();
+}
+
+async function aplicarEvol(){
+  S.vz.feito = S.vz.feito || {}; if (S.vz.feito.evol) return false;
+  const el = $('#vz-evol'), t = (el ? el.value : S.vz.texto || '').trim(); if (!t) return false;
+  await store.addPrivate(S.admin.pac.id, {tipo:'evolucao', texto:t}); S.vz.feito.evol = true; await carregarAdmin(); render(); toast('Evolução salva.'); return true;
+}
+async function aplicarCid(silencioso){
+  S.vz.feito = S.vz.feito || {}; if (S.vz.feito.cid) return false;
+  const sel = [...document.querySelectorAll('.vz-cid:checked')].map(c => S.vz.cids[+c.dataset.i]); if (!sel.length){ if (!silencioso) toast('Marque pelo menos um CID.'); return false; }
+  const p = S.admin.pac, D = clone(diagsDe(p)); sel.forEach(c => { if (!D.some(d => d.cid === c.cid)) D.push({cid:c.cid, desc:c.desc}); });
+  const mods = [...new Set([...(p.modulos || []), ...modulosDoCID(D.map(d => d.cid).join(','))])];
+  await salvarAdm({diagnosticos:D, cids:D.map(d => d.cid).join(', '), cidDesc:D.map(d => d.desc).join('; '), modulos:mods}); S.vz.feito.cid = true; render(); if (!silencioso) toast('CIDs adicionados e questionários atualizados.'); return true;
+}
+async function aplicarQuest(){
+  S.vz.feito = S.vz.feito || {}; if (S.vz.feito.quest || !Object.keys(S.vz.quest || {}).length) return false;
+  const p = S.admin.pac, sel = $('#vz-resp'), resp = sel ? sel.value : 'medico';
+  await store.addRecord(p.id, {tipo:'questionario', respondente:resp, respNome:'', modulos:['geral', ...(p.modulos || [])], r:{...S.vz.quest}, obs:'Registrado pelo médico'});
+  S.vz.feito.quest = true; await carregarAdmin(); render(); toast('Questionário registrado.'); return true;
 }
 function mostrarResultado(){
   const R = S.vz, p = S.admin.pac, P = R.presc, Q = R.quest;
   const fmtV = (k, v) => k === 'tomadas' ? v.map(t => `${t.h}: ${fmtN(t.ini)}${t.inc > 0 ? ` (+${fmtN(t.inc)} até ${fmtN(t.max)})` : ''}`).join(' · ') : k === 'horarios' ? v.join(', ') : k === 'inicio' ? fmtD(v) : k === 'origem' ? (v === 'importado' ? 'Importado' : 'Nacional') : typeof v === 'number' ? fmtN(v) : v;
   const kP = Object.keys(ROTULO_P).filter(k => P[k] != null && P[k] !== '' && !(P.tomadas && ['doseInicial','incremento','doseMax','horarios'].includes(k))), kQ = Object.keys(Q);
   $('#vz-res').innerHTML = `
+    <button type="button" class="btn acc full" data-act="vz-tudo" style="margin-top:16px">Aplicar tudo o que foi encontrado</button>
+    <p class="sm mut" style="margin:6px 0 0">Salva a evolução, adiciona os CIDs marcados e registra o questionário. A prescrição vai para o formulário para você conferir e salvar.</p>
     <section class="card" style="margin-top:16px"><h3>Prescrição e titulação</h3>${R.doBanco ? `<p class="sm" style="color:var(--pri)">Completado com o produto salvo “${esc(R.doBanco)}”.</p>` : ''}${kP.length ? `<table><tbody>${kP.map(k => `<tr><td class="sm mut">${ROTULO_P[k]}</td><td><b>${esc(fmtV(k, P[k]))}</b></td></tr>`).join('')}</tbody></table>
       <button type="button" class="btn full" data-act="vz-presc" style="margin-top:10px">Levar para a prescrição e conferir</button>` : '<p class="sm mut" style="margin:0">Nada de prescrição identificado.</p>'}</section>
     <section class="card"><h3>Diagnósticos (CID-10)</h3>${R.cids.length ? `<div class="sint">${R.cids.map((c, i) => `<label><input type="checkbox" class="vz-cid" data-i="${i}" ${c.fonte === 'código' ? 'checked' : ''}><b>${esc(c.cid)}</b>&nbsp;${esc(c.desc || '')}${c.fonte === 'nome' ? ' <span class="chip warn" style="font-size:11px">pelo nome</span>' : ''}</label>`).join('')}</div>
@@ -1362,14 +1391,21 @@ const ACT = {
     try { if (!('Notification' in window)) throw 0; const r = await Notification.requestPermission(); toast(r === 'granted' ? 'Avisos ativados enquanto o app estiver aberto.' : 'O navegador não permitiu avisos. Use o calendário.'); }
     catch(e){ toast('Este navegador não permite avisos. Use o calendário.'); }
   },
-  'voz': () => { S.vz = null; painelVoz(); },
-  'mic': () => micToggle(),
+  'voz': () => { if (gravando) micToggle(); S.alvo = 'vz'; S.vz = null; painelVoz(); },
+  'mic': b => { const al = b.dataset.alvo || 'vz'; if (gravando && S.alvo !== al) micToggle(); S.alvo = al; micToggle(); },
   'vz-ler': () => { const t = $('#vz-txt').value; if (!t.trim()){ toast('Grave, cole ou envie um texto primeiro.'); return; } S.vz = interpretar(t, S.admin.pac); S.vz.doBanco = completarComBanco(S.vz.presc); mostrarResultado(); $('#vz-res').scrollIntoView({behavior:'smooth', block:'start'}); },
   'vz-presc': () => { if (gravando) micToggle(); S.admin.draft = {...S.vz.presc}; S.admin.draftOrigem = S.vz.doBanco ? `Preenchido pelo ditado/documento e completado com o produto salvo “${S.vz.doBanco}”.` : 'Preenchido pelo ditado ou documento.'; fecharModal(); S.admin.tab = 'presc'; render(); scrollTo(0,0); toast('Confira os campos e clique em Salvar prescrição.'); },
-  'vz-quest': async b => { b.disabled = true; const p = S.admin.pac, resp = $('#vz-resp').value;
-    await store.addRecord(p.id, {tipo:'questionario', respondente:resp, respNome:'', modulos:['geral', ...(p.modulos || [])], r:{...S.vz.quest}, obs:'Registrado pelo médico'});
-    await carregarAdmin(); render(); b.textContent = 'Questionário registrado ✓'; toast('Questionário registrado.'); },
-  'vz-evol': async b => { const t = $('#vz-evol').value.trim(); if (!t) return; b.disabled = true; await store.addPrivate(S.admin.pac.id, {tipo:'evolucao', texto:t}); await carregarAdmin(); render(); b.textContent = 'Evolução salva ✓'; toast('Evolução salva.'); },
+  'vz-quest': async b => { b.disabled = true; if (await aplicarQuest()) b.textContent = 'Questionário registrado ✓'; else b.disabled = false; },
+  'vz-evol': async b => { b.disabled = true; if (await aplicarEvol()) b.textContent = 'Evolução salva ✓'; else b.disabled = false; },
+  'vz-tudo': async b => { b.disabled = true; const feito = [];
+    if (await aplicarEvol()) feito.push('evolução'); if (await aplicarCid(true)) feito.push('CIDs'); if (await aplicarQuest()) feito.push('questionário');
+    const temP = Object.keys(S.vz.presc || {}).length > 0;
+    if (temP){ ACT['vz-presc'](); toast(`${feito.length ? 'Salvo: ' + feito.join(', ') + '. ' : ''}Confira a prescrição e clique em Salvar prescrição.`); return; }
+    b.textContent = feito.length ? 'Aplicado ✓' : 'Nada para aplicar'; toast(feito.length ? 'Salvo: ' + feito.join(', ') + '.' : 'Nada novo para aplicar.'); },
+  'ev-ler': () => { if (gravando) micToggle(); const t = $('#ev-txt').value; if (!t.trim()){ toast('Digite, dite ou anexe o prontuário primeiro.'); return; }
+    S.vz = interpretar(t, S.admin.pac); S.vz.doBanco = completarComBanco(S.vz.presc);
+    modal(`<h2>O que o app encontrou</h2><p class="sm mut">Somente a partir do texto da evolução. Nada foi salvo ainda.</p><div id="vz-res"></div><button type="button" class="btn ghost full" data-act="fechar" style="margin-top:10px">Fechar</button>`);
+    mostrarResultado(); },
   'a-view': async b => { S.admin.view = b.dataset.v; if (b.dataset.v === 'config') await carregarBanco(); else await carregarAdmin(); render(); scrollTo(0,0); },
   'cfg-tab': b => { S.admin.ctab = b.dataset.t; render(); },
   'cfg-mover': async b => { const i = +b.dataset.i, j = i + +b.dataset.d, P = clone(CFG.programas); [P[i], P[j]] = [P[j], P[i]]; await salvarCfg({programas:P}, 'Ordem alterada.'); },
@@ -1390,10 +1426,7 @@ const ACT = {
   'usar-modelo': b => { const m = S.banco.modelos.find(x => x.id === b.dataset.id); if (!m) return; S.admin.draft = {...camposModelo(m), inicio:hoje()}; S.admin.draftOrigem = `Preenchido com a prescrição salva “${m.nome}”, começando hoje.`; render(); $('form[data-form=presc]').scrollIntoView({behavior:'smooth'}); },
   'cid-add': () => { $('#cid-list').insertAdjacentHTML('beforeend', linhaCID({cid:'', desc:''})); const ins = $('#cid-list').querySelectorAll('.c-cod'); ins[ins.length - 1].focus(); },
   'cid-del': b => { const l = $('#cid-list'); if (l.children.length > 1) b.closest('.cidrow').remove(); else { b.closest('.cidrow').querySelectorAll('input').forEach(i => i.value = ''); } },
-  'vz-cid': async b => { const sel = [...document.querySelectorAll('.vz-cid:checked')].map(c => S.vz.cids[+c.dataset.i]); if (!sel.length){ toast('Marque pelo menos um CID.'); return; }
-    b.disabled = true; const p = S.admin.pac, D = clone(diagsDe(p)); sel.forEach(c => { if (!D.some(d => d.cid === c.cid)) D.push({cid:c.cid, desc:c.desc}); });
-    const mods = [...new Set([...(p.modulos || []), ...modulosDoCID(D.map(d => d.cid).join(','))])];
-    await salvarAdm({diagnosticos:D, cids:D.map(d => d.cid).join(', '), cidDesc:D.map(d => d.desc).join('; '), modulos:mods}); render(); b.textContent = 'Adicionado ao diagnóstico ✓'; toast('CIDs adicionados e questionários atualizados.'); },
+  'vz-cid': async b => { b.disabled = true; if (await aplicarCid(false)) b.textContent = 'Adicionado ao diagnóstico ✓'; else b.disabled = false; },
   'como-instalar': () => comoInstalar(),
   'instalar': async () => { const p = S.prompt; if (!p) return comoInstalar(); p.prompt(); try { await p.userChoice; } catch(e){} S.prompt = null; render(); },
   'senha-modal': () => modalSenha(),
@@ -1496,7 +1529,7 @@ document.addEventListener('input', e => {
     f.mgml.value = fv(x.mgPorMl || ''); f.mgun.value = fv(x.mgUnidade || ''); f.frasco.value = fv(x.frascoMl || ''); toast('Dados do produto preenchidos.'); } }
   const pf = t.closest('form[data-form=presc]'); if (pf) $('#presc-prev').innerHTML = tabelaEtapas(lerPresc(pf));
 });
-document.addEventListener('change', e => { if (e.target.name === 'forma' && S.onb) S.onb.mod = e.target.value; if (e.target.id === 'pu'){ const f = e.target.form; $('#presc-prev').innerHTML = tabelaEtapas(lerPresc(f)); } if (e.target.id === 'po2'){ const f = e.target.form; f.gml.value = GOTAS_ML[e.target.value]; $('#presc-prev').innerHTML = tabelaEtapas(lerPresc(f)); } if (e.target.id === 'vz-file') lerArquivo(e.target); if (e.target.id === 'metric'){ S.admin.metric = e.target.value; render(); return; } if (e.target.id === 'tcle-ok' && e.target.checked) confirmarTCLE(); if (e.target.id === 'filtro'){ S.admin.filtro = e.target.value; $('#plist').innerHTML = listaPac(); } });
+document.addEventListener('change', e => { if (e.target.name === 'forma' && S.onb) S.onb.mod = e.target.value; if (e.target.id === 'pu'){ const f = e.target.form; $('#presc-prev').innerHTML = tabelaEtapas(lerPresc(f)); } if (e.target.id === 'po2'){ const f = e.target.form; f.gml.value = GOTAS_ML[e.target.value]; $('#presc-prev').innerHTML = tabelaEtapas(lerPresc(f)); } if (e.target.classList && e.target.classList.contains('arq')) lerArquivo(e.target); if (e.target.id === 'metric'){ S.admin.metric = e.target.value; render(); return; } if (e.target.id === 'tcle-ok' && e.target.checked) confirmarTCLE(); if (e.target.id === 'filtro'){ S.admin.filtro = e.target.value; $('#plist').innerHTML = listaPac(); } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#modal').innerHTML) ACT.fechar(); });
 
 (async () => {
