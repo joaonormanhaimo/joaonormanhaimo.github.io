@@ -25,30 +25,44 @@
   rules_version = '2';
   service cloud.firestore {
     match /databases/{db}/documents {
-      function isAdmin() { return request.auth != null && request.auth.uid == 'dMOaiWQBizdbpBiTTAatyXn06oq2'; } // conta do médico (normanharibeiro@hotmail.com)
-      match /config/{d} {                // programas, termo e textos editáveis no painel
+      // Conta do médico (normanharibeiro@hotmail.com) — mesma identificação usada hoje
+      function isAdmin() { return request.auth != null && request.auth.uid == 'dMOaiWQBizdbpBiTTAatyXn06oq2'; }
+      function isDono(uid) { return request.auth != null && request.auth.uid == uid; }
+      function mudou() { return request.resource.data.diff(resource.data).affectedKeys(); }
+
+      match /config/{d} {                 // programas, termo e textos editáveis no painel
         allow read: if request.auth != null;
         allow write: if isAdmin();
       }
-      match /acessos/{nome} {             // login pelo primeiro nome: só leitura do próprio nome, sem listar
+      match /acessos/{nome} {             // login pelo primeiro nome: só leitura do nome digitado, sem listar
         allow get: if true;
         allow list: if false;
         allow write: if isAdmin();
       }
-      match /produtos/{d} { allow read, write: if isAdmin(); }   // banco de produtos já prescritos
-      match /modelos/{d}  { allow read, write: if isAdmin(); }   // banco de prescrições já usadas
+      match /produtos/{d} { allow read, write: if isAdmin(); }
+      match /modelos/{d}  { allow read, write: if isAdmin(); }
+
       match /pacientes/{uid} {
-        allow read: if isAdmin() || request.auth.uid == uid;
+        allow read: if isAdmin() || isDono(uid);
         allow create, delete: if isAdmin();
-        allow update: if isAdmin() || (request.auth.uid == uid &&
-          request.resource.data.diff(resource.data).affectedKeys().hasOnly(
-            ['programa','status','termo','historicoProgramas','aguardandoReceita','pedidoTroca','ultimoRegistro','alertaEfeito','senhaTrocada','modalidade','valor']));
-        match /privado/{nid} {           // evolução clínica: só o médico lê e escreve
+        allow update: if isAdmin() || (isDono(uid) && (
+          // Dia a dia do paciente: registros, alerta de efeito, troca de senha e pedido de troca de programa
+          mudou().hasOnly(['ultimoRegistro','alertaEfeito','senhaTrocada','pedidoTroca'])
+          ||
+          // Adesão: uma única vez, enquanto o cadastro ainda não está ativo e sem termo aceito
+          (resource.data.get('status', 'novo') != 'ativo'
+            && resource.data.get('termo', null) == null
+            && request.resource.data.status == 'ativo'
+            && request.resource.data.termo.aceitoEm is string
+            && mudou().hasOnly(['programa','modalidade','valor','status','aguardandoReceita','termo','historicoProgramas']))
+        ));
+
+        match /privado/{nid} {            // evolução clínica: só o médico
           allow read, write: if isAdmin();
         }
         match /registros/{rid} {
-          allow read: if isAdmin() || request.auth.uid == uid;
-          allow create: if isAdmin() || request.auth.uid == uid;
+          allow read: if isAdmin() || isDono(uid);
+          allow create: if isAdmin() || isDono(uid);
           allow update, delete: if isAdmin();
         }
       }
@@ -467,6 +481,7 @@ const Demo = {
   async addRecord(id, rec){ (this.db.reg[id] = this.db.reg[id] || []).push({...clone(rec), id:uid(), criadoEm:new Date().toISOString()}); this.save(); },
   async listRecords(id){ return clone(this.db.reg[id] || []); },
   async changePassword(id, nova){ this.db.senhas[id] = nova; this.save(); },
+  async resetarSenha(id){ const p = this.db.pac[id]; this.db.senhas[id] = senhaInicial(p.cpf); p.senhaTrocada = false; p.senhaRedefinidaEm = new Date().toISOString(); this.save(); return id; },
   async moverAcesso(){},
   async deletePatient(id){ delete this.db.pac[id]; delete this.db.senhas[id]; delete this.db.reg[id]; if (this.db.priv) delete this.db.priv[id]; this.save(); },
   async addPrivate(id, rec){ (this.db.priv[id] = this.db.priv[id] || []).push({...clone(rec), id:uid(), criadoEm:new Date().toISOString()}); this.save(); },
@@ -530,6 +545,24 @@ const FB = {
   async addRecord(id, rec){ await this.col().doc(id).collection('registros').add({...rec, criadoEm:new Date().toISOString()}); },
   async listRecords(id){ const q = await this.col().doc(id).collection('registros').get(); return q.docs.map(d => ({...d.data(), id:d.id})); },
   async changePassword(id, nova){ await this.auth.currentUser.updatePassword(nova); },
+  /* Redefinir senha (admin): o app não troca a senha de outra pessoa sem servidor, então cria um acesso novo com a senha inicial
+     (6 primeiros números do CPF), copia a ficha e o histórico para ele e apaga a ficha antiga. O login (primeiro nome) não muda. */
+  async resetarSenha(id){
+    const sec = firebase.apps.find(a => a.name === 'sec') || firebase.initializeApp(CONFIG.firebase, 'sec');
+    const FV = firebase.firestore.FieldValue, velho = this.col().doc(id), s = await velho.get();
+    if (!s.exists) throw new Error('Paciente não encontrado.');
+    const dados = s.data(), loginEmail = `p${uid()}@paciente.imo.app`;
+    let c; try { c = await sec.auth().createUserWithEmailAndPassword(loginEmail, senhaInicial(dados.cpf)); } catch(e){ throw new Error('Não foi possível criar o novo acesso: ' + e.message); }
+    const novoId = c.user.uid; await sec.auth().signOut(); const novo = this.col().doc(novoId);
+    await novo.set({...dados, id:novoId, loginEmail, senhaTrocada:false, senhaRedefinidaEm:new Date().toISOString(), idAnterior:id});
+    for (const sub of ['registros','privado']){ const q = await velho.collection(sub).get();
+      for (let i = 0; i < q.docs.length; i += 400){ const b = this.fs.batch(); q.docs.slice(i, i + 400).forEach(d => b.set(novo.collection(sub).doc(d.id), d.data())); await b.commit(); } }
+    const ac = this.fs.collection('acessos').doc(chaveNome(dados.nome));
+    await ac.set({emails:FV.arrayUnion(loginEmail)}, {merge:true});
+    if (dados.loginEmail) await ac.set({emails:FV.arrayRemove(dados.loginEmail)}, {merge:true});
+    await this.deletePatient(id, null);
+    return novoId;
+  },
   async addPrivate(id, rec){ await this.col().doc(id).collection('privado').add({...rec, criadoEm:new Date().toISOString()}); },
   async listPrivate(id){ const q = await this.col().doc(id).collection('privado').get(); return q.docs.map(d => ({...d.data(), id:d.id})); },
   async getConfig(){ try { const s = await this.fs.collection('config').doc('app').get(); return s.exists ? s.data() : null; } catch(e){ return null; } },
@@ -1018,7 +1051,8 @@ function aDados(){
       <button class="btn" style="margin-top:14px">Salvar programa</button>
       <h3 style="margin-top:18px">Histórico de programas</h3>${(p.historicoProgramas || []).length ? `<table><tbody>${p.historicoProgramas.slice().reverse().map(h => `<tr><td>${fmtD(diaDe(h.em))}</td><td>${esc(nomeProg(h.programa))}</td><td class="sm mut">${esc(h.motivo || '')}</td></tr>`).join('')}</tbody></table>` : '<p class="mut sm">Sem histórico.</p>'}</form>
     <section class="card"><h2>Termo de consentimento</h2>${p.termo ? `<p>Aceito em <b>${fmtDT(p.termo.aceitoEm)}</b> por ${esc(p.termo.nomeAssinado)} (${esc(p.termo.forma || 'aceite no app')}), versão ${esc(p.termo.versao)}, ao escolher o ${esc(nomeProg(p.termo.programa))}.</p>` : '<p class="mut">Ainda não assinado.</p>'}<button class="btn sec" data-act="ver-termo">Ver texto do termo</button></section>
-    <section class="card"><h2>Acesso ao app</h2><p style="margin:0">Login: <b>${esc(primeiro(p.nome))}</b> · Senha inicial: 6 primeiros números do CPF · ${p.senhaTrocada ? '<span class="chip">senha já trocada pelo paciente</span>' : '<span class="chip warn">ainda usa a senha inicial</span>'}</p></section>
+    <section class="card"><h2>Acesso ao app</h2><p style="margin:0">Login: <b>${esc(primeiro(p.nome))}</b> · Senha inicial: 6 primeiros números do CPF · ${p.senhaTrocada ? '<span class="chip">senha já trocada pelo paciente</span>' : '<span class="chip warn">ainda usa a senha inicial</span>'}</p>
+      <p class="sm mut">Se o paciente esquecer a senha e pedir pelo WhatsApp da clínica, volte a senha para a inicial aqui.</p><button class="btn ghost sm" data-act="a-resetar">Voltar a senha para a inicial</button></section>
     <form class="card" data-form="adados"><h2>Dados do paciente</h2><div class="grid2">
       <div><label for="dn">Nome completo</label><input id="dn" name="nomeC" value="${esc(p.nome)}" required></div>
       <div><label for="dt">Telefone (WhatsApp, com DDD)</label><input id="dt" name="tel" inputmode="tel" value="${esc(p.telefone)}"></div>
@@ -1369,7 +1403,7 @@ const ACT = {
   'tcle-nao': () => { fecharModal(); const c = $('#tcle-ok'); if (c) c.checked = false; },
   'tcle-sim': async b => {
     b.disabled = true; const agora = new Date().toISOString(), prog = S.onb.prog, fm = formasPag(PROGRAMAS.find(x => x.id === prog)).find(x => x.id === S.onb.mod) || {id:'recorrente', valor:0};
-    await salvarPac({programa:prog, modalidade:fm.id, valor:fm.valor, status:'ativo', aguardandoReceita:true, termo:{versao:CFG.tcleVersao, aceitoEm:agora, nomeAssinado:S.pac.nome, forma:'Aceite no app com confirmação', programa:prog},
+    await salvarPac({programa:prog, modalidade:fm.id, valor:fm.valor, status:'ativo', aguardandoReceita:true, termo:{versao:CFG.tcleVersao, aceitoEm:agora, nomeAssinado:S.pac.nome, forma:'Aceite no app com confirmação', programa:prog, texto:CFG.tcle, dispositivo:String(navigator.userAgent || '').slice(0, 200)},
       historicoProgramas:[...(S.pac.historicoProgramas || []), {programa:prog, modalidade:fm.id, em:agora, motivo:'Adesão'}]});
     fecharModal(); S.onb = {passo:'ok'}; render(); scrollTo(0,0);
   },
@@ -1433,6 +1467,10 @@ const ACT = {
   'a-troca-nao': async () => { await salvarAdm({pedidoTroca:null}); render(); toast('Pedido de troca recusado.'); },
   'del-cons': async b => { const c = (S.admin.pac.consultas || []).slice(); c.splice(+b.dataset.i, 1); await salvarAdm({consultas:c}); render(); },
   'usar-modelo': b => { const m = S.banco.modelos.find(x => x.id === b.dataset.id); if (!m) return; S.admin.draft = {...camposModelo(m), inicio:hoje()}; S.admin.draftOrigem = `Preenchido com a prescrição salva “${m.nome}”, começando hoje.`; render(); $('form[data-form=presc]').scrollIntoView({behavior:'smooth'}); },
+  'a-resetar': () => { const p = S.admin.pac;
+    modal(`<form data-form="resetar"><h2>Voltar a senha de ${esc(primeiro(p.nome))} para a inicial?</h2><p>A senha volta a ser os 6 primeiros números do CPF. O login continua <b>${esc(primeiro(p.nome))}</b>, e todo o histórico fica como está.</p>
+      <p class="sm mut">Faça isso só depois de confirmar pelo WhatsApp da clínica que é o próprio paciente pedindo. No próximo acesso o app pede para ele criar uma senha nova.</p>
+      <div class="grid2" style="margin-top:6px"><button class="btn">Voltar para a senha inicial</button><button type="button" class="btn ghost" data-act="fechar">Cancelar</button></div></form>`); },
   'a-excluir': () => { const p = S.admin.pac;
     modal(`<form data-form="excluir"><h2>Excluir ${esc(p.nome)}?</h2><p>Isso apaga o cadastro, o acesso ao app e todo o histórico deste paciente no app: prescrição, consultas, questionários, efeitos colaterais, anotações e evolução clínica. <b>Não dá para desfazer.</b></p>
       <p class="sm mut">A ficha no controle financeiro (/pacientes) não é apagada.</p>
@@ -1494,12 +1532,14 @@ const FORM = {
     P[i] = {...P[i], nome:f.nome.value.trim(), mensal:num(f.preco.value), unid:f.unid.value === 'por mês' ? undefined : f.unid.value, resumo:f.resumo.value.trim(), itens:f.itens.value.split('\n').map(x => x.trim()).filter(Boolean), pacote:f.pacote.value.trim(), pix, destaque:f.destaque.checked, ativo:f.ativo.checked};
     await salvarCfg({programas:JSON.parse(JSON.stringify(P))}, 'Programa salvo. Os pacientes já veem a mudança.'); },
   'cfg-textos': async f => salvarCfg({infoPagamento:f.infoPagamento.value.trim(), infoCancelamento:f.infoCancelamento.value.trim(), infoInicio:f.infoInicio.value.trim()}, 'Textos salvos.'),
-  'cfg-tcle': async f => { const tx = f.tcle.value.trim(); if (tx === CFG.tcle) return toast('Nada mudou no termo.'); const d = new Date(); await salvarCfg({tcle:tx, tcleVersao:`v${dstr(d)}-${pad(d.getHours())}${pad(d.getMinutes())}`}, 'Termo salvo com nova versão.'); },
+  'cfg-tcle': async f => { const tx = f.tcle.value.trim(); if (tx === CFG.tcle) return toast('Nada mudou no termo.'); const d = new Date(); await salvarCfg({tcle:tx, tcleVersao:`v${dstr(d)}-${pad(d.getHours())}${pad(d.getMinutes())}`, tcleVersoes:[...(CFG.tcleVersoes || []), {versao:CFG.tcleVersao, texto:CFG.tcle, substituidaEm:d.toISOString()}]}, 'Termo salvo com nova versão.'); },
   'cfg-clinica': async f => salvarCfg({medico:f.medico.value.trim(), whatsapp:soDig(f.whatsapp.value), gotasImportado:Math.round(num(f.gotasImportado.value)) || 40, gotasNacional:Math.round(num(f.gotasNacional.value)) || 20}),
   'cfg-prod': async f => { const nome = f.produto.value.trim(), id = f.dataset.id || hashId(semAcento(nome.toLowerCase())), ex = S.banco.produtos.find(x => x.id === id) || {};
     await store.saveBanco('produtos', id, {produto:nome, concentracao:f.concentracao.value.trim(), unidade:f.unidade.value, origem:f.origem.value, gotasPorMl:Math.round(num(f.gml.value)) || GOTAS_ML[f.origem.value], mgPorMl:num(f.mgml.value), mgUnidade:num(f.mgun.value), frascoMl:num(f.frasco.value), usos:ex.usos || 0, ultimoUso:ex.ultimoUso || new Date().toISOString()});
     fecharModal(); await carregarBanco(); render(); toast('Produto salvo.'); },
   'cfg-mod': async f => { const m = S.banco.modelos.find(x => x.id === f.dataset.id); if (!m) return; const {id, ...rest} = m; await store.saveBanco('modelos', id, {...rest, nome:f.nome.value.trim() || m.nome}); await carregarBanco(); render(); toast('Nome alterado.'); },
+  resetar: async f => { const p = S.admin.pac, nome = primeiro(p.nome); const novoId = await store.resetarSenha(p.id, p); fecharModal();
+    S.admin.sel = novoId; await carregarAdmin(); render(); toast(`Pronto. A senha de ${nome} voltou para os 6 primeiros números do CPF.`); },
   excluir: async f => { if (f.conf.value.trim().toUpperCase() !== 'EXCLUIR'){ f.querySelector('.err').textContent = 'Digite EXCLUIR para confirmar.'; return; }
     const p = S.admin.pac, nome = p.nome; await store.deletePatient(p.id, p); fecharModal();
     S.admin.sel = null; S.admin.pac = null; S.admin.draft = null; await carregarAdmin(); render(); scrollTo(0,0); toast(`${nome} foi excluído.`); },
