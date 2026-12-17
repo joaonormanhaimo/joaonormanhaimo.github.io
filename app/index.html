@@ -365,9 +365,10 @@ const monitorado = p => !!p && p.programa === 'completo';
 const ehAvulso = p => !!p && p.programa === 'avulso';
 const TIP_TRAVA = 'Opção disponível apenas nos programas de monitoramento';
 const travar = html => `<div class="travado" data-act="travado" tabindex="0" role="note" aria-label="${TIP_TRAVA}" data-tip="${TIP_TRAVA}">${html}</div>`;
+const TXT_REV = p => monitorado(p) ? 'Essas informações serão revisadas pelo médico durante o atendimento semanal, no dia e horário registrados.' : 'Essas informações serão verificadas durante a consulta.';
+const notaRevisao = () => `<p class="sm" style="margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--soft);color:var(--pri)">${TXT_REV(S.pac)}</p>`;
 function notaMonitor(){
-  if (ehAvulso(S.pac)) return `<div class="card" style="background:var(--warns);border-color:transparent"><p class="sm" style="margin:0 0 8px"><b>${TIP_TRAVA}.</b> No atendimento avulso, você pode ver como funcionam o questionário, o registro de efeitos e as anotações, mas não preencher. Seu histórico continua disponível na aba Histórico.</p><button class="btn sm" data-act="tab" data-v="programa">Conhecer os programas de monitoramento</button></div>`;
-  if (monitorado(S.pac)) return `<p class="sm" style="background:var(--soft);color:var(--pri);padding:10px 12px;border-radius:10px;margin:0 0 14px">No Programa Completo, seus registros são acompanhados de perto pela equipe médica.</p>`;
+  if (monitorado(S.pac)) return '';
   return `<div class="card" style="background:var(--soft);border-color:transparent"><p class="sm" style="margin:0 0 8px">Seus registros ficam no seu histórico e são revisados com você na próxima consulta. Quer acompanhamento de perto entre as consultas? No <b>Programa Completo</b>, a equipe médica monitora os seus registros e responde de forma individualizada.</p><button class="btn sec sm" data-act="tab" data-v="programa">Conhecer ou trocar de programa</button></div>`;
 }
 const nomeForma = (prId, m) => { const f = formasPag((CFG ? CFG.programas : PROGRAMAS).find(p => p.id === prId)).find(x => x.id === m); return f ? f.nome : (m || '—'); };
@@ -735,7 +736,7 @@ function vInicio(){
     const prox = etapas(pr).find(e => e.ini > d), T = tomadas(pr);
     doses = `${T.map(tm => { const h = tm.h, dose = doseNoDia(pr, d, h), t = S.regs.find(r => r.tipo === 'dose' && r.data === d && r.horario === h);
         return `<div class="dose"><span class="hr">${h}</span><div><b>${fmtN(dose)} ${un(dose, pr.unidade)}</b><span class="mut sm">${mgTxt(pr, dose)}</span><div class="sm mut">${esc(pr.produto)}</div></div>
-        ${t ? `<span class="chip">Tomada ${hora(t.criadoEm)}</span>` : ehAvulso(p) ? `<span class="travado mini" data-act="travado" tabindex="0" data-tip="${TIP_TRAVA}"><button class="btn" disabled>Tomei</button></span>` : `<button class="btn" data-act="tomei" data-h="${h}">Tomei</button>`}</div>`; }).join('')}
+        ${t ? `<span class="chip">Tomada ${hora(t.criadoEm)}</span>` : false ? `<span class="travado mini" data-act="travado" tabindex="0" data-tip="${TIP_TRAVA}"><button class="btn" disabled>Tomei</button></span>` : `<button class="btn" data-act="tomei" data-h="${h}">Tomei</button>`}</div>`; }).join('')}
       <p class="sm mut" style="margin:10px 0 0">${prox ? `A partir de ${fmtD(prox.ini)}: ${igualTodas(T) ? `${fmtN(prox.doses[0])} ${un(prox.doses[0], pr.unidade)} por tomada` : T.map((tm, i) => `${fmtN(prox.doses[i])} ${un(prox.doses[i], pr.unidade)} às ${tm.h}`).join(', ')}.` : 'Você está na dose de manutenção.'}</p>
       ${pr.orientacoes ? `<p class="sm" style="margin:8px 0 0">${esc(pr.orientacoes)}</p>` : ''}`;
   } else if (pr) doses = `<p>Seu tratamento começa em <b>${fmtD(pr.inicio)}</b>.</p>`;
@@ -746,7 +747,7 @@ function vInicio(){
   return `<h1 style="margin-top:10px">Olá, ${esc(primeiro(p.nome))}.</h1><p class="mut">${dataLonga}</p>${avisoSenha()}
     ${p.aguardandoReceita ? `<section class="card" style="background:var(--warns);border-color:transparent"><b>Sua receita está sendo preparada.</b><p class="sm" style="margin:4px 0 0">Você vai recebê-la pelo WhatsApp da clínica.</p></section>` : ''}
     <section class="card"><h2>Doses de hoje</h2>${doses}</section>
-    <section class="card"><h2>Como você está?</h2><p class="sm mut">${ultQ ? `Último questionário em ${fmtD(diaDe(ultQ.criadoEm))}.` : 'Você ainda não respondeu o questionário.'} Responda uma vez por semana. ${monitorado(p) ? 'A equipe médica acompanha a sua evolução.' : 'As respostas são revisadas com você na consulta.'}</p>
+    <section class="card"><h2>Como você está?</h2><p class="sm mut">${ultQ ? `Último questionário em ${fmtD(diaDe(ultQ.criadoEm))}.` : 'Você ainda não respondeu o questionário.'} Responda uma vez por semana. ${monitorado(p) ? 'O médico revisa as respostas no atendimento semanal, no dia e horário registrados.' : 'As respostas são verificadas durante a consulta.'}</p>
       <div class="grid2"><button class="btn" data-act="ir-reg" data-s="q">Responder questionário</button><button class="btn sec" data-act="ir-reg" data-s="e">Relatar efeito colateral</button></div></section>
     <section class="card"><h2>Consultas</h2>
       <p style="margin:0"><span class="mut sm">Próxima</span><br><b>${prox ? `${fmtD(prox.data)} · ${esc(prox.tipo)}` : 'Ainda não agendada'}</b></p>
@@ -758,7 +759,7 @@ function vInicio(){
 
 function vRegistrar(){
   const h = vRegistrarBase();
-  if (!ehAvulso(S.pac)) return h;
+  return h; // registros liberados para todos os programas (inclusive avulso)
   const a = h.indexOf('<form class="card"'), z = h.lastIndexOf('</form>') + 7;
   if (a < 0 || z < 7) return h;
   const form = h.slice(a, z).replace(/^<form class="card" data-form="[a-z]+"/, '<form class="card" data-form="bloqueado"').replace(/^(<form[^>]*>)/, '$1<fieldset disabled>').replace(/<\/form>$/, '</fieldset></form>');
@@ -777,7 +778,7 @@ function vRegistrarBase(){
       ? `<div class="esc"><label for="q-${e.id}">${e.l}</label><input type="number" id="q-${e.id}" name="${e.id}" min="0" max="${e.max}" step="1" inputmode="numeric" required style="max-width:140px"><div class="sm mut">${e.a}</div></div>`
       : `<div class="esc"><label for="q-${e.id}">${e.l}<output id="o-${e.id}">5</output></label><input type="range" id="q-${e.id}" name="${e.id}" min="0" max="10" step="1" value="5" data-out="o-${e.id}"><div class="sm mut">${e.a}</div></div>`).join('')}`).join('')}
     <label for="q-obs">Algo mais que queira contar? (opcional)</label><textarea id="q-obs" name="obs"></textarea>
-    <button class="btn full" style="margin-top:14px">Salvar questionário</button></form>`;
+    <button class="btn full" style="margin-top:14px">Salvar questionário</button>${notaRevisao()}</form>`;
   }
   if (s === 'e') return `<h1 style="margin-top:10px">Registrar</h1>${seg}${notaMonitor()}<form class="card" data-form="efeito"><h2>Efeito colateral</h2>
     <label>O que você sentiu?</label><div class="sint">${SINTOMAS.map((x,i) => `<label><input type="checkbox" name="s" value="${x}" id="s${i}">${x}</label>`).join('')}</div>
@@ -786,11 +787,11 @@ function vRegistrarBase(){
     <label for="e-ini">Quando começou?</label><input id="e-ini" type="date" name="ini" value="${hoje()}">
     <label for="e-obs">Detalhes (opcional)</label><textarea id="e-obs" name="obs" placeholder="Ex.: depois da dose da noite, durou 2 horas"></textarea>
     <p class="err" id="e-err"></p>
-    <button class="btn full">Registrar efeito</button>
+    <button class="btn full">Registrar efeito</button>${notaRevisao()}
     <p class="sm mut" style="margin:12px 0 0">Falta de ar, dor no peito, desmaio ou confusão intensa: procure um pronto-socorro ou ligue 192.</p></form>`;
   return `<h1 style="margin-top:10px">Registrar</h1>${seg}${notaMonitor()}<form class="card" data-form="nota"><h2>Anotação</h2><p class="sm mut">Registre mudanças importantes para o seu tratamento: outro remédio iniciado, rotina, sono, uma melhora que você percebeu.</p>
     <label for="n-t">Sua anotação</label><textarea id="n-t" name="texto" required></textarea>
-    <button class="btn full" style="margin-top:14px">Salvar anotação</button></form>`;
+    <button class="btn full" style="margin-top:14px">Salvar anotação</button>${notaRevisao()}</form>`;
 }
 
 const vTempo = () => `<h1 style="margin-top:10px">Meu histórico</h1><p class="mut">Tudo o que aconteceu no seu tratamento, do mais recente ao mais antigo.</p><section class="card">${linhaTempo(S.pac, S.regs)}</section>`;
@@ -1410,7 +1411,6 @@ const ACT = {
   'onb-fim': () => { S.onb = null; S.view = 'inicio'; render(); scrollTo(0,0); },
   'travado': b => { b.classList.add('mostra'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('mostra'), 2500); toast(TIP_TRAVA + '.'); },
   'tomei': async b => {
-    if (ehAvulso(S.pac)) return toast(TIP_TRAVA + '.');
     const pr = S.pac.prescricao, d = hoje();
     if (S.regs.some(r => r.tipo === 'dose' && r.data === d && r.horario === b.dataset.h)) return;
     b.disabled = true;
@@ -1493,11 +1493,11 @@ const FORM = {
     try { S.sess = await store.login(f.usuario.value, f.senha.value, f.cpf.value); store.remember(S.sess); S.view = 'inicio'; await entrar(); }
     catch(e){ err.textContent = e.message; if (e.code === 'ambiguo'){ $('#lg-cpfbox').hidden = false; f.cpf.required = true; f.cpf.focus(); } } },
   bloqueado: async () => toast(TIP_TRAVA + '.'),
-  quest: async f => { if (ehAvulso(S.pac)) return toast(TIP_TRAVA + '.'); const mods = ['geral', ...(S.pac.modulos || []).filter(m => QUEST[m] && m !== 'geral')], resp = f.querySelector('input[name=resp]:checked').value;
+  quest: async f => { const mods = ['geral', ...(S.pac.modulos || []).filter(m => QUEST[m] && m !== 'geral')], resp = f.querySelector('input[name=resp]:checked').value;
     const r = {tipo:'questionario', respondente:resp, respNome: resp === 'paciente' ? '' : f.respNome.value.trim(), modulos:mods, r:{}, obs:f.obs.value.trim()};
     mods.forEach(m => QUEST[m].itens.forEach(e => r.r[e.id] = Math.max(0, Math.round(num(f.elements[e.id].value)))));
     await registrar(r); S.view = 'tempo'; render(); scrollTo(0,0); toast('Questionário salvo. Obrigado!'); },
-  efeito: async f => { if (ehAvulso(S.pac)) return toast(TIP_TRAVA + '.');
+  efeito: async f => {
     const s = [...f.querySelectorAll('input[name=s]:checked')].map(i => i.value); if (f.outro.value.trim()) s.push(f.outro.value.trim());
     if (!s.length){ $('#e-err').textContent = 'Marque pelo menos um sintoma ou descreva em "Outro".'; return; }
     const int = f.querySelector('input[name=int]:checked').value, agora = new Date().toISOString();
@@ -1505,12 +1505,12 @@ const FORM = {
       int === 'leve' || !monitorado(S.pac) ? null : {alertaEfeito:{em:agora, intensidade:int, sintomas:s, visto:false}});
     S.view = 'tempo'; render(); scrollTo(0,0);
     if (int === 'leve') toast('Efeito registrado no seu histórico.');
-    else modal(`<h2>Efeito registrado</h2><p>${monitorado(S.pac) ? 'O registro foi para o seu histórico e a equipe médica acompanha os registros do Programa Completo.' : 'O registro foi para o seu histórico e será revisado com você na próxima consulta.'}</p>
+    else modal(`<h2>Efeito registrado</h2><p>O registro foi para o seu histórico. ${TXT_REV(S.pac)}</p>
       <p>Como o efeito foi ${({moderada:'moderado', intensa:'intenso'})[int] || esc(int)}, não aumente a dose por conta própria. Se estiver forte ou piorando, fale com a clínica pelo WhatsApp ${CONFIG.whatsappTexto}.</p>
       <p class="sm">Falta de ar, dor no peito, desmaio ou confusão intensa: procure um pronto-socorro ou ligue 192.</p>
       <button class="btn full" data-act="fechar">Entendi</button>`);
   },
-  nota: async f => { if (ehAvulso(S.pac)) return toast(TIP_TRAVA + '.'); await registrar({tipo:'nota', texto:f.texto.value.trim()}); S.view = 'tempo'; render(); scrollTo(0,0); toast('Anotação salva.'); },
+  nota: async f => { await registrar({tipo:'nota', texto:f.texto.value.trim()}); S.view = 'tempo'; render(); scrollTo(0,0); toast('Anotação salva.'); },
   senha: async f => { const e = f.querySelector('.err'), a = f.s1.value.trim(), b = f.s2.value.trim();
     if (a.length < 6){ e.textContent = 'A senha precisa ter pelo menos 6 caracteres (letras e/ou números).'; return; }
     if (a !== b){ e.textContent = 'As senhas não são iguais.'; return; }
