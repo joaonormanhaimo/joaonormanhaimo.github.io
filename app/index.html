@@ -63,7 +63,9 @@
         match /registros/{rid} {
           allow read: if isAdmin() || isDono(uid);
           allow create: if isAdmin() || isDono(uid);
-          allow update, delete: if isAdmin();
+          // O paciente pode corrigir a hora e a quantidade de uma dose que marcou, ou desmarcá-la; o resto, só o médico
+          allow update: if isAdmin() || (isDono(uid) && resource.data.tipo == 'dose' && mudou().hasOnly(['horaTomada','dose','editadoEm']));
+          allow delete: if isAdmin() || (isDono(uid) && resource.data.tipo == 'dose');
         }
       }
     }
@@ -94,7 +96,7 @@ p{margin:.3em 0 .8em}.mut{color:var(--mut)}.sm{font-size:14px}.err{color:var(--a
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 input,select,textarea{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:46px}textarea{min-height:90px;resize:vertical}
 label{display:block;font-weight:600;font-size:14px;margin:12px 0 5px}
-.chip{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:600;background:var(--soft);color:var(--pri);white-space:nowrap}.chip.acc{background:var(--accs);color:var(--acc)}.chip.warn{background:var(--warns);color:var(--warn)}
+.chip{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:600;background:var(--soft);color:var(--pri);white-space:nowrap}.chip.acc{background:var(--accs);color:var(--acc)}.chip.warn{background:var(--warns);color:var(--warn)}button.chip{border:0;font:inherit;font-size:13px;font-weight:600;cursor:pointer;min-height:34px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{flex:1}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -398,6 +400,13 @@ function etapas(p){
 }
 function etapaNoDia(p, dia){ if (!p || !p.inicio || dia < p.inicio) return null; return etapas(p).filter(e => e.ini <= dia).pop() || null; }
 function doseNoDia(p, dia, h){ const e = etapaNoDia(p, dia); if (!e) return null; const i = h ? tomadas(p).findIndex(t => t.h === h) : 0; return e.doses[Math.max(0, i)]; }
+/* Dose marcada pelo paciente: ele informa a hora e a quantidade que realmente tomou (a frequência é a da prescrição) */
+const horaReg = r => r.horaTomada || hora(r.criadoEm);
+const agoraHM = () => { const n = new Date(); return pad(n.getHours()) + ':' + pad(n.getMinutes()); };
+const dosePresc = r => r.dosePrescrita != null ? r.dosePrescrita : r.dose;
+const doseMudou = r => r.dosePrescrita != null && r.dose != null && +r.dose !== +r.dosePrescrita;
+const regDose = (regs, d, h) => regs.find(r => r.tipo === 'dose' && r.data === d && r.horario === h);
+const minDif = (a, b) => { const m = x => +x.slice(0,2) * 60 + +x.slice(3,5); return m(a) - m(b); };
 const totalNoDia = (p, dia) => { const e = etapaNoDia(p, dia); return e ? e.total : 0; };
 const igualTodas = T => T.every(t => t.ini === T[0].ini && t.inc === T[0].inc && t.max === T[0].max);
 const GOTAS_ML = {importado:40, nacional:20};
@@ -481,6 +490,8 @@ const Demo = {
   },
   async addRecord(id, rec){ (this.db.reg[id] = this.db.reg[id] || []).push({...clone(rec), id:uid(), criadoEm:new Date().toISOString()}); this.save(); },
   async listRecords(id){ return clone(this.db.reg[id] || []); },
+  async updateRecord(id, rid, patch){ const r = (this.db.reg[id] || []).find(x => x.id === rid); if (r){ Object.assign(r, clone(patch)); this.save(); } },
+  async deleteRecord(id, rid){ this.db.reg[id] = (this.db.reg[id] || []).filter(x => x.id !== rid); this.save(); },
   async changePassword(id, nova){ this.db.senhas[id] = nova; this.save(); },
   async resetarSenha(id){ const p = this.db.pac[id]; this.db.senhas[id] = senhaInicial(p.cpf); p.senhaTrocada = false; p.senhaRedefinidaEm = new Date().toISOString(); this.save(); return id; },
   async moverAcesso(){},
@@ -545,6 +556,8 @@ const FB = {
     await col.doc(de).set({emails:FV.arrayRemove(email)}, {merge:true}); await col.doc(para).set({emails:FV.arrayUnion(email)}, {merge:true}); },
   async addRecord(id, rec){ await this.col().doc(id).collection('registros').add({...rec, criadoEm:new Date().toISOString()}); },
   async listRecords(id){ const q = await this.col().doc(id).collection('registros').get(); return q.docs.map(d => ({...d.data(), id:d.id})); },
+  async updateRecord(id, rid, patch){ await this.col().doc(id).collection('registros').doc(rid).update(patch); },
+  async deleteRecord(id, rid){ await this.col().doc(id).collection('registros').doc(rid).delete(); },
   async changePassword(id, nova){ await this.auth.currentUser.updatePassword(nova); },
   /* Redefinir senha (admin): o app não troca a senha de outra pessoa sem servidor, então cria um acesso novo com a senha inicial
      (6 primeiros números do CPF), copia a ficha e o histórico para ele e apaga a ficha antiga. O login (primeiro nome) não muda. */
@@ -734,9 +747,9 @@ function vInicio(){
   let doses;
   if (pr && pr.inicio <= d){
     const prox = etapas(pr).find(e => e.ini > d), T = tomadas(pr);
-    doses = `${T.map(tm => { const h = tm.h, dose = doseNoDia(pr, d, h), t = S.regs.find(r => r.tipo === 'dose' && r.data === d && r.horario === h);
+    doses = `${T.map(tm => { const h = tm.h, dose = doseNoDia(pr, d, h), t = regDose(S.regs, d, h);
         return `<div class="dose"><span class="hr">${h}</span><div><b>${fmtN(dose)} ${un(dose, pr.unidade)}</b><span class="mut sm">${mgTxt(pr, dose)}</span><div class="sm mut">${esc(pr.produto)}</div></div>
-        ${t ? `<span class="chip">Tomada ${hora(t.criadoEm)}</span>` : false ? `<span class="travado mini" data-act="travado" tabindex="0" data-tip="${TIP_TRAVA}"><button class="btn" disabled>Tomei</button></span>` : `<button class="btn" data-act="tomei" data-h="${h}">Tomei</button>`}</div>`; }).join('')}
+        ${t ? `<button class="chip" data-act="dose-edit" data-id="${esc(t.id)}" aria-label="Tomada às ${horaReg(t)}. Toque para corrigir a hora ou a quantidade">Tomada ${horaReg(t)}${doseMudou(t) ? ` · ${fmtN(t.dose)} ${un(+t.dose, pr.unidade)}` : ''} ✎</button>` : `<button class="btn" data-act="tomei" data-h="${h}">Tomei</button>`}</div>`; }).join('')}
       <p class="sm mut" style="margin:10px 0 0">${prox ? `A partir de ${fmtD(prox.ini)}: ${igualTodas(T) ? `${fmtN(prox.doses[0])} ${un(prox.doses[0], pr.unidade)} por tomada` : T.map((tm, i) => `${fmtN(prox.doses[i])} ${un(prox.doses[i], pr.unidade)} às ${tm.h}`).join(', ')}.` : 'Você está na dose de manutenção.'}</p>
       ${pr.orientacoes ? `<p class="sm" style="margin:8px 0 0">${esc(pr.orientacoes)}</p>` : ''}`;
   } else if (pr) doses = `<p>Seu tratamento começa em <b>${fmtD(pr.inicio)}</b>.</p>`;
@@ -880,6 +893,21 @@ function aDetalhe(){
     <div class="seg wrap" role="group">${tabs.map(([k,l]) => `<button data-act="a-tab" data-t="${k}" aria-pressed="${t === k}">${l}</button>`).join('')}</div>${corpo}`;
 }
 
+function cardDoses(p, R){
+  const pr = p.prescricao; if (!pr || !pr.inicio || pr.inicio > hoje()) return '';
+  const T = tomadas(pr), u = pr.unidade, linhas = [], ag = agoraHM();
+  for (let i = 0; i < 14; i++){ const d = addDias(hoje(), -i); if (d < pr.inicio) break;
+    T.forEach(t => { const r = regDose(R, d, t.h), dp = r ? dosePresc(r) : doseNoDia(pr, d, t.h);
+      if (!r && d === hoje() && t.h > ag) return;
+      const atraso = r ? minDif(horaReg(r), t.h) : 0;
+      linhas.push(`<tr><td>${fmtD(d).slice(0,5)}</td><td class="n">${t.h}</td>
+        <td class="n">${r ? `${Math.abs(atraso) >= 30 ? `<b>${horaReg(r)}</b>` : horaReg(r)}${r.editadoEm ? ' <span class="sm mut" title="Corrigido pelo paciente">✎</span>' : ''}` : '<span class="mut">não marcada</span>'}</td>
+        <td class="n">${fmtN(dp)}</td><td class="n">${r ? (doseMudou(r) ? `<span class="chip warn">${fmtN(r.dose)}</span>` : fmtN(r.dose != null ? r.dose : dp)) : '—'}</td></tr>`); }); }
+  if (!linhas.length) return '';
+  return `<section class="card"><div class="row"><h2 style="margin:0">Doses registradas</h2><span class="sp"></span><span class="sm mut">últimos 14 dias</span></div>
+    <p class="sm mut" style="margin:6px 0 4px">Hora e quantidade informadas pelo paciente. Em destaque: diferença de 30 min ou mais no horário e quantidade diferente da prescrita. ✎ = corrigido pelo paciente depois de marcar.</p>
+    <div class="scroll" style="max-height:420px;overflow-y:auto"><table><thead><tr><th>Dia</th><th class="n">Horário</th><th class="n">Tomou às</th><th class="n">Prescrito (${esc(u)})</th><th class="n">Tomou (${esc(u)})</th></tr></thead><tbody>${linhas.join('')}</tbody></table></div></section>`;
+}
 function aEvolucao(){
   const p = S.admin.pac, R = S.admin.regs, pr = p.prescricao, m = S.admin.metric;
   const qs = R.filter(r => r.tipo === 'questionario').sort((a,b) => b.criadoEm.localeCompare(a.criadoEm));
@@ -896,7 +924,10 @@ function aEvolucao(){
   const ev = (S.admin.priv || []).filter(r => r.tipo === 'evolucao').sort((a,b) => b.criadoEm.localeCompare(a.criadoEm));
   const fr = pr ? fimFrasco(pr) : null;
   if (fr) ades += `<div class="tile"><b>${fmtD(fr.data)}</b><span class="sm mut">fim estimado do frasco de ${fmtN(pr.frascoMl)} mL (${fr.dias} dias desde o início)</span></div>`;
+  if (pr && pr.inicio <= hoje()){ const dif = R.filter(r => r.tipo === 'dose' && r.data > addDias(hoje(), -7) && doseMudou(r)).length;
+    if (dif) ades += `<div class="tile"><b>${dif}</b><span class="sm mut">${dif === 1 ? 'dose tomada' : 'doses tomadas'} em quantidade diferente da prescrita nos últimos 7 dias</span></div>`; }
   return `${ades ? `<div class="tiles" style="margin-bottom:14px">${ades}</div>` : ''}
+    ${cardDoses(p, R)}
     <section class="card"><div class="row"><h2 style="margin:0">Evolução clínica</h2><span class="chip">só você vê</span></div>
       <form data-form="evol" style="margin-top:10px"><label for="ev-txt" style="margin-top:0">Nova evolução</label>
       <p class="sm mut" style="margin:0 0 8px">Digite, dite ou anexe o prontuário da consulta (PDF com texto, Word ou .txt). Com "Interpretar e preencher", o app lê só o que está neste campo e preenche o que for possível: evolução, prescrição e doses, CIDs e notas de questionário. Você confere antes de salvar.</p>
@@ -1137,7 +1168,7 @@ function checarDose(){
   const p = S.pac; if (!p || !p.prescricao || p.status !== 'ativo') return;
   const now = new Date(), hm = pad(now.getHours()) + ':' + pad(now.getMinutes()), d = hoje(), pr = p.prescricao;
   tomadas(pr).forEach(({h}) => {
-    if (h !== hm || S.avisados.has(d + h) || S.regs.some(r => r.tipo === 'dose' && r.data === d && r.horario === h)) return;
+    if (h !== hm || S.avisados.has(d + h) || regDose(S.regs, d, h)) return;
     S.avisados.add(d + h); const dose = doseNoDia(pr, d, h); if (dose == null) return;
     const txt = `${fmtN(dose)} ${un(dose, pr.unidade)} de ${pr.produto}`;
     try { if ('Notification' in window && Notification.permission === 'granted') new Notification('Hora da sua dose', {body:txt}); } catch(e){}
@@ -1410,12 +1441,56 @@ const ACT = {
   },
   'onb-fim': () => { S.onb = null; S.view = 'inicio'; render(); scrollTo(0,0); },
   'travado': b => { b.classList.add('mostra'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('mostra'), 2500); toast(TIP_TRAVA + '.'); },
-  'tomei': async b => {
-    const pr = S.pac.prescricao, d = hoje();
-    if (S.regs.some(r => r.tipo === 'dose' && r.data === d && r.horario === b.dataset.h)) return;
+  'tomei': b => {
+    const pr = S.pac.prescricao, d = hoje(), h = b.dataset.h; if (regDose(S.regs, d, h)) return;
+    const dose = doseNoDia(pr, d, h), ag = agoraHM();
+    modal(`<h2>Dose das ${esc(h)}</h2><p class="mut">Prescrito: ${fmtN(dose)} ${un(dose, pr.unidade)} de ${esc(pr.produto)}</p>
+      <label for="tm-d">Quanto você tomou (${esc(pr.unidade)})</label><input id="tm-d" inputmode="decimal" value="${fmtN(dose)}">
+      <button class="btn full" data-act="tomei-salvar" data-h="${esc(h)}" data-modo="agora" style="margin-top:14px">Tomei agora (${ag})</button>
+      <label for="tm-h" style="margin-top:18px">Ou informe a hora em que tomou</label>
+      <div class="row" style="flex-wrap:nowrap"><input id="tm-h" type="time" value="${ag > h ? h : ag}" style="flex:1;min-width:0"><button class="btn sec" data-act="tomei-salvar" data-h="${esc(h)}" data-modo="outro">Registrar</button></div>
+      <p class="err" id="tm-err"></p>
+      <button class="btn ghost full" data-act="fechar">Cancelar</button>`);
+    const f = $('#tm-d'); if (f) f.select();
+  },
+  'tomei-salvar': async b => {
+    const pr = S.pac.prescricao, d = hoje(), h = b.dataset.h, e = $('#tm-err');
+    const hm = b.dataset.modo === 'agora' ? agoraHM() : ($('#tm-h').value || ''), q = num($('#tm-d').value);
+    if (!(q > 0)){ e.textContent = 'Informe quanto você tomou.'; return; }
+    if (!/^\d{2}:\d{2}$/.test(hm)){ e.textContent = 'Informe a hora em que tomou.'; return; }
+    if (hm > agoraHM()){ e.textContent = 'Esse horário ainda não chegou. Informe a hora em que você tomou.'; return; }
+    if (regDose(S.regs, d, h)){ fecharModal(); render(); return; }
+    const dp = doseNoDia(pr, d, h);
     b.disabled = true;
-    await registrar({tipo:'dose', data:d, horario:b.dataset.h, dose:doseNoDia(pr, d, b.dataset.h), unidade:pr.unidade});
-    render(); toast('Dose registrada.');
+    try { await registrar({tipo:'dose', data:d, horario:h, horaTomada:hm, dosePrescrita:dp, dose:q, unidade:pr.unidade}); } finally { b.disabled = false; }
+    fecharModal(); render(); toast(`Dose das ${h} registrada: ${fmtN(q)} ${un(q, pr.unidade)} às ${hm}.`);
+  },
+  'dose-edit': b => {
+    const r = S.regs.find(x => x.id === b.dataset.id), pr = S.pac.prescricao; if (!r) return;
+    const u = r.unidade || pr.unidade, dt = r.dose != null ? r.dose : dosePresc(r);
+    modal(`<h2>Dose das ${esc(r.horario)}</h2><p class="mut">Prescrito: ${fmtN(dosePresc(r))} ${un(+dosePresc(r), u)}. Você marcou ${fmtN(dt)} ${un(+dt, u)} às <b>${horaReg(r)}</b>${r.editadoEm ? ' (já corrigida)' : ''}.</p>
+      <label for="tm-d">Quanto você tomou (${esc(u)})</label><input id="tm-d" inputmode="decimal" value="${fmtN(dt)}">
+      <label for="tm-h">Hora em que você tomou</label><input id="tm-h" type="time" value="${horaReg(r)}">
+      <p class="err" id="tm-err"></p>
+      <button class="btn full" data-act="dose-salvar" data-id="${esc(r.id)}">Salvar correção</button>
+      <button class="btn ghost full" data-act="dose-apagar" data-id="${esc(r.id)}" style="margin-top:10px">Desmarcar: não tomei esta dose</button>
+      <button class="btn ghost full" data-act="fechar" style="margin-top:10px">Cancelar</button>`);
+  },
+  'dose-salvar': async b => {
+    const r = S.regs.find(x => x.id === b.dataset.id), e = $('#tm-err'); if (!r) return fecharModal();
+    const hm = $('#tm-h').value || '', q = num($('#tm-d').value);
+    if (!(q > 0)){ e.textContent = 'Informe quanto você tomou.'; return; }
+    if (!/^\d{2}:\d{2}$/.test(hm)){ e.textContent = 'Informe a hora em que tomou.'; return; }
+    if (r.data === hoje() && hm > agoraHM()){ e.textContent = 'Esse horário ainda não chegou.'; return; }
+    if (hm === horaReg(r) && q === +(r.dose != null ? r.dose : dosePresc(r))){ fecharModal(); return; }
+    b.disabled = true;
+    try { await store.updateRecord(S.pac.id, r.id, {horaTomada:hm, dose:q, editadoEm:new Date().toISOString()}); S.regs = await store.listRecords(S.pac.id); } finally { b.disabled = false; }
+    fecharModal(); render(); toast('Dose corrigida.');
+  },
+  'dose-apagar': async b => {
+    b.disabled = true;
+    try { await store.deleteRecord(S.pac.id, b.dataset.id); S.regs = await store.listRecords(S.pac.id); } finally { b.disabled = false; }
+    fecharModal(); render(); toast('Dose desmarcada.');
   },
   'ver-termo': () => modal(`<div class="termo" style="max-height:65vh;border:0;padding:0">${tcleHtml()}</div><button class="btn full" data-act="fechar" style="margin-top:14px">Fechar</button>`),
   'trocar': async b => {
@@ -1569,7 +1644,7 @@ const FORM = {
 };
 
 /* ================= EVENTOS ================= */
-async function seguro(fn){ try { await fn(); } catch(e){ console.error(e); toast('Algo deu errado: ' + (e.message || 'tente novamente.')); } }
+async function seguro(fn){ try { await fn(); } catch(e){ console.error(e); toast(e && e.code === 'permission-denied' ? 'Não foi possível salvar esta alteração agora. Tente de novo mais tarde ou fale com a clínica.' : 'Algo deu errado: ' + (e.message || 'tente novamente.')); } }
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b || b.disabled) return; const f = ACT[b.dataset.act]; if (f){ e.preventDefault(); seguro(() => f(b, e)); } });
 document.addEventListener('submit', e => { const f = e.target, h = FORM[f.dataset.form]; if (!h) return; e.preventDefault();
   const btn = f.querySelector('button:not([type=button])'); if (btn) btn.disabled = true;
